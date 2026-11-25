@@ -84,6 +84,9 @@ export function ProfileScreen() {
         </ChipRow>
       </Field>
 
+      <SectionHeader title="Training" />
+      <Button label="Your week" variant="secondary" onPress={() => router.push('/schedule')} />
+      <Button label="Your routine" variant="secondary" onPress={() => router.push('/routine')} />
       <SectionHeader title="Gyms" />
       <Button label={`Manage gyms (${state.gyms.length})`} variant="secondary" onPress={() => router.push('/gyms')} />
 

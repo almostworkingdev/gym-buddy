@@ -3,14 +3,17 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { BUILDS, bmi, bmiCategory, isAdult, suggestBuild } from '@/domain/body';
+import { daysPerWeek } from '@/domain/program';
+import { defaultSchedule, suggestGymDays } from '@/domain/schedule';
+import { ScheduleEditor, scheduleValid } from '../schedule/ScheduleEditor';
 import { INJURIES } from '@/domain/catalog';
 import type { BuildId, Experience, InjuryId, Profile, Sex } from '@/domain/types';
 import { useAppStore } from '@/state/useAppStore';
 import { unitsFor } from '@/ui/format';
 import { Button, Card, Chip, ChipRow, Field, NumberField, Screen, Text, TextField, useTheme } from '@/ui';
 
-export type Step = 'welcome' | 'you' | 'body' | 'health' | 'bmi' | 'build';
-const ORDER: Step[] = ['welcome', 'you', 'body', 'health', 'bmi', 'build'];
+export type Step = 'welcome' | 'you' | 'body' | 'health' | 'week' | 'bmi' | 'build';
+const ORDER: Step[] = ['welcome', 'you', 'body', 'health', 'week', 'bmi', 'build'];
 
 type Draft = Omit<Profile, 'heightCm' | 'weightKg' | 'build'> & { heightCm: number | null; weightKg: number | null; build: BuildId | null };
 const blank: Draft = { name: '', dob: '', sex: 'male', heightCm: null, weightKg: null, experience: 'beginner', injuries: [], build: null, measuringEnabled: false };
@@ -33,6 +36,9 @@ export function Onboarding({ initialStep = 'welcome', initialDraft }: { initialS
   const u = unitsFor(units);
   const [step, setStep] = useState<Step>(initialStep);
   const [d, setD] = useState<Draft>({ ...blank, ...initialDraft });
+  const [week, setWeek] = useState(defaultSchedule);
+  const setSchedule = useAppStore((s) => s.setSchedule);
+  const generateRoutineFor = useAppStore((s) => s.generateRoutineFor);
   const patch = (p: Partial<Draft>) => setD((x) => ({ ...x, ...p }));
   const idx = ORDER.indexOf(step);
   const next = () => setStep(ORDER[idx + 1]);
@@ -44,7 +50,11 @@ export function Onboarding({ initialStep = 'welcome', initialDraft }: { initialS
   const suggested = bodyOk ? suggestBuild({ weightKg: d.weightKg!, heightCm: d.heightCm!, experience: d.experience }) : 'general';
 
   const finish = () => {
-    complete({ ...d, heightCm: d.heightCm!, weightKg: d.weightKg!, build: d.build ?? suggested, name: d.name.trim() });
+    const build = d.build ?? suggested;
+    complete({ ...d, heightCm: d.heightCm!, weightKg: d.weightKg!, build, name: d.name.trim() });
+    const count = daysPerWeek(build, d.experience);
+    setSchedule(week.gymDays.length ? week : { ...week, gymDays: suggestGymDays(week.days, count) });
+    generateRoutineFor('home');
     router.replace('/');
   };
 
@@ -145,6 +155,17 @@ export function Onboarding({ initialStep = 'welcome', initialDraft }: { initialS
             <Chip label="Not now" selected={!d.measuringEnabled} onPress={() => patch({ measuringEnabled: false })} />
           </ChipRow>
         </Field>
+      </Screen>
+    );
+  }
+
+  if (step === 'week') {
+    const count = daysPerWeek(d.build ?? suggested, d.experience);
+    return (
+      <Screen title="Your week" subtitle={`Step ${idx + 1}`} footer={footer('Next', next, !scheduleValid(week))}>
+        {progress}
+        <Text muted>How does a normal week look? We’ll pick gym days around it — tap “Suggest for me” or choose your own.</Text>
+        <ScheduleEditor value={week} onChange={setWeek} suggestCount={count} />
       </Screen>
     );
   }

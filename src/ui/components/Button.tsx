@@ -12,9 +12,10 @@ type Props = {
   disabled?: boolean;
   loading?: boolean;
   accessibilityHint?: string;
+  accessibilityLabel?: string;
 };
 
-export function Button({ label, onPress, variant = 'primary', size = 'md', icon, disabled, loading, accessibilityHint }: Props) {
+export function Button({ label, onPress, variant = 'primary', size = 'md', icon, disabled, loading, accessibilityHint, accessibilityLabel }: Props) {
   const t = useTheme();
   const bg = { primary: t.color.primary, secondary: t.color.surfaceRaised, ghost: 'transparent', danger: t.color.surfaceRaised }[variant];
   const fg = { primary: t.color.onPrimary, secondary: t.color.text, ghost: t.color.primary, danger: t.color.danger }[variant];
@@ -22,7 +23,7 @@ export function Button({ label, onPress, variant = 'primary', size = 'md', icon,
   return (
     <PressableScale
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={accessibilityLabel ?? label}
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: !!disabled, busy: !!loading }}
       disabled={disabled || loading}

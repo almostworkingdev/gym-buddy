@@ -3,12 +3,15 @@ import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
 import { BUILDS } from '@/domain/body';
+import { prescribeSession } from '@/domain/prescription';
+import { nextRoutineDay, weekdayIndex } from '@/domain/schedule';
+import { HOME_GYM } from '@/domain/catalog';
+import { preferredGymId } from '../schedule/preferredGym';
 import { summarizeSession, trainingMs } from '@/domain/session';
 import { useAppStore } from '@/state/useAppStore';
 import { clock, greeting, minutes, shortDate, unitsFor } from '@/ui/format';
 import { Button, Card, ProgressRing, Screen, SectionHeader, StatTile, Text, useTheme } from '@/ui';
 
-const WEEK_TARGET = 3; // Plan 2 replaces this with the planned gym days.
 
 function startOfWeek(d: Date): number {
   const x = new Date(d);
@@ -24,6 +27,12 @@ export function HomeScreen() {
   const sessions = useAppStore((s) => s.sessions);
   const active = useAppStore((s) => s.active);
   const units = useAppStore((s) => s.settings.units);
+  const schedule = useAppStore((s) => s.schedule);
+  const routine = useAppStore((s) => s.routine);
+  const gyms = useAppStore((s) => s.gyms);
+  const targets = useAppStore((s) => s.targets);
+  const training = useAppStore((s) => s.training);
+  const custom = useAppStore((s) => s.customExercises);
   const u = unitsFor(units);
   const [nowMs, setNowMs] = useState(() => Date.now());
   useEffect(() => {
@@ -40,6 +49,11 @@ export function HomeScreen() {
     volume: thisWeek.reduce((a, s) => a + summarizeSession(s, [], s.finishedAt ?? 0).volumeKg, 0),
   };
   const last = sessions[0];
+  const WEEK_TARGET = schedule?.gymDays.length || 3;
+  const isGymDay = !!schedule?.gymDays.includes(weekdayIndex(now));
+  const upNext = routine ? nextRoutineDay(routine) : null;
+  const gymId = preferredGymId({ sessions, gyms });
+  const preview = upNext && profile ? prescribeSession({ day: upNext, gym: gyms.find((g) => g.id === gymId) ?? HOME_GYM, profile, intensity: 'medium', targets, training, custom }) : null;
   const lastSum = last ? summarizeSession(last, sessions.slice(1), last.finishedAt ?? 0) : null;
   const name = profile?.name ?? '';
 
@@ -60,9 +74,28 @@ export function HomeScreen() {
               {profile ? <Text variant="caption" muted>Training for: {BUILDS[profile.build].name}</Text> : null}
             </View>
           </View>
-          <Button label="Start workout" size="lg" onPress={() => router.push('/workout/setup')} />
+          {schedule && upNext && !isGymDay ? (
+            <>
+              <Text muted>Rest day — recovery is where muscle actually grows.</Text>
+              <Button label="Train anyway" variant="secondary" size="lg" onPress={() => router.push('/workout/setup')} />
+            </>
+          ) : (
+            <>
+              {upNext && preview ? (
+                <Text variant="h2">Today: {upNext.name} · {preview.exercises.length} exercises · ~{training.targetMinutes} min</Text>
+              ) : null}
+              <Button label="Start workout" size="lg" onPress={() => router.push('/workout/setup')} />
+            </>
+          )}
         </Card>
       )}
+      {!schedule ? (
+        <Card onPress={() => router.push('/schedule')} accessibilityLabel="Plan your week">
+          <Text variant="label" color={t.color.accent}>New</Text>
+          <Text variant="h2">Plan your week</Text>
+          <Text muted>Tell Gym Buddy your work days and it’ll pick your gym days and build your routine.</Text>
+        </Card>
+      ) : null}
 
       <View style={{ flexDirection: 'row', gap: t.space(3) }}>
         <StatTile label="Workouts" value={String(sessions.length)} delta="all time" />
