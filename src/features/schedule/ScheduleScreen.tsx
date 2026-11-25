@@ -21,11 +21,12 @@ export function ScheduleScreen() {
   const valid = scheduleValid(draft);
 
   const save = async () => {
+    let toSave = draft;
     if (draft.reminder.enabled && Platform.OS !== 'web') {
       const perm = await Notifications.requestPermissionsAsync().catch(() => ({ granted: false }));
-      if (!perm.granted) draft.reminder = { ...draft.reminder, enabled: false };
+      if (!perm.granted) toSave = { ...draft, reminder: { ...draft.reminder, enabled: false } };
     }
-    setSchedule(draft);
+    setSchedule(toSave);
     if (!hasRoutine) generateRoutineFor(preferredGymId(useAppStore.getState()));
     router.back();
   };
