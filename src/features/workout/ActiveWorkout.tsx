@@ -1,19 +1,18 @@
 import { useKeepAwake } from 'expo-keep-awake';
 import { router } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert, Platform, View } from 'react-native';
 
 import { getExercise } from '@/domain/catalog';
 import { isPaused, lastPerformance, trainingMs } from '@/domain/session';
 import { useAppStore } from '@/state/useAppStore';
 import { buzz } from '@/services/haptics';
-import { DEFAULT_REST_SEC, cancelRest, startRest } from '@/services/restTimer';
+import { restController, useRest } from '@/services/restController';
+import { DEFAULT_REST_SEC } from '@/services/restTimer';
 import { clock, unitsFor } from '@/ui/format';
 import { Button, Card, EmptyState, Screen, Text, useTheme } from '@/ui';
 import { RestSheet } from './RestSheet';
 import { SetHeader, SetRow } from './SetRow';
-
-type Rest = { endsAt: number; totalMs: number; notificationId: string | null };
 
 function confirm(title: string, body: string, action: string, onOk: () => void) {
   if (Platform.OS === 'web') { if (globalThis.confirm?.(`${title}\n\n${body}`) ?? true) onOk(); return; }
@@ -31,7 +30,7 @@ export function ActiveWorkout() {
   const finishSession = useAppStore((s) => s.finishSession);
   const discard = useAppStore((s) => s.discardSession);
   const [now, setNow] = useState(() => Date.now());
-  const [rest, setRest] = useState<Rest | null>(null);
+  const rest = useRest();
   const u = unitsFor(units);
 
   useEffect(() => {
@@ -39,12 +38,7 @@ export function ActiveWorkout() {
     return () => clearInterval(id);
   }, []);
 
-  const endRest = useCallback(async (cancel: boolean) => {
-    setRest((r) => {
-      if (r && cancel) void cancelRest(r.notificationId);
-      return null;
-    });
-  }, []);
+  const endRest = (cancel: boolean) => restController.stop({ cancel });
 
   if (!active) {
     return (
@@ -55,11 +49,7 @@ export function ActiveWorkout() {
   }
 
   const paused = isPaused(active);
-  const beginRest = async (sec: number) => {
-    if (rest) await cancelRest(rest.notificationId);
-    const r = await startRest(sec, Date.now());
-    setRest({ ...r, totalMs: sec * 1000 });
-  };
+  const beginRest = (sec: number) => restController.start(sec);
 
   const finish = () =>
     confirm('Finish workout?', 'Nice work! We’ll save everything you’ve ticked.', 'Finish', () => {
