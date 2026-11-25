@@ -82,3 +82,23 @@ it('persists only app data, not functions', () => {
     ['active', 'customExercises', 'gyms', 'profile', 'sessions', 'settings', 'version'],
   );
 });
+
+describe('corrupted saved data', () => {
+  it('finishes loading, flags the failure and keeps a copy of the raw data', async () => {
+    const storage = memoryStorage();
+    storage.data.set('gym-buddy-v1', '{"state":{"profile":'); // truncated write
+    const s = createAppStore(storage); // loads once on creation, like the app
+    await new Promise((r) => setTimeout(r, 0));
+    expect(s.getState().loaded).toBe(true);
+    expect(s.getState().loadFailed).toBe(true);
+    const copies = [...storage.data.entries()].filter(([k]) => k.startsWith('gym-buddy-v1-recovered-'));
+    expect(copies).toHaveLength(1);
+    expect(copies[0][1]).toBe('{"state":{"profile":');
+  });
+
+  it('marks a normal load as not failed', async () => {
+    const s = createAppStore(memoryStorage());
+    await s.persist.rehydrate();
+    expect(s.getState().loadFailed).toBe(false);
+  });
+});

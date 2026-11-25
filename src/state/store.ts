@@ -21,15 +21,37 @@ export interface AppActions {
   deleteSession(id: string): void;
   replaceAll(d: AppData): void;
 }
-export type AppState = AppData & AppActions;
+/** Not persisted: whether saved data has finished loading, and whether it was unreadable. */
+export interface LoadStatus { loaded: boolean; loadFailed: boolean; }
+export type AppState = AppData & AppActions & LoadStatus;
 
 export const PERSIST_KEY = 'gym-buddy-v1';
 
+export const RECOVERY_PREFIX = `${'gym-buddy-v1'}-recovered-`;
+
+/** Copies an unreadable saved entry aside before anything can overwrite it. */
+function keepRecoveryCopy(storage: StateStorage, done: () => void) {
+  const finish = (raw: string | null) => {
+    const r = raw === null ? null : storage.setItem(`${RECOVERY_PREFIX}${Date.now()}`, raw);
+    if (r instanceof Promise) r.then(done, done); else done();
+  };
+  try {
+    const raw = storage.getItem(PERSIST_KEY);
+    if (raw !== null && typeof raw === 'object' && 'then' in raw) raw.then(finish, () => done());
+    else finish(raw);
+  } catch {
+    done();
+  }
+}
+
 export function createAppStore(storage: StateStorage) {
+  let setStatus: (s: LoadStatus) => void = () => {};
   return create<AppState>()(
     persist(
       (set, get) => ({
         ...emptyAppData,
+        loaded: false,
+        loadFailed: false,
         completeOnboarding: (p) => set({ profile: p }),
         updateProfile: (patch) => {
           const cur = get().profile;
@@ -59,10 +81,18 @@ export function createAppStore(storage: StateStorage) {
         discardSession: () => set({ active: null }),
         deleteSession: (id) => set({ sessions: get().sessions.filter((s) => s.id !== id) }),
         replaceAll: (d) => set({ ...d }),
+        ...((setStatus = (st) => set(st)), {}),
       }),
       {
         name: PERSIST_KEY,
         storage: createJSONStorage(() => storage),
+        onRehydrateStorage: () => (_state, error) => {
+          // Deferred: with synchronous storage this callback runs inside create(), which would
+          // otherwise overwrite the status with the initial state.
+          const report = (st: LoadStatus) => { void Promise.resolve().then(() => setStatus(st)); };
+          if (error) keepRecoveryCopy(storage, () => report({ loaded: true, loadFailed: true }));
+          else report({ loaded: true, loadFailed: false });
+        },
         partialize: (s): AppData => ({
           version: s.version, profile: s.profile, settings: s.settings, gyms: s.gyms,
           sessions: s.sessions, active: s.active, customExercises: s.customExercises,

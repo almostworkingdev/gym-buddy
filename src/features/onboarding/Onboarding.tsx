@@ -29,6 +29,7 @@ export function Onboarding({ initialStep = 'welcome', initialDraft }: { initialS
   const units = useAppStore((s) => s.settings.units);
   const setUnits = useAppStore((s) => s.setUnits);
   const complete = useAppStore((s) => s.completeOnboarding);
+  const loadFailed = useAppStore((s) => s.loadFailed);
   const u = unitsFor(units);
   const [step, setStep] = useState<Step>(initialStep);
   const [d, setD] = useState<Draft>({ ...blank, ...initialDraft });
@@ -68,6 +69,11 @@ export function Onboarding({ initialStep = 'welcome', initialDraft }: { initialS
           <Text variant="label" color={t.color.primary}>Gym Buddy</Text>
           <Text variant="display">Your training partner that actually knows you.</Text>
           <Text muted>A few quick questions so your workouts fit your body, your goal and your gym. Takes about a minute.</Text>
+          {loadFailed ? (
+            <Card highlight>
+              <Text>We couldn’t read the training data saved on this phone, so we kept a copy aside instead of deleting it. If you have a backup file, restore it after setup in Profile → Backup.</Text>
+            </Card>
+          ) : null}
           <Card raised>
             <Text variant="caption" muted>
               Gym Buddy gives general fitness guidance, not medical advice. If you have a health condition, injury or haven’t exercised in a long time, check with a doctor first.

@@ -4,7 +4,7 @@ import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useSyncExternalStore } from 'react';
+import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { installNotificationHandler } from '@/services/restTimer';
@@ -13,14 +13,6 @@ import { ThemeProvider, useTheme } from '@/ui/ThemeProvider';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 installNotificationHandler();
-
-function useHydrated() {
-  return useSyncExternalStore(
-    (cb) => useAppStore.persist.onFinishHydration(cb),
-    () => useAppStore.persist.hasHydrated(),
-    () => false,
-  );
-}
 
 function Navigator() {
   const t = useTheme();
@@ -39,7 +31,7 @@ function Navigator() {
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({ SpaceGrotesk_700Bold, SpaceGrotesk_600SemiBold, Inter_400Regular, Inter_600SemiBold });
-  const hydrated = useHydrated();
+  const hydrated = useAppStore((s) => s.loaded);
   const theme = useAppStore((s) => s.settings.theme);
   const ready = fontsLoaded && hydrated;
   useEffect(() => { if (ready) SplashScreen.hideAsync().catch(() => {}); }, [ready]);
