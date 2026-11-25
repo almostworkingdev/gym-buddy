@@ -12,7 +12,7 @@ export type SessionAction =
   | { type: 'updateSet'; logId: string; setId: string; patch: Partial<Omit<SetLog, 'id'>> }
   | { type: 'toggleSetDone'; logId: string; setId: string; now: number }
   | { type: 'removeSet'; logId: string; setId: string }
-  | { type: 'replaceExercise'; logId: string; exerciseId: string; weightKg: number | null };
+  | { type: 'replaceExercise'; logId: string; exerciseId: string; weightKg: number | null; weights?: (number | null)[] };
 
 export function emptySet(): SetLog {
   return { id: newId(), weightKg: null, reps: null, durationSec: null, distanceKm: null, level: null, done: false };
@@ -78,7 +78,10 @@ export function reduceSession(s: Session, a: SessionAction): Session {
       const i = s.exercises.findIndex((l) => l.id === a.logId);
       if (i < 0) return s;
       const old = s.exercises[i];
-      const moved = old.sets.filter((x) => !x.done).map((x) => ({ ...x, weightKg: a.weightKg, target: x.target && { ...x.target, weightKg: a.weightKg } }));
+      const moved = old.sets.filter((x) => !x.done).map((x, j) => {
+        const w = a.weights?.[j] !== undefined ? a.weights[j] : a.weightKg;
+        return { ...x, weightKg: w, target: x.target && { ...x.target, weightKg: w } };
+      });
       const fresh = { id: newId(), exerciseId: a.exerciseId, sets: moved.length ? moved : [emptySet()] };
       const done = old.sets.filter((x) => x.done);
       const list = s.exercises.slice();

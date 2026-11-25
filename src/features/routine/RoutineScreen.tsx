@@ -24,6 +24,7 @@ export function RoutineScreen() {
   const generate = useAppStore((s) => s.generateRoutineFor);
   const [editing, setEditing] = useState<string | null>(null); // `${dayId}:${index}`
   const [adding, setAdding] = useState<string | null>(null);
+  const [anyFor, setAnyFor] = useState<string | null>(null);
 
   if (!routine) {
     return (
@@ -61,6 +62,8 @@ export function RoutineScreen() {
                   </View>
                   <IconButton label={`Move ${ex?.name} up`} glyph="↑" disabled={i === 0}
                     onPress={() => { const next = day.slots.slice(); [next[i - 1], next[i]] = [next[i], next[i - 1]]; setSlots(day, next); }} />
+                  <IconButton label={`Move ${ex?.name} down`} glyph="↓" disabled={i === day.slots.length - 1}
+                    onPress={() => { const next = day.slots.slice(); [next[i + 1], next[i]] = [next[i], next[i + 1]]; setSlots(day, next); }} />
                   <Button label={open ? 'Done' : 'Change'} variant="ghost" accessibilityLabel={open ? 'Done' : `Change ${ex?.name}`} onPress={() => setEditing(open ? null : key)} />
                 </View>
                 {open ? (
@@ -72,6 +75,12 @@ export function RoutineScreen() {
                         <Text>{o.name}</Text>
                       </Pressable>
                     ))}
+                    {anyFor === key ? (
+                      <ExercisePicker exercises={EXERCISES.filter((e) => e.kind !== 'cardio' && ok(e.id)).concat(custom)}
+                        onPick={(e) => { setSlots(day, day.slots.map((x, j) => (j === i ? { ...x, exerciseId: e.id } : x))); setEditing(null); setAnyFor(null); }} />
+                    ) : (
+                      <Button label="Pick any exercise" variant="secondary" onPress={() => setAnyFor(key)} />
+                    )}
                     <Button label="Remove from this day" variant="danger" onPress={() => { setSlots(day, day.slots.filter((_, j) => j !== i)); setEditing(null); }} />
                   </View>
                 ) : null}

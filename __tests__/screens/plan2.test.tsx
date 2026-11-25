@@ -78,3 +78,17 @@ it('saving a fresh week as an existing user suggests gym days', async () => {
   await fireEvent.press(screen.getByRole('button', { name: 'Save my week' }));
   expect(useAppStore.getState().schedule!.gymDays).toHaveLength(3);
 });
+
+it('7: routine can move an exercise down and swap in any library exercise', async () => {
+  useAppStore.getState().upsertGym({ id: 'g', name: 'Zone', equipment: ['barbell', 'bench', 'dumbbells'], isHome: false });
+  useAppStore.getState().generateRoutineFor('g');
+  const first = () => useAppStore.getState().routine!.days[0].slots;
+  const [a, b] = first().map((x) => x.exerciseId);
+  await renderScreen(<RoutineScreen />);
+  await fireEvent.press(screen.getAllByRole('button', { name: 'Move Goblet Squat down' })[0]);
+  expect(first().slice(0, 2).map((x) => x.exerciseId)).toEqual([b, a]);
+  await fireEvent.press(screen.getAllByRole('button', { name: 'Change Bench Press' })[0]);
+  await fireEvent.press(screen.getByRole('button', { name: 'Pick any exercise' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Hammer Curl' }));
+  expect(first().map((x) => x.exerciseId)).toContain('hammer_curl');
+});

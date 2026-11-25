@@ -29,6 +29,7 @@ export function WorkoutSetup() {
   const [gymId, setGymId] = useState<string | null>(null);
   const [nearby, setNearby] = useState<Gym | null>(null);
   const [swaps, setSwaps] = useState<{ from: string; to: string }[]>([]);
+  const [skipped, setSkipped] = useState<string[]>([]);
   const savedGyms = useAppStore((s) => s.gyms);
   useEffect(() => {
     let live = true;
@@ -42,7 +43,7 @@ export function WorkoutSetup() {
       <Screen title="How are you feeling?" subtitle={gymName} right={<Button label="Back" variant="ghost" onPress={() => setGymId(null)} />}>
         <IntensityPicker
           dayName={routine ? nextRoutineDay(routine).name : undefined}
-          onPick={(i) => setSwaps(startPlanned(gymId, i, Date.now()).swaps)}
+          onPick={(i) => { const r = startPlanned(gymId, i, Date.now()); setSwaps(r.swaps); setSkipped(r.skipped); }}
           onFreestyle={() => startSession(gymId)}
         />
       </Screen>
@@ -106,6 +107,9 @@ export function WorkoutSetup() {
           </Text>
         </Card>
       ))}
+      {skipped.length ? (
+        <Card><Text variant="caption" muted>Skipped today — this gym can’t do: {skipped.map((id) => getExercise(id, custom)?.name ?? id).join(', ')}.</Text></Card>
+      ) : null}
       {active.plan ? <Text variant="caption" muted>{active.exercises.length} exercises · {active.plan.plannedSets} sets planned</Text> : null}
       <Card raised>
         <Text variant="label" color={t.color.primary}>First up</Text>

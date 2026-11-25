@@ -18,16 +18,15 @@ export const expoLocationDeps: LocationDeps = {
 
 /** One foreground position read. Null if denied, unavailable or slower than `timeoutMs`. */
 export async function currentPosition(deps: LocationDeps = expoLocationDeps, timeoutMs = 8000): Promise<LatLng | null> {
+  // The permission dialog waits for the person; only the position read is timed.
+  try {
+    if (!(await deps.requestPermission())) return null;
+  } catch {
+    return null;
+  }
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<null>((resolve) => { timer = setTimeout(() => resolve(null), timeoutMs); });
-  const read = (async () => {
-    try {
-      if (!(await deps.requestPermission())) return null;
-      return await deps.getPosition();
-    } catch {
-      return null;
-    }
-  })();
+  const read = deps.getPosition().catch(() => null);
   try {
     return await Promise.race([read, timeout]);
   } finally {

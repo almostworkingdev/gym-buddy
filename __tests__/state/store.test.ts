@@ -1,3 +1,4 @@
+import { emptyAppData } from '@/domain/types';
 import { createAppStore } from '@/state/store';
 import type { StateStorage } from 'zustand/middleware';
 import type { Profile } from '@/domain/types';
@@ -222,5 +223,45 @@ describe('review fixes: routine built at home', () => {
     s.getState().upsertGym({ id: 'g', name: 'Zone', equipment: ['barbell', 'bench', 'barbell_rack'], isHome: false });
     s.getState().startPlannedSession('g', 'medium', 2);
     expect(s.getState().routine!.basis.gymId).toBe('home');
+  });
+});
+
+describe('plan-2 minors', () => {
+  const ready = () => {
+    const onScheduleChange = jest.fn();
+    const s = createAppStore(memoryStorage(), { onScheduleChange });
+    s.getState().completeOnboarding({ ...profile, build: 'muscle', experience: 'intermediate' });
+    s.getState().generateRoutineFor('home');
+    return { s, onScheduleChange };
+  };
+  it('3: finishing advances from the day actually trained, even after a rebuild', () => {
+    const { s } = ready();
+    s.getState().startPlannedSession('home', 'medium', 0);
+    s.getState().generateRoutineFor('home'); // rebuilt mid-workout
+    s.getState().finishSession(1);
+    expect(s.getState().routine!.nextIndex).toBe(0);
+  });
+  it('3: normal finish moves to the day after the one trained', () => {
+    const { s } = ready();
+    s.setState({ routine: { ...s.getState().routine!, nextIndex: 2 } });
+    s.getState().startPlannedSession('home', 'medium', 0);
+    s.getState().finishSession(1);
+    expect(s.getState().routine!.nextIndex).toBe(3);
+  });
+  it('5: restoring a backup re-syncs reminders', () => {
+    const { s, onScheduleChange } = ready();
+    const schedule = { ...s.getState().schedule, days: [], trainPref: 'after' as const, gymDays: [1], gymDaysCustom: true, reminder: { enabled: true, time: '17:30' } };
+    s.getState().replaceAll({ ...emptyAppData, schedule });
+    expect(onScheduleChange).toHaveBeenCalledWith(schedule);
+  });
+  it('8: "too heavy" never raises bodyweight reps above what was prescribed', () => {
+    const { s } = ready();
+    s.setState({ targets: { push_up: { weightKg: null, reps: 15, failStreak: 0 } } });
+    s.getState().startSession('home');
+    s.getState().dispatchSession({ type: 'addExercise', exerciseId: 'push_up' });
+    const log = s.getState().active!.exercises[0];
+    s.getState().dispatchSession({ type: 'updateSet', logId: log.id, setId: log.sets[0].id, patch: { reps: 8 } });
+    s.getState().lowerExerciseTarget('push_up');
+    expect(s.getState().active!.exercises[0].sets[0].reps).toBe(8);
   });
 });

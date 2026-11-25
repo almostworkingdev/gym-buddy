@@ -27,7 +27,7 @@ export interface AppActions {
   setSchedule(s: Schedule): void;
   generateRoutineFor(gymId: string): void;
   updateRoutineDay(day: RoutineDay): void;
-  startPlannedSession(gymId: string, intensity: Intensity, now: number): { swaps: { from: string; to: string }[] };
+  startPlannedSession(gymId: string, intensity: Intensity, now: number): { swaps: { from: string; to: string }[]; skipped: string[] };
   lowerExerciseTarget(exerciseId: string): void;
   markWantedMore(): void;
   discardSession(): void;
@@ -97,8 +97,9 @@ export function createAppStore(storage: StateStorage, effects: StoreEffects = {}
           if (plan && st.profile) {
             patch.targets = applyProgression(done, st.targets, st.profile.build, st.customExercises);
             patch.training = adjustTraining(st.training, plan, summary.setsDone);
-            if (plan.routineDayId && st.routine) {
-              patch.routine = { ...st.routine, nextIndex: (st.routine.nextIndex + 1) % st.routine.days.length };
+            const trained = st.routine?.days.findIndex((d) => d.id === plan.routineDayId) ?? -1;
+            if (st.routine && trained >= 0) {
+              patch.routine = { ...st.routine, nextIndex: (trained + 1) % st.routine.days.length };
             }
           }
           set(patch);
@@ -121,7 +122,7 @@ export function createAppStore(storage: StateStorage, effects: StoreEffects = {}
           const builtAtHomeUnused = r0?.basis.gymId === 'home' && gymId !== 'home' && !get().sessions.some((x) => x.plan);
           if (!r0 || builtAtHomeUnused) get().generateRoutineFor(gymId);
           const st = get();
-          if (!st.profile || !st.routine) return { swaps: [] };
+          if (!st.profile || !st.routine) return { swaps: [], skipped: [] };
           const day = nextRoutineDay(st.routine);
           const gym = st.gyms.find((g) => g.id === gymId) ?? HOME_GYM;
           const rx = prescribeSession({ day, gym, profile: st.profile, intensity, targets: st.targets, training: st.training, custom: st.customExercises });
@@ -131,7 +132,7 @@ export function createAppStore(storage: StateStorage, effects: StoreEffects = {}
               plan: { routineDayId: day.id, intensity, targetMinutes: st.training.targetMinutes, plannedSets: rx.plannedSets },
             },
           });
-          return { swaps: rx.swaps };
+          return { swaps: rx.swaps, skipped: rx.skipped };
         },
         lowerExerciseTarget: (exerciseId) => {
           const st = get();
@@ -146,7 +147,7 @@ export function createAppStore(storage: StateStorage, effects: StoreEffects = {}
               sets: l.sets.map((x) => x.done ? x : {
                 ...x,
                 weightKg: x.weightKg === null ? null : roundLoad(x.weightKg * scale),
-                reps: t.weightKg === null ? lowered.reps : x.reps,
+                reps: t.weightKg === null && x.reps !== null ? Math.min(x.reps, lowered.reps) : x.reps,
               }),
             }),
           };
@@ -158,7 +159,7 @@ export function createAppStore(storage: StateStorage, effects: StoreEffects = {}
         },
         discardSession: () => set({ active: null }),
         deleteSession: (id) => set({ sessions: get().sessions.filter((s) => s.id !== id) }),
-        replaceAll: (d) => set({ ...d }),
+        replaceAll: (d) => { set({ ...d }); if (d.schedule) effects.onScheduleChange?.(d.schedule); },
         ...((setStatus = (st) => set(st)), {}),
       }),
       {

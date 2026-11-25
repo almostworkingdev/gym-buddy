@@ -16,6 +16,11 @@ export function nextExtraExercise(day: RoutineDay, inSession: Set<string>, gym: 
   return null;
 }
 
+/** Load factor for set i of n at an intensity (Easy 0.85, Build-up ramp, else 1). */
+export function intensityFactor(intensity: Intensity, i: number, n: number): number {
+  return intensity === 'easy' ? 0.85 : intensity === 'buildup' ? buildUpFactor(i, n) : 1;
+}
+
 export function roundLoad(kg: number): number {
   return Math.max(0, Math.round(kg / 2.5) * 2.5);
 }
@@ -45,6 +50,7 @@ export function prescribeSession({ day, gym, profile, intensity, targets, traini
   const base = setsFor(profile.build, profile.experience);
   const setCount = intensity === 'easy' ? Math.max(2, base - 1) : intensity === 'medium' ? base : base + 1;
   const swaps: { from: string; to: string }[] = [];
+  const skipped: string[] = [];
   const used = new Set<string>();
   const exercises: ExerciseLog[] = [];
 
@@ -58,7 +64,7 @@ export function prescribeSession({ day, gym, profile, intensity, targets, traini
 
   for (const slot of day.slots) {
     const id = resolveSlot(slot.slot, slot.exerciseId || null, gym, profile.injuries, custom, used);
-    if (!id) continue;
+    if (!id) { if (slot.exerciseId) skipped.push(slot.exerciseId); continue; }
     const ex = getExercise(id, custom);
     if (!ex) continue;
     used.add(id);
@@ -66,7 +72,7 @@ export function prescribeSession({ day, gym, profile, intensity, targets, traini
     const working = ex.kind === 'strength' ? t?.weightKg ?? null : null;
     const reps = intensity === 'easy' ? p.repLow : t?.reps ?? p.repTarget;
     const sets = Array.from({ length: setCount }, (_, i) => {
-      const factor = intensity === 'easy' ? 0.85 : intensity === 'buildup' ? buildUpFactor(i, setCount) : 1;
+      const factor = intensityFactor(intensity, i, setCount);
       const weightKg = working === null ? null : roundLoad(working * factor);
       return { ...emptySet(), weightKg, reps, target: { weightKg, reps } };
     });
@@ -79,5 +85,5 @@ export function prescribeSession({ day, gym, profile, intensity, targets, traini
   }
   if (finisher) exercises.push(finisher);
   const plannedSets = exercises.reduce((a, l) => a + l.sets.length, 0);
-  return { exercises, plannedSets, swaps };
+  return { exercises, plannedSets, swaps, skipped };
 }

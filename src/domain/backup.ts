@@ -49,7 +49,7 @@ const appData = shape({
   active: nullable(session),
   customExercises: arr(exercise),
   schedule: optional(nullable(shape({
-    days: arr(shape({ type: oneOf('office', 'home', 'off'), start: str, end: str, commuteMin: num })),
+    days: (x) => Array.isArray(x) && x.length === 7 && arr(shape({ type: oneOf('office', 'home', 'off'), start: str, end: str, commuteMin: num }))(x),
     trainPref: oneOf('before', 'lunch', 'after', 'any'), gymDays: arr(num), gymDaysCustom: bool,
     reminder: shape({ enabled: bool, time: str }),
   }))),

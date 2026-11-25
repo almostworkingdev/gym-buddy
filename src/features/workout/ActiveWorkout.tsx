@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Alert, Platform, View } from 'react-native';
 
 import { HOME_GYM, availableExercises, getExercise } from '@/domain/catalog';
-import { nextExtraExercise } from '@/domain/prescription';
+import { intensityFactor, nextExtraExercise, roundLoad } from '@/domain/prescription';
 import { BUILD_PARAMS, SLOTS, setsFor } from '@/domain/program';
 import { isPaused, lastPerformance, trainingMs } from '@/domain/session';
 import { useAppStore } from '@/state/useAppStore';
@@ -62,6 +62,7 @@ export function ActiveWorkout() {
   const paused = isPaused(active);
   const beginRest = (sec: number) => restController.start(sec);
 
+  const intensity = active.plan?.intensity ?? 'medium';
   const restSec = profile ? BUILD_PARAMS[profile.build].restSec : DEFAULT_REST_SEC;
   const gym = gyms.find((g) => g.id === active.gymId) ?? HOME_GYM;
   const injuries = profile?.injuries ?? [];
@@ -80,10 +81,14 @@ export function ActiveWorkout() {
     const ex = getExercise(exerciseId, custom);
     const tg = targets[exerciseId];
     const reps = tg?.reps ?? (profile ? BUILD_PARAMS[profile.build].repTarget : 10);
-    const weightKg = ex?.kind === 'strength' ? tg?.weightKg ?? null : null;
-    dispatch({ type: 'updateSet', logId: log.id, setId: log.sets[0].id, patch: { weightKg, reps, target: { weightKg, reps } } });
+    const working = ex?.kind === 'strength' ? tg?.weightKg ?? null : null;
     const n = profile ? setsFor(profile.build, profile.experience) : 3;
     for (let i = 1; i < n; i++) dispatch({ type: 'addSet', logId: log.id });
+    const sets = useAppStore.getState().active!.exercises.at(-1)!.sets;
+    sets.forEach((x, i) => {
+      const weightKg = working === null ? null : roundLoad(working * intensityFactor(intensity, i, n));
+      dispatch({ type: 'updateSet', logId: log.id, setId: x.id, patch: { weightKg, reps, target: { weightKg, reps } } });
+    });
   };
 
   const stillGotMore = () => {
@@ -172,7 +177,14 @@ export function ActiveWorkout() {
                 exercise={ex}
                 options={swapOptions(ex)}
                 canMoveLater={active.exercises.findIndex((l) => l.id === log.id) < active.exercises.length - 1}
-                onSwap={(id) => { dispatch({ type: 'replaceExercise', logId: log.id, exerciseId: id, weightKg: getExercise(id, custom)?.kind === 'strength' ? targets[id]?.weightKg ?? null : null }); setTaken(null); }}
+                onSwap={(id) => {
+                  const working = getExercise(id, custom)?.kind === 'strength' ? targets[id]?.weightKg ?? null : null;
+                  const n = log.sets.length;
+                  const weights = log.sets.map((x, j) => ({ x, j })).filter(({ x }) => !x.done)
+                    .map(({ j }) => (working === null ? null : roundLoad(working * intensityFactor(intensity, j, n))));
+                  dispatch({ type: 'replaceExercise', logId: log.id, exerciseId: id, weightKg: working, weights });
+                  setTaken(null);
+                }}
                 onLater={() => { dispatch({ type: 'moveExercise', logId: log.id, toIndex: active.exercises.findIndex((l) => l.id === log.id) + 1 }); setTaken(null); }}
                 onWait={() => { if (!paused) dispatch({ type: 'pause', now: Date.now() }); setTaken(null); }}
                 onClose={() => setTaken(null)}

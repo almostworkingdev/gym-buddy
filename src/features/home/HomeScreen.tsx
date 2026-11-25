@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
+import type { Session } from '@/domain/types';
 import { View } from 'react-native';
 
 import { BUILDS } from '@/domain/body';
@@ -34,11 +35,7 @@ export function HomeScreen() {
   const training = useAppStore((s) => s.training);
   const custom = useAppStore((s) => s.customExercises);
   const u = unitsFor(units);
-  const [nowMs, setNowMs] = useState(() => Date.now());
-  useEffect(() => {
-    const id = setInterval(() => setNowMs(Date.now()), 1000);
-    return () => clearInterval(id);
-  }, []);
+  const [nowMs] = useState(() => Date.now());
   const now = new Date(nowMs);
   const dayKey = now.toDateString();
 
@@ -62,7 +59,7 @@ export function HomeScreen() {
       {active ? (
         <Card highlight onPress={() => router.push(active.firstSetAt ? '/workout/active' : '/workout/setup')} accessibilityLabel="Resume workout">
           <Text variant="label" color={t.color.primary}>Workout in progress</Text>
-          <Text variant="h1" style={{ fontVariant: ['tabular-nums'] }}>{clock(trainingMs(active, nowMs))}</Text>
+          <LiveClock session={active} />
           <Text muted>{active.exercises.length} exercise{active.exercises.length === 1 ? '' : 's'} · tap to jump back in</Text>
         </Card>
       ) : (
@@ -113,4 +110,14 @@ export function HomeScreen() {
       ) : null}
     </Screen>
   );
+}
+
+/** Only this ticks every second, so Home doesn't re-plan the workout preview each tick. */
+function LiveClock({ session }: { session: Session }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
+  return <Text variant="h1" style={{ fontVariant: ['tabular-nums'] }}>{clock(trainingMs(session, now))}</Text>;
 }
