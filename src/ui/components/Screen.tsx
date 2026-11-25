@@ -1,4 +1,4 @@
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../ThemeProvider';
 import { Text } from './Text';
@@ -19,8 +19,10 @@ export function Screen({ title, subtitle, right, children, scroll = true, footer
   const pad = { paddingHorizontal: t.space(4), paddingTop: t.space(4), paddingBottom: t.space(8) };
   return (
     <SafeAreaView edges={['top']} style={[styles.fill, { backgroundColor: t.color.bg }]}>
+      {/* Shrinks the screen when the keyboard opens so focused fields and the footer stay visible. */}
+      <KeyboardAvoidingView behavior="padding" style={styles.fill}>
       {scroll ? (
-        <ScrollView contentContainerStyle={[pad, { gap: t.space(3) }]} keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerStyle={[pad, { gap: t.space(3) }]} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
           {header}
           {children}
         </ScrollView>
@@ -28,6 +30,7 @@ export function Screen({ title, subtitle, right, children, scroll = true, footer
         <View style={[styles.fill, pad, { gap: t.space(3) }]}>{header}{children}</View>
       )}
       {footer ? <View style={{ padding: t.space(4), borderTopWidth: 1, borderColor: t.color.border, backgroundColor: t.color.bg }}>{footer}</View> : null}
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
