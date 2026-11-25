@@ -126,11 +126,3 @@ describe('helpers', () => {
     expect(lastPerformance([newer], 'squat')).toBeNull();
   });
 });
-  const log = s.exercises[0];
-  s = reduceSession(s, { type: 'updateSet', logId: log.id, setId: log.sets[0].id, patch: { weightKg: 60, reps: 10, done: true } });
-  s = reduceSession(s, { type: 'addSet', logId: log.id });
-  s = reduceSession(s, { type: 'replaceExercise', logId: log.id, exerciseId: 'db_bench_press', weightKg: 22.5 });
-  const r = s.exercises[0];
-  expect(r.exerciseId).toBe('db_bench_press');
-  expect(r.sets.map((x) => [x.weightKg, x.done])).toEqual([[22.5, false]]);
-});
