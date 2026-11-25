@@ -1,0 +1,35 @@
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useTheme } from '../ThemeProvider';
+import { Text } from './Text';
+
+type Props = { title?: string; subtitle?: string; right?: React.ReactNode; children: React.ReactNode; scroll?: boolean; footer?: React.ReactNode };
+
+export function Screen({ title, subtitle, right, children, scroll = true, footer }: Props) {
+  const t = useTheme();
+  const header = title ? (
+    <View style={[styles.header, { marginBottom: t.space(5) }]}>
+      <View style={{ flex: 1 }}>
+        {subtitle ? <Text variant="label" muted>{subtitle}</Text> : null}
+        <Text variant="h1" accessibilityRole="header">{title}</Text>
+      </View>
+      {right}
+    </View>
+  ) : null;
+  const pad = { paddingHorizontal: t.space(4), paddingTop: t.space(4), paddingBottom: t.space(8) };
+  return (
+    <SafeAreaView edges={['top']} style={[styles.fill, { backgroundColor: t.color.bg }]}>
+      {scroll ? (
+        <ScrollView contentContainerStyle={[pad, { gap: t.space(3) }]} keyboardShouldPersistTaps="handled">
+          {header}
+          {children}
+        </ScrollView>
+      ) : (
+        <View style={[styles.fill, pad, { gap: t.space(3) }]}>{header}{children}</View>
+      )}
+      {footer ? <View style={{ padding: t.space(4), borderTopWidth: 1, borderColor: t.color.border, backgroundColor: t.color.bg }}>{footer}</View> : null}
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({ fill: { flex: 1 }, header: { flexDirection: 'row', alignItems: 'flex-end', gap: 12 } });
