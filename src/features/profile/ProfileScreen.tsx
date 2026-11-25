@@ -85,6 +85,12 @@ export function ProfileScreen() {
       <SectionHeader title="Training" />
       <Button label="Your week" variant="secondary" onPress={() => router.push('/schedule')} />
       <Button label="Your routine" variant="secondary" onPress={() => router.push('/routine')} />
+      <Field label="Check-in">
+        <ChipRow>
+          <Chip label="Every week" selected={(settings.checkInDays ?? 7) === 7} onPress={() => state.setCheckInDays(7)} />
+          <Chip label="Every 2 weeks" selected={settings.checkInDays === 14} onPress={() => state.setCheckInDays(14)} />
+        </ChipRow>
+      </Field>
       <SectionHeader title="Gyms" />
       <Button label={`Manage gyms (${state.gyms.length})`} variant="secondary" onPress={() => router.push('/gyms')} />
 

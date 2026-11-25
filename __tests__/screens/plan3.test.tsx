@@ -1,0 +1,62 @@
+/* eslint-disable import/first -- jest.mock must precede the imports it mocks */
+import { fireEvent, screen } from '@testing-library/react-native';
+import { renderScreen } from '../../test-utils/render';
+
+jest.mock('@/state/useAppStore', () => {
+  const { createAppStore } = jest.requireActual('@/state/store');
+  const mem = new Map<string, string>();
+  return { useAppStore: createAppStore({ getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v), removeItem: (k: string) => void mem.delete(k) }) };
+});
+jest.mock('expo-router', () => ({ router: { push: jest.fn(), replace: jest.fn(), back: jest.fn() }, useLocalSearchParams: () => ({}) }));
+jest.mock('@/services/photos', () => ({ photoExists: (uri: string) => !uri.includes('missing'), takeOrPickPhoto: jest.fn(async () => null) }));
+jest.mock('@/services/location', () => ({ suggestGym: jest.fn(async () => null), currentPosition: jest.fn(async () => null) }));
+
+import { useAppStore } from '@/state/useAppStore';
+import { emptyAppData } from '@/domain/types';
+import { ProgressScreen } from '@/features/progress/ProgressScreen';
+import { CheckInScreen } from '@/features/progress/CheckInScreen';
+import { HomeScreen } from '@/features/home/HomeScreen';
+
+const profile = { name: 'Jordan', dob: '1999-01-01', sex: 'male' as const, heightCm: 178, weightKg: 84, experience: 'beginner' as const, injuries: [], build: 'muscle' as const, measuringEnabled: true };
+
+beforeEach(() => {
+  useAppStore.getState().replaceAll({ ...emptyAppData });
+  useAppStore.getState().completeOnboarding(profile);
+});
+
+it('one weight entry shows no change and asks for one more', async () => {
+  useAppStore.getState().addBodyLog({ at: Date.now(), weightKg: 84 });
+  await renderScreen(<ProgressScreen />);
+  expect(screen.getAllByText('Log one more to see a trend').length).toBeGreaterThan(0);
+  expect(screen.getByLabelText('Change this week: —')).toBeTruthy();
+});
+
+it('logging weight in lb stores kg', async () => {
+  useAppStore.getState().setUnits('imperial');
+  await renderScreen(<ProgressScreen />);
+  await fireEvent.changeText(screen.getByLabelText('New weight'), '180');
+  await fireEvent.press(screen.getByRole('button', { name: 'Log weight' }));
+  expect(useAppStore.getState().bodyLogs[0].weightKg).toBeCloseTo(81.65, 1);
+});
+
+it('a missing photo file is hidden, not crashed on', async () => {
+  useAppStore.getState().addBodyLog({ at: 1, photo: 'file:///missing.jpg' });
+  useAppStore.getState().addBodyLog({ at: 2, photo: 'file:///ok.jpg' });
+  await renderScreen(<ProgressScreen />);
+  expect(screen.getAllByLabelText(/^Progress photo/)).toHaveLength(1);
+});
+
+it('check-in "too easy" raises targets and clears the Home prompt', async () => {
+  useAppStore.setState({ targets: { bench_press: { weightKg: 60, reps: 10, failStreak: 0 } } });
+  useAppStore.getState().startSession('home');
+  useAppStore.getState().finishSession(Date.now());
+  await renderScreen(<HomeScreen />);
+  expect(screen.getByText('Weekly check-in')).toBeTruthy();
+  await screen.unmount();
+  await renderScreen(<CheckInScreen />);
+  await fireEvent.press(screen.getByRole('checkbox', { name: 'Too easy' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Save check-in' }));
+  expect(useAppStore.getState().targets.bench_press.weightKg).toBe(62.5);
+  await renderScreen(<HomeScreen />);
+  expect(screen.queryByText('Weekly check-in')).toBeNull();
+});

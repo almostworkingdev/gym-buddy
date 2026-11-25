@@ -36,6 +36,13 @@
         }
       ],
       [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Gym Buddy uses the camera only when you take a progress photo.",
+          "photosPermission": "Gym Buddy opens your photos only when you choose a progress photo."
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "backgroundColor": "#208AEF",

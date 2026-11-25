@@ -31,7 +31,7 @@ export interface AppActions {
   startPlannedSession(gymId: string, intensity: Intensity, now: number): { swaps: { from: string; to: string }[]; skipped: string[] };
   lowerExerciseTarget(exerciseId: string): void;
   markWantedMore(): void;
-  addBodyLog(log: Omit<BodyLog, 'id'>): void;
+  addBodyLog(log: Omit<BodyLog, 'id' | 'at'> & { at?: number }): void;
   submitCheckIn(answer: Exclude<CheckIn, { skipped: true }> | 'skip', body: Pick<BodyLog, 'weightKg' | 'cm'>, now: number): void;
   deleteBodyLog(id: string): void;
   setCheckInDays(d: 7 | 14): void;
@@ -168,7 +168,7 @@ export function createAppStore(storage: StateStorage, effects: StoreEffects = {}
         addBodyLog: (log) => {
           const st = get();
           set({
-            bodyLogs: [{ ...log, id: newId() }, ...st.bodyLogs].sort((a, b) => b.at - a.at),
+            bodyLogs: [{ ...log, at: log.at ?? Date.now(), id: newId() }, ...st.bodyLogs].sort((a, b) => b.at - a.at),
             ...(log.weightKg && st.profile ? { profile: { ...st.profile, weightKg: log.weightKg } } : {}),
           });
         },

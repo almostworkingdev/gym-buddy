@@ -5,6 +5,7 @@ import { View } from 'react-native';
 
 import { BUILDS } from '@/domain/body';
 import { prescribeSession } from '@/domain/prescription';
+import { checkInDue, lowEnergy } from '@/domain/progress';
 import { nextRoutineDay, weekdayIndex } from '@/domain/schedule';
 import { HOME_GYM } from '@/domain/catalog';
 import { preferredGymId } from '../schedule/preferredGym';
@@ -86,6 +87,14 @@ export function HomeScreen() {
           )}
         </Card>
       )}
+      {checkInDue(useAppStore.getState().bodyLogs, sessions, useAppStore.getState().settings.checkInDays ?? 7, nowMs) ? (
+        <Card onPress={() => router.push('/check-in')} accessibilityLabel="Open weekly check-in">
+          <Text variant="label" color={t.color.accent}>Due</Text>
+          <Text variant="h2">Weekly check-in</Text>
+          <Text muted>Weight, how it felt, energy and sleep. Takes two minutes.</Text>
+        </Card>
+      ) : null}
+      {lowEnergy(useAppStore.getState().bodyLogs) && !active ? <Text variant="caption" muted>Low energy lately — an Easy day still counts. 💤</Text> : null}
       {!schedule ? (
         <Card onPress={() => router.push('/schedule')} accessibilityLabel="Plan your week">
           <Text variant="label" color={t.color.accent}>New</Text>
