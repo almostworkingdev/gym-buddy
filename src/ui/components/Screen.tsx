@@ -20,7 +20,7 @@ export function Screen({ title, subtitle, right, children, scroll = true, footer
   return (
     <SafeAreaView edges={['top']} style={[styles.fill, { backgroundColor: t.color.bg }]}>
       {/* Shrinks the screen when the keyboard opens so focused fields and the footer stay visible. */}
-      <KeyboardAvoidingView behavior="padding" style={styles.fill}>
+      <KeyboardAvoidingView testID="keyboard-avoider" behavior="padding" style={styles.fill}>
       {scroll ? (
         <ScrollView contentContainerStyle={[pad, { gap: t.space(3) }]} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
           {header}
