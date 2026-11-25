@@ -11,6 +11,7 @@ jest.mock('@/state/useAppStore', () => {
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), replace: jest.fn(), back: jest.fn() }, useLocalSearchParams: () => ({}) }));
 jest.mock('@/services/restTimer', () => ({
   DEFAULT_REST_SEC: 90,
+  ensureNotificationPermission: jest.fn(async () => true),
   startRest: jest.fn(async (s: number, now: number) => ({ endsAt: now + s * 1000, notificationId: null })),
   cancelRest: jest.fn(async () => {}),
   restRemainingMs: (e: number, n: number) => Math.max(0, e - n),

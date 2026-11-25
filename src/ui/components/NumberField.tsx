@@ -23,7 +23,9 @@ export function NumberField({ value, onChange, step, unit, accessibilityLabel, c
   if (value !== seen) {
     // Value changed from outside (stepper, unit switch): show it, unless it's what the user is typing.
     setSeen(value);
-    if (parseDecimal(text) !== value) setText(fmt(value));
+    const typed = parseDecimal(text);
+    const same = typed !== null && value !== null && Math.abs(typed - value) < 1e-6;
+    if (!same && typed !== value) setText(fmt(value));
   }
   const bump = (dir: 1 | -1) => onChange(Math.max(0, Math.round(((value ?? 0) + dir * step) * 100) / 100));
   const size = compact ? 44 : 48;
@@ -48,6 +50,7 @@ export function NumberField({ value, onChange, step, unit, accessibilityLabel, c
           onChangeText={(s) => { setText(s); onChange(parseDecimal(s)); }}
           keyboardType="decimal-pad"
           selectTextOnFocus
+          onBlur={() => { if (parseDecimal(text) === null && value !== null) setText(fmt(value)); }}
           placeholder="–"
           placeholderTextColor={t.color.textMuted}
           style={[t.type.h2, styles.input, { color: t.color.text, fontVariant: ['tabular-nums'] }, { outlineStyle: 'none' } as object]}

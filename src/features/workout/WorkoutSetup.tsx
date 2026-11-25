@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import { nextRoutineDay } from '@/domain/schedule';
 import type { Gym } from '@/domain/types';
 import { suggestGym } from '@/services/location';
+import { ensureNotificationPermission } from '@/services/restTimer';
 import { IntensityPicker } from './IntensityPicker';
 
 import { EQUIPMENT, getExercise } from '@/domain/catalog';
@@ -80,12 +81,13 @@ export function WorkoutSetup() {
     return (
       <Screen title="First exercise" subtitle={gymName} right={<Button label="Cancel" variant="ghost" onPress={discard} />}>
         <Text muted>Pick what you’ll start with. The clock doesn’t start until you’re ready.</Text>
-        <ExercisePicker exercises={exercises} onPick={(e) => dispatch({ type: 'addExercise', exerciseId: e.id })} />
+        <ExercisePicker exercises={exercises} onPick={(e) => dispatch({ type: 'addExercise', exerciseId: e.id, now: Date.now() })} />
       </Screen>
     );
   }
 
   const start = () => {
+    void ensureNotificationPermission();
     dispatch({ type: 'startFirstSet', now: Date.now() });
     router.replace('/workout/active');
   };

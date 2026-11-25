@@ -1,3 +1,4 @@
+import { EQUIPMENT } from './catalog';
 import { withDefaults } from './migrate';
 import type { AppData } from './types';
 
@@ -29,6 +30,7 @@ const arr = (v: V): V => (x) => Array.isArray(x) && x.every(v);
 const oneOf = (...vals: string[]): V => (x) => typeof x === 'string' && vals.includes(x);
 const shape = (spec: Record<string, V>): V => (x) => isObj(x) && Object.entries(spec).every(([k, v]) => v(x[k]));
 
+const equipmentId: V = (x) => typeof x === 'string' && x in EQUIPMENT;
 const setLog = shape({ id: str, weightKg: nullable(num), reps: nullable(num), durationSec: nullable(num), distanceKm: nullable(num), level: nullable(num), done: bool, completedAt: optional(num), target: optional(shape({ weightKg: nullable(num), reps: nullable(num) })) });
 const session = shape({
   id: str, gymId: str, openedAt: num, firstSetAt: optional(num), finishedAt: optional(num),
@@ -42,7 +44,7 @@ const appData = shape({
   version: (x) => x === 1,
   profile: nullable(profile),
   settings: shape({ units: oneOf('metric', 'imperial'), theme: oneOf('dark', 'light', 'system') }),
-  gyms: arr(shape({ id: str, name: str, equipment: arr(str), isHome: bool, location: optional(shape({ lat: num, lng: num })) })),
+  gyms: arr(shape({ id: str, name: str, equipment: arr(equipmentId), isHome: bool, location: optional(shape({ lat: num, lng: num })) })),
   sessions: arr(session),
   active: nullable(session),
   customExercises: arr(exercise),
@@ -64,7 +66,8 @@ export function parseBackup(text: string): ParseResult {
   let raw: unknown;
   try { raw = JSON.parse(text); } catch { return { ok: false, reason: 'not_json' }; }
   if (!isObj(raw) || raw.kind !== BACKUP_KIND) return { ok: false, reason: 'not_gym_buddy' };
-  if (typeof raw.version !== 'number' || raw.version > BACKUP_VERSION) return { ok: false, reason: 'newer_version' };
+  if (typeof raw.version !== 'number') return { ok: false, reason: 'invalid' };
+  if (raw.version > BACKUP_VERSION) return { ok: false, reason: 'newer_version' };
   if (!appData(raw.data)) return { ok: false, reason: 'invalid' };
   return { ok: true, data: withDefaults(raw.data as AppData) };
 }

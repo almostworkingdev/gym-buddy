@@ -54,7 +54,9 @@ export function SetRow({ index, set, kind, units, onChange, onToggle, onRemove }
   );
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: t.space(2), opacity: set.done ? 0.75 : 1 }}>
-      <Pressable accessibilityRole="button" accessibilityLabel={`Remove set ${index + 1}`} onLongPress={onRemove} hitSlop={6}
+      <Pressable accessibilityLabel={`Set ${index + 1}`} accessibilityHint="Long-press to remove this set" onLongPress={onRemove} hitSlop={6}
+        accessibilityActions={[{ name: 'remove', label: 'Remove set' }]}
+        onAccessibilityAction={(e) => { if (e.nativeEvent.actionName === 'remove') onRemove(); }}
         style={{ width: 24, alignItems: 'center' }}>
         <Text variant="h2" muted style={{ fontSize: 15 }}>{index + 1}</Text>
       </Pressable>

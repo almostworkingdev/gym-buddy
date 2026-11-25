@@ -5,7 +5,7 @@ export type SessionAction =
   | { type: 'startFirstSet'; now: number }
   | { type: 'pause'; now: number }
   | { type: 'resume'; now: number }
-  | { type: 'addExercise'; exerciseId: string }
+  | { type: 'addExercise'; exerciseId: string; now?: number }
   | { type: 'removeExercise'; logId: string }
   | { type: 'moveExercise'; logId: string; toIndex: number }
   | { type: 'addSet'; logId: string }
@@ -43,8 +43,11 @@ export function reduceSession(s: Session, a: SessionAction): Session {
       pauses[pauses.length - 1] = { ...pauses[pauses.length - 1], end: a.now };
       return { ...s, pauses };
     }
-    case 'addExercise':
-      return { ...s, exercises: [...s.exercises, { id: newId(), exerciseId: a.exerciseId, sets: [emptySet()] }] };
+    case 'addExercise': {
+      // Picking the first exercise restarts setup time, so a workout left open doesn't count the wait.
+      const openedAt = s.exercises.length === 0 && s.firstSetAt === undefined && a.now !== undefined ? a.now : s.openedAt;
+      return { ...s, openedAt, exercises: [...s.exercises, { id: newId(), exerciseId: a.exerciseId, sets: [emptySet()] }] };
+    }
     case 'removeExercise':
       return { ...s, exercises: s.exercises.filter((l) => l.id !== a.logId) };
     case 'moveExercise': {
@@ -81,6 +84,11 @@ export function reduceSession(s: Session, a: SessionAction): Session {
         }),
       };
   }
+}
+
+/** A workout counts toward the week only if at least one set was ticked. */
+export function countsTowardWeek(s: Session): boolean {
+  return s.exercises.some((l) => l.sets.some((x) => x.done));
 }
 
 export function trainingMs(s: Session, now: number): number {

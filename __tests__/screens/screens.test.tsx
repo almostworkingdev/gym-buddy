@@ -20,6 +20,7 @@ jest.mock('expo-router', () => ({
 }));
 jest.mock('@/services/restTimer', () => ({
   DEFAULT_REST_SEC: 90,
+  ensureNotificationPermission: jest.fn(async () => true),
   startRest: jest.fn(async (s: number, now: number) => ({ endsAt: now + s * 1000, notificationId: null })),
   cancelRest: jest.fn(async () => {}),
   restRemainingMs: (e: number, n: number) => Math.max(0, e - n),

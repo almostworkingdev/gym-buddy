@@ -49,6 +49,17 @@ export const expoRestDeps: RestDeps = {
   },
 };
 
+/** Ask for notification permission up front (at workout start), not mid-set. */
+export async function ensureNotificationPermission(): Promise<boolean> {
+  if (Platform.OS === 'web') return false;
+  try {
+    const p = await Notifications.getPermissionsAsync();
+    return p.granted || (await Notifications.requestPermissionsAsync()).granted;
+  } catch {
+    return false;
+  }
+}
+
 export async function startRest(seconds: number, now: number, deps: RestDeps = expoRestDeps) {
   const endsAt = now + seconds * 1000;
   const notificationId = await deps.schedule(endsAt);

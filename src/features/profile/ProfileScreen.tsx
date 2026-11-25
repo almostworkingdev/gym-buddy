@@ -42,7 +42,8 @@ export function ProfileScreen() {
   };
 
   const doImport = async () => {
-    const text = await pickBackupText().catch(() => null);
+    let text: string | null;
+    try { text = await pickBackupText(); } catch { notify('Couldn’t restore', BACKUP_MESSAGES.not_json); return; }
     if (text === null) return;
     const r = parseBackup(text);
     if (!r.ok) { notify('Couldn’t restore', BACKUP_MESSAGES[r.reason]); return; }

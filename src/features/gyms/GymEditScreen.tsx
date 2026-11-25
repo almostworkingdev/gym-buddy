@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Alert, Platform, Pressable, View } from 'react-native';
 
 import { EQUIPMENT, FULL_GYM_EQUIPMENT } from '@/domain/catalog';
 import type { EquipmentId, Gym } from '@/domain/types';
@@ -8,6 +8,12 @@ import { newId } from '@/domain/units';
 import { currentPosition } from '@/services/location';
 import { useAppStore } from '@/state/useAppStore';
 import { Button, SectionHeader, Screen, Text, TextField, useTheme } from '@/ui';
+
+function confirmDelete(name: string, onOk: () => void) {
+  const body = 'Past workouts stay in your history.';
+  if (Platform.OS === 'web') { if (globalThis.confirm?.(`Delete ${name}?\n\n${body}`) ?? true) onOk(); return; }
+  Alert.alert(`Delete ${name}?`, body, [{ text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: onOk }]);
+}
 
 const GROUPS = ['Free weights', 'Machines', 'Cardio'] as const;
 
@@ -81,7 +87,7 @@ export function GymEditScreen() {
           </View>
         </View>
       ))}
-      {existing ? <Button label="Delete gym" variant="danger" onPress={() => { remove(existing.id); router.back(); }} /> : null}
+      {existing ? <Button label="Delete gym" variant="danger" onPress={() => confirmDelete(existing.name, () => { remove(existing.id); router.back(); })} /> : null}
     </Screen>
   );
 }

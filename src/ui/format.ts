@@ -1,5 +1,7 @@
-import { cmToIn, fmt1, inToCm, kgToLb, lbToKg, kmToMi, miToKm } from '@/domain/units';
+import { cmToIn, inToCm, kgToLb, lbToKg, kmToMi, miToKm } from '@/domain/units';
 import type { Units } from '@/domain/types';
+
+const fmt2 = (n: number) => String(Math.round(n * 100) / 100);
 
 export function clock(ms: number): string {
   const s = Math.floor(ms / 1000);
@@ -36,5 +38,5 @@ export const unitsFor = (u: Units) => ({
   toDistance: (km: number | null) => (km === null ? null : u === 'imperial' ? kmToMi(km) : km),
   fromDistance: (v: number | null) => (v === null ? null : u === 'imperial' ? miToKm(v) : v),
   volume: (kg: number) => `${Math.round(u === 'imperial' ? kgToLb(kg) : kg).toLocaleString()} ${u === 'imperial' ? 'lb' : 'kg'}`,
-  weightText: (kg: number) => `${fmt1(u === 'imperial' ? kgToLb(kg) : kg)} ${u === 'imperial' ? 'lb' : 'kg'}`,
+  weightText: (kg: number) => `${fmt2(u === 'imperial' ? kgToLb(kg) : kg)} ${u === 'imperial' ? 'lb' : 'kg'}`,
 });

@@ -7,7 +7,7 @@ import { prescribeSession } from '@/domain/prescription';
 import { nextRoutineDay, weekdayIndex } from '@/domain/schedule';
 import { HOME_GYM } from '@/domain/catalog';
 import { preferredGymId } from '../schedule/preferredGym';
-import { summarizeSession, trainingMs } from '@/domain/session';
+import { countsTowardWeek, summarizeSession, trainingMs } from '@/domain/session';
 import { useAppStore } from '@/state/useAppStore';
 import { clock, greeting, minutes, shortDate, unitsFor } from '@/ui/format';
 import { Button, Card, ProgressRing, Screen, SectionHeader, StatTile, Text, useTheme } from '@/ui';
@@ -43,7 +43,7 @@ export function HomeScreen() {
   const dayKey = now.toDateString();
 
   const weekStart = startOfWeek(new Date(dayKey));
-  const thisWeek = sessions.filter((s) => (s.finishedAt ?? 0) >= weekStart);
+  const thisWeek = sessions.filter((s) => (s.finishedAt ?? 0) >= weekStart && countsTowardWeek(s));
   const stats = {
     thisWeek: thisWeek.length,
     volume: thisWeek.reduce((a, s) => a + summarizeSession(s, [], s.finishedAt ?? 0).volumeKg, 0),
