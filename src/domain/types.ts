@@ -1,0 +1,91 @@
+export type Sex = 'male' | 'female';
+export type Experience = 'beginner' | 'intermediate' | 'advanced';
+export type BuildId = 'cut' | 'lean' | 'muscle' | 'strength' | 'general';
+export type InjuryId = 'knee' | 'lower_back' | 'shoulder' | 'wrist' | 'elbow' | 'neck' | 'hip' | 'ankle';
+export type EquipmentId =
+  | 'barbell_rack' | 'barbell' | 'dumbbells' | 'bench' | 'adjustable_bench' | 'cable_machine'
+  | 'smith_machine' | 'leg_press' | 'lat_pulldown' | 'seated_row' | 'leg_extension' | 'leg_curl'
+  | 'pec_deck' | 'pullup_bar' | 'dip_station' | 'kettlebells' | 'ez_bar'
+  | 'treadmill' | 'bike' | 'rower' | 'elliptical' | 'stair_climber';
+export type Muscle =
+  | 'chest' | 'back' | 'shoulders' | 'biceps' | 'triceps' | 'quads' | 'hamstrings' | 'glutes' | 'calves' | 'core' | 'cardio';
+export type Units = 'metric' | 'imperial';
+
+export interface Profile {
+  name: string;
+  dob: string; // YYYY-MM-DD
+  sex: Sex;
+  heightCm: number;
+  weightKg: number;
+  experience: Experience;
+  injuries: InjuryId[];
+  build: BuildId;
+  measuringEnabled: boolean;
+}
+export interface Settings { units: Units; theme: 'dark' | 'light' | 'system'; }
+export interface Gym {
+  id: string;
+  name: string;
+  equipment: EquipmentId[];
+  isHome: boolean;
+  location?: { lat: number; lng: number };
+}
+export interface Exercise {
+  id: string;
+  name: string;
+  kind: 'strength' | 'bodyweight' | 'cardio';
+  muscles: Muscle[];
+  equipment: EquipmentId[]; // all required
+  avoidWith: InjuryId[];
+  alternatives: string[];
+  howTo: string[];
+  custom?: boolean;
+}
+export interface SetLog {
+  id: string;
+  weightKg: number | null;
+  reps: number | null;
+  durationSec: number | null;
+  distanceKm: number | null;
+  level: number | null;
+  done: boolean;
+  completedAt?: number;
+}
+export interface ExerciseLog { id: string; exerciseId: string; sets: SetLog[]; }
+export interface Pause { start: number; end?: number; }
+export interface Session {
+  id: string;
+  gymId: string;
+  openedAt: number;
+  firstSetAt?: number;
+  pauses: Pause[];
+  finishedAt?: number;
+  exercises: ExerciseLog[];
+}
+export interface PR { exerciseId: string; kind: 'weight' | 'e1rm' | 'duration' | 'distance'; value: number; }
+export interface SessionSummary {
+  trainingMs: number;
+  setupAndPauseMs: number;
+  volumeKg: number;
+  setsDone: number;
+  prs: PR[];
+}
+export interface AppData {
+  version: 1;
+  profile: Profile | null;
+  settings: Settings;
+  gyms: Gym[];
+  sessions: Session[]; // finished, newest first
+  active: Session | null;
+  customExercises: Exercise[];
+}
+
+export const emptyAppData: AppData = {
+  version: 1,
+  profile: null,
+  settings: { units: 'metric', theme: 'dark' },
+  gyms: [],
+  sessions: [],
+  active: null,
+  customExercises: [],
+};
