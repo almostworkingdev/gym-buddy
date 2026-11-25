@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { View } from 'react-native';
+import { AccessibilityInfo, View } from 'react-native';
 import { restRemainingMs } from '@/services/restTimer';
 import { buzz } from '@/services/haptics';
 import { clock } from '@/ui/format';
@@ -11,6 +11,11 @@ export function RestSheet({ endsAt, totalMs, onAdd, onSkip, onDone }: Props) {
   const t = useTheme();
   const [now, setNow] = useState(() => Date.now());
   const fired = useRef(false);
+  const restSeconds = Math.round(totalMs / 1000);
+  useEffect(() => {
+    // Announce once per rest (not on every tick); "+15s" changes totalMs and re-announces the new length.
+    AccessibilityInfo.announceForAccessibility(`Rest started, ${restSeconds} seconds`);
+  }, [restSeconds]);
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 250);
     return () => clearInterval(id);
@@ -20,13 +25,13 @@ export function RestSheet({ endsAt, totalMs, onAdd, onSkip, onDone }: Props) {
     if (left === 0 && !fired.current) {
       fired.current = true;
       buzz('restOver');
+      AccessibilityInfo.announceForAccessibility("Rest's up — next set");
       onDone();
     }
   }, [left, onDone]);
   const pct = totalMs > 0 ? 1 - left / totalMs : 1;
   return (
     <View
-      accessibilityLiveRegion="polite"
       style={{ backgroundColor: t.color.surfaceRaised, borderRadius: t.radius.lg, padding: t.space(4), gap: t.space(3), borderWidth: 1, borderColor: t.color.border }}
     >
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
