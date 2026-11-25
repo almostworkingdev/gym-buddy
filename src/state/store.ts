@@ -2,9 +2,15 @@ import { create } from 'zustand';
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
 
 import { createSession, reduceSession, summarizeSession, type SessionAction } from '@/domain/session';
+import { HOME_GYM } from '@/domain/catalog';
 import { withDefaults } from '@/domain/migrate';
+import { prescribeSession, roundLoad } from '@/domain/prescription';
+import { generateRoutine } from '@/domain/program';
+import { adjustTraining, applyProgression, intensityReached, lowerTarget } from '@/domain/progression';
+import { nextRoutineDay } from '@/domain/schedule';
 import {
-  emptyAppData, type AppData, type Exercise, type Gym, type Profile, type SessionSummary, type Settings, type Units,
+  emptyAppData, type AppData, type Exercise, type Gym, type Intensity, type Profile, type RoutineDay, type Schedule,
+  type SessionSummary, type Settings, type Units,
 } from '@/domain/types';
 
 export interface AppActions {
@@ -17,7 +23,13 @@ export interface AppActions {
   addCustomExercise(e: Exercise): void;
   startSession(gymId: string): void;
   dispatchSession(a: SessionAction): void;
-  finishSession(now: number): SessionSummary;
+  finishSession(now: number, opts?: { endedEarly?: boolean }): SessionSummary;
+  setSchedule(s: Schedule): void;
+  generateRoutineFor(gymId: string): void;
+  updateRoutineDay(day: RoutineDay): void;
+  startPlannedSession(gymId: string, intensity: Intensity, now: number): { swaps: { from: string; to: string }[] };
+  lowerExerciseTarget(exerciseId: string): void;
+  markWantedMore(): void;
   discardSession(): void;
   deleteSession(id: string): void;
   replaceAll(d: AppData): void;
@@ -45,7 +57,9 @@ function keepRecoveryCopy(storage: StateStorage, done: () => void) {
   }
 }
 
-export function createAppStore(storage: StateStorage) {
+export interface StoreEffects { onScheduleChange?(s: Schedule): void }
+
+export function createAppStore(storage: StateStorage, effects: StoreEffects = {}) {
   let setStatus: (s: LoadStatus) => void = () => {};
   return create<AppState>()(
     persist(
@@ -71,13 +85,73 @@ export function createAppStore(storage: StateStorage) {
           const s = get().active;
           if (s) set({ active: reduceSession(s, a) });
         },
-        finishSession: (now) => {
-          const s = get().active;
+        finishSession: (now, opts = {}) => {
+          const st = get();
+          const s = st.active;
           if (!s) throw new Error('No active session');
-          const done = { ...s, finishedAt: now };
-          const summary = summarizeSession(done, get().sessions, now);
-          set({ active: null, sessions: [done, ...get().sessions] });
+          const reached = intensityReached(s, st.targets) ?? undefined;
+          const plan = s.plan ? { ...s.plan, ...(opts.endedEarly ? { endedEarly: true } : {}), ...(reached ? { reached } : {}) } : undefined;
+          const done = { ...s, finishedAt: now, ...(plan ? { plan } : {}) };
+          const summary = { ...summarizeSession(done, st.sessions, now), ...(reached ? { buildUp: reached } : {}) };
+          const patch: Partial<AppData> = { active: null, sessions: [done, ...st.sessions] };
+          if (plan && st.profile) {
+            patch.targets = applyProgression(done, st.targets, st.profile.build, st.customExercises);
+            patch.training = adjustTraining(st.training, plan, summary.setsDone);
+            if (plan.routineDayId && st.routine) {
+              patch.routine = { ...st.routine, nextIndex: (st.routine.nextIndex + 1) % st.routine.days.length };
+            }
+          }
+          set(patch);
           return summary;
+        },
+        setSchedule: (schedule) => { set({ schedule }); effects.onScheduleChange?.(schedule); },
+        generateRoutineFor: (gymId) => {
+          const st = get();
+          if (!st.profile) return;
+          const gym = st.gyms.find((g) => g.id === gymId) ?? HOME_GYM;
+          set({ routine: generateRoutine(st.profile, gym, st.customExercises) });
+        },
+        updateRoutineDay: (day) => {
+          const r = get().routine;
+          if (r) set({ routine: { ...r, days: r.days.map((d) => (d.id === day.id ? day : d)) } });
+        },
+        startPlannedSession: (gymId, intensity, now) => {
+          if (!get().routine) get().generateRoutineFor(gymId);
+          const st = get();
+          if (!st.profile || !st.routine) return { swaps: [] };
+          const day = nextRoutineDay(st.routine);
+          const gym = st.gyms.find((g) => g.id === gymId) ?? HOME_GYM;
+          const rx = prescribeSession({ day, gym, profile: st.profile, intensity, targets: st.targets, training: st.training, custom: st.customExercises });
+          set({
+            active: {
+              ...createSession(gymId, now), exercises: rx.exercises,
+              plan: { routineDayId: day.id, intensity, targetMinutes: st.training.targetMinutes, plannedSets: rx.plannedSets },
+            },
+          });
+          return { swaps: rx.swaps };
+        },
+        lowerExerciseTarget: (exerciseId) => {
+          const st = get();
+          const t = st.targets[exerciseId];
+          if (!t) return;
+          const lowered = lowerTarget(t);
+          const scale = t.weightKg && lowered.weightKg !== null ? lowered.weightKg / t.weightKg : 1;
+          const active = st.active && {
+            ...st.active,
+            exercises: st.active.exercises.map((l) => l.exerciseId !== exerciseId ? l : {
+              ...l,
+              sets: l.sets.map((x) => x.done ? x : {
+                ...x,
+                weightKg: x.weightKg === null ? null : roundLoad(x.weightKg * scale),
+                reps: t.weightKg === null ? lowered.reps : x.reps,
+              }),
+            }),
+          };
+          set({ targets: { ...st.targets, [exerciseId]: lowered }, active });
+        },
+        markWantedMore: () => {
+          const a = get().active;
+          if (a?.plan) set({ active: { ...a, plan: { ...a.plan, wantedMore: true } } });
         },
         discardSession: () => set({ active: null }),
         deleteSession: (id) => set({ sessions: get().sessions.filter((s) => s.id !== id) }),

@@ -112,3 +112,93 @@ it('upgrades state saved by v1.0.0', async () => {
   expect(s.getState().training.targetMinutes).toBe(60);
   expect(s.getState().targets).toEqual({});
 });
+
+describe('planned training', () => {
+  const ready = () => {
+    const s = createAppStore(memoryStorage());
+    s.getState().completeOnboarding({ ...profile, build: 'muscle', experience: 'intermediate' });
+    s.getState().upsertGym({ id: 'g', name: 'Zone', equipment: ['barbell', 'bench', 'dumbbells', 'seated_row', 'lat_pulldown', 'cable_machine'], isHome: false });
+    s.getState().generateRoutineFor('g');
+    return s;
+  };
+  const tickAll = (s: ReturnType<typeof ready>) => {
+    for (const l of s.getState().active!.exercises) for (const x of l.sets) {
+      s.getState().dispatchSession({ type: 'updateSet', logId: l.id, setId: x.id, patch: { weightKg: x.weightKg ?? 20, reps: x.reps } });
+      s.getState().dispatchSession({ type: 'toggleSetDone', logId: l.id, setId: x.id, now: 1 });
+    }
+  };
+
+  it('starts a planned session without starting the clock', () => {
+    const s = ready();
+    s.getState().startPlannedSession('g', 'medium', 100);
+    const a = s.getState().active!;
+    expect(a.plan).toMatchObject({ intensity: 'medium', targetMinutes: 60 });
+    expect(a.plan!.routineDayId).toBe(s.getState().routine!.days[0].id);
+    expect(a.exercises.length).toBeGreaterThan(1);
+    expect(a.firstSetAt).toBeUndefined();
+  });
+
+  it('finishing a planned medium session sets targets, then raises them; advances the routine', () => {
+    const s = ready();
+    s.getState().startPlannedSession('g', 'medium', 0);
+    const firstId = s.getState().active!.exercises[0].exerciseId;
+    tickAll(s);
+    s.getState().finishSession(10);
+    const t1 = s.getState().targets[firstId];
+    expect(t1).toBeDefined();
+    expect(s.getState().routine!.nextIndex).toBe(1);
+    // second time through the same day: everything hit → raised
+    s.getState().updateRoutineDay(s.getState().routine!.days[1]);
+    s.setState({ routine: { ...s.getState().routine!, nextIndex: 0 } });
+    s.getState().startPlannedSession('g', 'medium', 20);
+    tickAll(s);
+    s.getState().finishSession(30);
+    const t2 = s.getState().targets[firstId];
+    if (t1.weightKg !== null) expect(t2.weightKg).toBeGreaterThan(t1.weightKg);
+    else expect(t2.reps).toBeGreaterThan(t1.reps);
+  });
+
+  it('leaves targets and routine alone for freestyle sessions', () => {
+    const s = ready();
+    s.getState().startSession('g');
+    s.getState().dispatchSession({ type: 'addExercise', exerciseId: 'bench_press' });
+    tickAll(s);
+    s.getState().finishSession(5);
+    expect(s.getState().targets).toEqual({});
+    expect(s.getState().routine!.nextIndex).toBe(0);
+  });
+
+  it('records an early finish', () => {
+    const s = ready();
+    s.getState().startPlannedSession('g', 'easy', 0);
+    s.getState().finishSession(5, { endedEarly: true });
+    expect(s.getState().sessions[0].plan!.endedEarly).toBe(true);
+  });
+
+  it('lowers a target and the remaining sets of that exercise', () => {
+    const s = ready();
+    s.setState({ targets: { bench_press: { weightKg: 60, reps: 10, failStreak: 0 } } });
+    s.getState().startPlannedSession('g', 'medium', 0);
+    s.getState().lowerExerciseTarget('bench_press');
+    expect(s.getState().targets.bench_press.weightKg).toBe(55);
+    const bench = s.getState().active!.exercises.find((l) => l.exerciseId === 'bench_press');
+    if (bench) expect(bench.sets.every((x) => x.weightKg === 55)).toBe(true);
+  });
+
+  it('notifies on schedule changes', () => {
+    const onScheduleChange = jest.fn();
+    const s = createAppStore(memoryStorage(), { onScheduleChange });
+    const sched = { days: [], trainPref: 'after' as const, gymDays: [1], gymDaysCustom: true, reminder: { enabled: true, time: '17:30' } };
+    s.getState().setSchedule(sched);
+    expect(onScheduleChange).toHaveBeenCalledWith(sched);
+  });
+
+  it('keeps the build-up reveal on the saved session', () => {
+    const s = ready();
+    s.setState({ targets: { bench_press: { weightKg: 100, reps: 10, failStreak: 0 } } });
+    s.getState().startPlannedSession('g', 'buildup', 0);
+    tickAll(s);
+    const sum = s.getState().finishSession(9);
+    expect(sum.buildUp).toEqual({ startFactor: 0.75, endFactor: 1.05 });
+  });
+});

@@ -34,7 +34,7 @@ const session = shape({
   id: str, gymId: str, openedAt: num, firstSetAt: optional(num), finishedAt: optional(num),
   pauses: arr(shape({ start: num, end: optional(num) })),
   exercises: arr(shape({ id: str, exerciseId: str, sets: arr(setLog) })),
-  plan: optional(shape({ routineDayId: nullable(str), intensity: oneOf('easy', 'medium', 'hard', 'buildup'), targetMinutes: num, plannedSets: num, endedEarly: optional(bool), wantedMore: optional(bool) })),
+  plan: optional(shape({ routineDayId: nullable(str), intensity: oneOf('easy', 'medium', 'hard', 'buildup'), targetMinutes: num, plannedSets: num, endedEarly: optional(bool), wantedMore: optional(bool), reached: optional(shape({ startFactor: num, endFactor: num })) })),
 });
 const exercise = shape({ id: str, name: str, kind: oneOf('strength', 'bodyweight', 'cardio'), muscles: arr(str), equipment: arr(str), avoidWith: arr(str), alternatives: arr(str), howTo: arr(str), custom: optional(bool) });
 const profile = shape({ name: str, dob: str, sex: oneOf('male', 'female'), heightCm: num, weightKg: num, experience: oneOf('beginner', 'intermediate', 'advanced'), injuries: arr(str), build: oneOf('cut', 'lean', 'muscle', 'strength', 'general'), measuringEnabled: bool });

@@ -91,6 +91,7 @@ export interface SessionPlan {
   plannedSets: number;
   endedEarly?: boolean;
   wantedMore?: boolean;
+  reached?: { startFactor: number; endFactor: number };
 }
 
 export interface PR { exerciseId: string; kind: 'weight' | 'e1rm' | 'duration' | 'distance'; value: number; }
