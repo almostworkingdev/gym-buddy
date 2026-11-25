@@ -6,11 +6,12 @@ import { HOME_GYM } from '@/domain/catalog';
 import { withDefaults } from '@/domain/migrate';
 import { prescribeSession, roundLoad } from '@/domain/prescription';
 import { generateRoutine } from '@/domain/program';
-import { adjustTraining, applyProgression, intensityReached, lowerTarget } from '@/domain/progression';
+import { adjustTraining, applyProgression, intensityReached, lowerTarget, raiseTarget } from '@/domain/progression';
+import { newId } from '@/domain/units';
 import { nextRoutineDay } from '@/domain/schedule';
 import {
   emptyAppData, type AppData, type Exercise, type Gym, type Intensity, type Profile, type RoutineDay, type Schedule,
-  type SessionSummary, type Settings, type Units,
+  type SessionSummary, type Settings, type Units, type BodyLog, type CheckIn,
 } from '@/domain/types';
 
 export interface AppActions {
@@ -30,6 +31,10 @@ export interface AppActions {
   startPlannedSession(gymId: string, intensity: Intensity, now: number): { swaps: { from: string; to: string }[]; skipped: string[] };
   lowerExerciseTarget(exerciseId: string): void;
   markWantedMore(): void;
+  addBodyLog(log: Omit<BodyLog, 'id'>): void;
+  submitCheckIn(answer: Exclude<CheckIn, { skipped: true }> | 'skip', body: Pick<BodyLog, 'weightKg' | 'cm'>, now: number): void;
+  deleteBodyLog(id: string): void;
+  setCheckInDays(d: 7 | 14): void;
   discardSession(): void;
   deleteSession(id: string): void;
   replaceAll(d: AppData): void;
@@ -160,6 +165,25 @@ export function createAppStore(storage: StateStorage, effects: StoreEffects = {}
           };
           set({ targets: { ...st.targets, [exerciseId]: lowered }, active });
         },
+        addBodyLog: (log) => {
+          const st = get();
+          set({
+            bodyLogs: [{ ...log, id: newId() }, ...st.bodyLogs].sort((a, b) => b.at - a.at),
+            ...(log.weightKg && st.profile ? { profile: { ...st.profile, weightKg: log.weightKg } } : {}),
+          });
+        },
+        submitCheckIn: (answer, body, now) => {
+          const st = get();
+          if (answer !== 'skip' && answer.feel !== 'right' && st.profile) {
+            const build = st.profile.build;
+            const targets = Object.fromEntries(Object.entries(st.targets).map(([id, t]) =>
+              [id, answer.feel === 'easy' ? raiseTarget(t, id, build) : lowerTarget(t)]));
+            set({ targets });
+          }
+          get().addBodyLog({ at: now, ...body, checkIn: answer === 'skip' ? { skipped: true } : answer });
+        },
+        deleteBodyLog: (id) => set({ bodyLogs: get().bodyLogs.filter((l) => l.id !== id) }),
+        setCheckInDays: (checkInDays) => set({ settings: { ...get().settings, checkInDays } }),
         markWantedMore: () => {
           const a = get().active;
           if (a?.plan) set({ active: { ...a, plan: { ...a.plan, wantedMore: true } } });

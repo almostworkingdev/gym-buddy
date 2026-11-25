@@ -265,3 +265,45 @@ describe('plan-2 minors', () => {
     expect(s.getState().active!.exercises[0].sets[0].reps).toBe(8);
   });
 });
+
+describe('body logs and check-ins', () => {
+  const ready = () => {
+    const s = createAppStore(memoryStorage());
+    s.getState().completeOnboarding({ ...profile, build: 'muscle' });
+    s.setState({ targets: { bench_press: { weightKg: 60, reps: 10, failStreak: 0 }, push_up: { weightKg: null, reps: 10, failStreak: 0 } } });
+    return s;
+  };
+  it('a weight log updates profile weight', () => {
+    const s = ready();
+    s.getState().addBodyLog({ at: 1, weightKg: 82.5 });
+    expect(s.getState().profile!.weightKg).toBe(82.5);
+    expect(s.getState().bodyLogs[0]).toMatchObject({ at: 1, weightKg: 82.5 });
+  });
+  it('"too easy" raises targets', () => {
+    const s = ready();
+    s.getState().submitCheckIn({ feel: 'easy', energy: 4, sleep: 4 }, { weightKg: 84 }, 5);
+    expect(s.getState().targets.bench_press.weightKg).toBe(62.5);
+    expect(s.getState().targets.push_up.reps).toBe(11);
+    expect(s.getState().bodyLogs[0]).toMatchObject({ at: 5, weightKg: 84, checkIn: { feel: 'easy' } });
+  });
+  it('"too hard" lowers targets', () => {
+    const s = ready();
+    s.getState().submitCheckIn({ feel: 'hard', energy: 2, sleep: 3 }, {}, 5);
+    expect(s.getState().targets.bench_press.weightKg).toBe(55);
+  });
+  it('skipping stores a skip and changes nothing', () => {
+    const s = ready();
+    const before = s.getState().targets;
+    s.getState().submitCheckIn('skip', {}, 5);
+    expect(s.getState().targets).toEqual(before);
+    expect(s.getState().bodyLogs[0].checkIn).toEqual({ skipped: true });
+  });
+  it('deletes a log and sets the check-in period', () => {
+    const s = ready();
+    s.getState().addBodyLog({ at: 1, weightKg: 80 });
+    s.getState().deleteBodyLog(s.getState().bodyLogs[0].id);
+    s.getState().setCheckInDays(14);
+    expect(s.getState().bodyLogs).toHaveLength(0);
+    expect(s.getState().settings.checkInDays).toBe(14);
+  });
+});

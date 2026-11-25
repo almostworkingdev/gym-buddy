@@ -45,17 +45,20 @@ export function applyProgression(session: Session, targets: Record<string, Targe
     const judged = session.plan.endedEarly ? log.sets.filter((s) => s.done) : log.sets;
     const allHit = judged.every((s) => hitTarget(s, t.reps));
     if (allHit) {
-      if (ex.kind === 'strength' && t.weightKg !== null) {
-        next[log.exerciseId] = { ...t, weightKg: t.weightKg + (COMPOUND.has(ex.id) ? p.stepCompound : p.stepOther), failStreak: 0 };
-      } else {
-        next[log.exerciseId] = { ...t, reps: Math.min(p.repHigh + 5, t.reps + 1), failStreak: 0 };
-      }
+      next[log.exerciseId] = raiseTarget(t, ex.id, build);
     } else {
       const streak = t.failStreak + 1;
       next[log.exerciseId] = streak >= 2 ? lowerTarget(t) : { ...t, failStreak: streak };
     }
   }
   return next;
+}
+
+/** One step up: load step for weighted targets (5 kg on compounds for strength), else +1 rep. */
+export function raiseTarget(t: Target, exerciseId: string, build: BuildId): Target {
+  const p = BUILD_PARAMS[build];
+  if (t.weightKg !== null) return { ...t, weightKg: t.weightKg + (COMPOUND.has(exerciseId) ? p.stepCompound : p.stepOther), failStreak: 0 };
+  return { ...t, reps: Math.min(p.repHigh + 5, t.reps + 1), failStreak: 0 };
 }
 
 export function lowerTarget(t: Target): Target {
