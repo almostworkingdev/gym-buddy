@@ -1,11 +1,11 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { View } from 'react-native';
 
 import { nextRoutineDay } from '@/domain/schedule';
 import type { Gym } from '@/domain/types';
 import { suggestGym } from '@/services/location';
 import { ensureNotificationPermission } from '@/services/restTimer';
+import { GuideCard } from './GuideCard';
 import { IntensityPicker } from './IntensityPicker';
 
 import { EQUIPMENT, getExercise } from '@/domain/catalog';
@@ -114,12 +114,7 @@ export function WorkoutSetup() {
       <Card raised>
         <Text variant="label" color={t.color.primary}>First up</Text>
         <Text variant="h1">{ex.name}</Text>
-        {ex.howTo.map((line, i) => (
-          <View key={i} style={{ flexDirection: 'row', gap: t.space(2) }}>
-            <Text color={t.color.primary} style={{ fontFamily: t.font.bodyBold }}>{i + 1}</Text>
-            <Text style={{ flex: 1 }}>{line}</Text>
-          </View>
-        ))}
+        <GuideCard exercise={ex} />
       </Card>
       {ex.equipment.length > 0 ? (
         <>

@@ -12,6 +12,7 @@ import { buzz } from '@/services/haptics';
 import { restController, useRest } from '@/services/restController';
 import { DEFAULT_REST_SEC } from '@/services/restTimer';
 import type { Exercise } from '@/domain/types';
+import { GuideCard } from './GuideCard';
 import { MachineTakenSheet } from './MachineTakenSheet';
 import { clock, unitsFor } from '@/ui/format';
 import { Button, Card, EmptyState, Screen, Text, useTheme } from '@/ui';
@@ -39,7 +40,8 @@ export function ActiveWorkout() {
   const routine = useAppStore((s) => s.routine);
   const lowerTarget = useAppStore((s) => s.lowerExerciseTarget);
   const markWantedMore = useAppStore((s) => s.markWantedMore);
-  const [taken, setTaken] = useState<string | null>(null); // log id with the machine-taken sheet open
+  const [taken, setTaken] = useState<string | null>(null);
+  const [howTo, setHowTo] = useState<string | null>(null); // log id with the guide open // log id with the machine-taken sheet open
   const [now, setNow] = useState(() => Date.now());
   const rest = useRest();
   const u = unitsFor(units);
@@ -168,10 +170,12 @@ export function ActiveWorkout() {
               ) : null}
             </View>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -8 }}>
+              <Button label={howTo === log.id ? 'Hide how-to' : 'How to'} variant="ghost" accessibilityLabel={`How to do ${ex.name}`} onPress={() => setHowTo(howTo === log.id ? null : log.id)} />
               {ex.kind !== 'cardio' ? <Button label="Machine taken" variant="ghost" accessibilityLabel={`Machine taken for ${ex.name}`} onPress={() => setTaken(taken === log.id ? null : log.id)} /> : null}
               {targets[ex.id] && ex.kind !== 'cardio' ? <Button label="Too heavy" variant="ghost" accessibilityLabel={`Too heavy: lower ${ex.name}`} onPress={() => lowerTarget(ex.id)} /> : null}
               <Button label="Remove" variant="ghost" accessibilityLabel={`Remove ${ex.name}`} onPress={() => confirm(`Remove ${ex.name}?`, 'Its sets will be dropped from this workout.', 'Remove', () => dispatch({ type: 'removeExercise', logId: log.id }))} />
             </View>
+            {howTo === log.id ? <GuideCard exercise={ex} /> : null}
             {taken === log.id ? (
               <MachineTakenSheet
                 exercise={ex}

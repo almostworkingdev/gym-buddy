@@ -13,3 +13,4 @@ export { Text } from './components/Text';
 export { TextField } from './components/TextField';
 export { useTheme } from './ThemeProvider';
 export { LineChart } from './components/LineChart';
+export { Figure } from './components/Figure';

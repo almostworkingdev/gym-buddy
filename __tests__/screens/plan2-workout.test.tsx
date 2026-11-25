@@ -112,3 +112,13 @@ it('the summary reveals how far a build-up went', async () => {
   await renderScreen(<SummaryScreen />);
   expect(screen.getByText(/You started on easy \(75%\) and finished at hard effort \(105%\)/)).toBeTruthy();
 });
+
+it('shows the exercise guide during a workout', async () => {
+  const s = useAppStore.getState();
+  s.startPlannedSession('g', 'medium', Date.now());
+  s.dispatchSession({ type: 'startFirstSet', now: Date.now() });
+  await renderScreen(<ActiveWorkout />);
+  await fireEvent.press(screen.getByRole('button', { name: 'How to do Bench Press' }));
+  expect(screen.getByText('Lower to mid-chest, elbows about 45° from your body')).toBeTruthy();
+  expect(screen.getByText('Bouncing the bar off your chest')).toBeTruthy();
+});
