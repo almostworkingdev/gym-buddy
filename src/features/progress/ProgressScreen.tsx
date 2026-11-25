@@ -1,13 +1,13 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Image, View } from 'react-native';
+import { Alert, Image, Platform, View } from 'react-native';
 
 import { getExercise } from '@/domain/catalog';
 import { measureSeries, navyBodyFat, strengthSeries, weekStreak, weightChange, weightSeries } from '@/domain/progress';
 import { summarizeSession } from '@/domain/session';
 import type { MeasureKey } from '@/domain/types';
 import { parseDecimal } from '@/domain/units';
-import { photoExists, takeOrPickPhoto } from '@/services/photos';
+import { deletePhoto, photoExists, takeOrPickPhoto } from '@/services/photos';
 import { useAppStore } from '@/state/useAppStore';
 import { unitsFor } from '@/ui/format';
 import { Button, Card, Chip, ChipRow, LineChart, Screen, SectionHeader, StatTile, Text, TextField, useTheme } from '@/ui';
@@ -45,6 +45,12 @@ export function ProgressScreen() {
     s.addBodyLog({ weightKg: u.fromWeight(v)! });
     setWeightText('');
   };
+  const remove = (id: string, photo?: string) => {
+    const go = () => { if (photo) deletePhoto(photo); s.deleteBodyLog(id); };
+    if (Platform.OS === 'web') { if (globalThis.confirm?.('Delete this entry?') ?? true) go(); return; }
+    Alert.alert('Delete this entry?', photo ? 'The photo is deleted from this phone.' : 'This can’t be undone.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: go }]);
+  };
+  const recent = s.bodyLogs.filter((l) => l.weightKg || l.photo || l.cm).slice(0, 8);
   const addPhoto = async (src: 'camera' | 'library') => {
     const uri = await takeOrPickPhoto(src).catch(() => null);
     if (uri) s.addBodyLog({ photo: uri });
@@ -101,6 +107,24 @@ export function ProgressScreen() {
         </View>
         <Text variant="caption" muted>Photos stay on this phone — they’re not in backups.</Text>
       </Card>
+
+      {recent.length ? (
+        <>
+          <SectionHeader title="Recent entries" />
+          <Card>
+            {recent.map((l) => {
+              const what = [l.weightKg ? u.weightText(l.weightKg) : null, l.cm ? 'measurements' : null, l.photo ? 'photo' : null].filter(Boolean).join(' · ');
+              const when = new Date(l.at).toLocaleDateString();
+              return (
+                <View key={l.id} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <Text>{when} · {what}</Text>
+                  <Button label="Delete" variant="ghost" accessibilityLabel={`Delete entry ${when} ${what}`} onPress={() => remove(l.id, l.photo)} />
+                </View>
+              );
+            })}
+          </Card>
+        </>
+      ) : null}
 
       <SectionHeader title="Strength" />
       <Card>

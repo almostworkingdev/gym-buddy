@@ -2,13 +2,13 @@ import { Pressable } from 'react-native';
 import { useTheme } from '../ThemeProvider';
 import { Text } from './Text';
 
-export function Chip({ label, selected, onPress }: { label: string; selected?: boolean; onPress?: () => void }) {
+export function Chip({ label, selected, onPress, accessibilityLabel }: { label: string; selected?: boolean; onPress?: () => void; accessibilityLabel?: string }) {
   const t = useTheme();
   return (
     <Pressable
       accessibilityRole={onPress ? 'checkbox' : 'text'}
       accessibilityState={{ checked: !!selected }}
-      accessibilityLabel={label}
+      accessibilityLabel={accessibilityLabel ?? label}
       onPress={onPress}
       hitSlop={4}
       style={{

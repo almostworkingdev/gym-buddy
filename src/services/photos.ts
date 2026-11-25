@@ -18,6 +18,12 @@ export async function takeOrPickPhoto(source: 'camera' | 'library'): Promise<str
   return dest.uri;
 }
 
+/** Removes a progress photo file; ignores ones already gone. */
+export function deletePhoto(uri: string): void {
+  if (Platform.OS === 'web') return;
+  try { const f = new File(uri); if (f.exists) f.delete(); } catch { /* already gone */ }
+}
+
 export function photoExists(uri: string): boolean {
   if (Platform.OS === 'web') return true;
   try { return new File(uri).exists; } catch { return false; }

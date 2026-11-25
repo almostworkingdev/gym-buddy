@@ -35,6 +35,8 @@ export function HomeScreen() {
   const targets = useAppStore((s) => s.targets);
   const training = useAppStore((s) => s.training);
   const custom = useAppStore((s) => s.customExercises);
+  const bodyLogs = useAppStore((s) => s.bodyLogs);
+  const checkInDays = useAppStore((s) => s.settings.checkInDays ?? 7);
   const u = unitsFor(units);
   const [nowMs] = useState(() => Date.now());
   const now = new Date(nowMs);
@@ -87,14 +89,14 @@ export function HomeScreen() {
           )}
         </Card>
       )}
-      {checkInDue(useAppStore.getState().bodyLogs, sessions, useAppStore.getState().settings.checkInDays ?? 7, nowMs) ? (
+      {checkInDue(bodyLogs, sessions, checkInDays, nowMs) ? (
         <Card onPress={() => router.push('/check-in')} accessibilityLabel="Open weekly check-in">
           <Text variant="label" color={t.color.accent}>Due</Text>
           <Text variant="h2">Weekly check-in</Text>
           <Text muted>Weight, how it felt, energy and sleep. Takes two minutes.</Text>
         </Card>
       ) : null}
-      {lowEnergy(useAppStore.getState().bodyLogs) && !active ? <Text variant="caption" muted>Low energy lately — an Easy day still counts. 💤</Text> : null}
+      {lowEnergy(bodyLogs) && !active ? <Text variant="caption" muted>Low energy lately — an Easy day still counts. 💤</Text> : null}
       {!schedule ? (
         <Card onPress={() => router.push('/schedule')} accessibilityLabel="Plan your week">
           <Text variant="label" color={t.color.accent}>New</Text>

@@ -1,5 +1,6 @@
 /* eslint-disable import/first -- jest.mock must precede the imports it mocks */
-import { fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen } from '@testing-library/react-native';
+import { Alert } from 'react-native';
 import { renderScreen } from '../../test-utils/render';
 
 jest.mock('@/state/useAppStore', () => {
@@ -8,7 +9,7 @@ jest.mock('@/state/useAppStore', () => {
   return { useAppStore: createAppStore({ getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v), removeItem: (k: string) => void mem.delete(k) }) };
 });
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), replace: jest.fn(), back: jest.fn() }, useLocalSearchParams: () => ({}) }));
-jest.mock('@/services/photos', () => ({ photoExists: (uri: string) => !uri.includes('missing'), takeOrPickPhoto: jest.fn(async () => null) }));
+jest.mock('@/services/photos', () => ({ photoExists: (uri: string) => !uri.includes('missing'), takeOrPickPhoto: jest.fn(async () => null), deletePhoto: jest.fn() }));
 jest.mock('@/services/location', () => ({ suggestGym: jest.fn(async () => null), currentPosition: jest.fn(async () => null) }));
 
 import { useAppStore } from '@/state/useAppStore';
@@ -20,6 +21,7 @@ import { HomeScreen } from '@/features/home/HomeScreen';
 const profile = { name: 'Jordan', dob: '1999-01-01', sex: 'male' as const, heightCm: 178, weightKg: 84, experience: 'beginner' as const, injuries: [], build: 'muscle' as const, measuringEnabled: true };
 
 beforeEach(() => {
+  jest.spyOn(Alert, 'alert').mockImplementation((_t, _b, btns) => btns?.find((x) => x.style === 'destructive')?.onPress?.());
   useAppStore.getState().replaceAll({ ...emptyAppData });
   useAppStore.getState().completeOnboarding(profile);
 });
@@ -59,4 +61,36 @@ it('check-in "too easy" raises targets and clears the Home prompt', async () => 
   expect(useAppStore.getState().targets.bench_press.weightKg).toBe(62.5);
   await renderScreen(<HomeScreen />);
   expect(screen.queryByText('Weekly check-in')).toBeNull();
+});
+
+describe('review fixes', () => {
+  const due = () => { useAppStore.getState().startSession('home'); useAppStore.getState().finishSession(Date.now()); };
+
+  it('Home drops the check-in card right after a skip', async () => {
+    due();
+    await renderScreen(<HomeScreen />);
+    expect(screen.getByText('Weekly check-in')).toBeTruthy();
+    await act(async () => useAppStore.getState().submitCheckIn('skip', {}, Date.now()));
+    expect(screen.queryByText('Weekly check-in')).toBeNull();
+  });
+
+  it('when no check-in is due, the screen only logs body numbers', async () => {
+    await renderScreen(<CheckInScreen />);
+    expect(screen.queryByRole('checkbox', { name: 'Too easy' })).toBeNull();
+  });
+
+  it('a due check-in needs a feel before it saves', async () => {
+    due();
+    await renderScreen(<CheckInScreen />);
+    expect(screen.getByRole('button', { name: 'Save check-in' })).toBeDisabled();
+    await fireEvent.press(screen.getByRole('checkbox', { name: 'About right' }));
+    expect(screen.getByRole('button', { name: 'Save check-in' })).not.toBeDisabled();
+  });
+
+  it('a weight entry can be deleted', async () => {
+    useAppStore.getState().addBodyLog({ at: 1, weightKg: 840 });
+    await renderScreen(<ProgressScreen />);
+    await fireEvent.press(screen.getByRole('button', { name: /^Delete entry/ }));
+    expect(useAppStore.getState().bodyLogs).toHaveLength(0);
+  });
 });
