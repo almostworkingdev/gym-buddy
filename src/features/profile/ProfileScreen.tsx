@@ -33,6 +33,7 @@ export function ProfileScreen() {
       const data: AppData = {
         version: 1, profile: state.profile, settings: state.settings, gyms: state.gyms,
         sessions: state.sessions, active: state.active, customExercises: state.customExercises,
+        schedule: state.schedule, routine: state.routine, targets: state.targets, training: state.training,
       };
       await exportBackupFile(backupFileName(new Date()), serializeBackup(data, new Date()));
     } catch {

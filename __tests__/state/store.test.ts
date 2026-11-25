@@ -79,7 +79,7 @@ it('persists only app data, not functions', () => {
   s.getState().completeOnboarding(profile);
   const saved = JSON.parse([...storage.data.values()][0]).state;
   expect(Object.keys(saved).sort()).toEqual(
-    ['active', 'customExercises', 'gyms', 'profile', 'sessions', 'settings', 'version'],
+    ['active', 'customExercises', 'gyms', 'profile', 'routine', 'schedule', 'sessions', 'settings', 'targets', 'training', 'version'],
   );
 });
 
@@ -101,4 +101,14 @@ describe('corrupted saved data', () => {
     await s.persist.rehydrate();
     expect(s.getState().loadFailed).toBe(false);
   });
+});
+
+it('upgrades state saved by v1.0.0', async () => {
+  const storage = memoryStorage();
+  storage.data.set('gym-buddy-v1', JSON.stringify({ state: { version: 1, profile, settings: { units: 'metric', theme: 'dark' }, gyms: [], sessions: [], active: null, customExercises: [] }, version: 0 }));
+  const s = createAppStore(storage);
+  await new Promise((r) => setTimeout(r, 0));
+  expect(s.getState().profile?.name).toBe('Jordan');
+  expect(s.getState().training.targetMinutes).toBe(60);
+  expect(s.getState().targets).toEqual({});
 });

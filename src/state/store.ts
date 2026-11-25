@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
 
 import { createSession, reduceSession, summarizeSession, type SessionAction } from '@/domain/session';
+import { withDefaults } from '@/domain/migrate';
 import {
   emptyAppData, type AppData, type Exercise, type Gym, type Profile, type SessionSummary, type Settings, type Units,
 } from '@/domain/types';
@@ -85,6 +86,8 @@ export function createAppStore(storage: StateStorage) {
       }),
       {
         name: PERSIST_KEY,
+        version: 2,
+        migrate: (persisted) => withDefaults(persisted as AppData) as AppState,
         storage: createJSONStorage(() => storage),
         onRehydrateStorage: () => (_state, error) => {
           // Deferred: with synchronous storage this callback runs inside create(), which would
@@ -96,6 +99,7 @@ export function createAppStore(storage: StateStorage) {
         partialize: (s): AppData => ({
           version: s.version, profile: s.profile, settings: s.settings, gyms: s.gyms,
           sessions: s.sessions, active: s.active, customExercises: s.customExercises,
+          schedule: s.schedule, routine: s.routine, targets: s.targets, training: s.training,
         }),
       },
     ),

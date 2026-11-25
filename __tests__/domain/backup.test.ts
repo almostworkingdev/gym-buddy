@@ -39,3 +39,26 @@ it('rejects a set with a string weight', () => {
 });
 it('names the file by date', () =>
   expect(backupFileName(new Date('2026-11-25T12:00:00'))).toBe('gymbuddy-backup-2026-11-25.json'));
+
+describe('plan-2 compatibility', () => {
+  const v1Text = JSON.stringify({ kind: 'gym-buddy-backup', version: 1, exportedAt: '', data: (({ schedule, routine, targets, training, ...rest }) => rest)(fixture) });
+  it('restores a v1.0.0 backup with defaults', () => {
+    const r = parseBackup(v1Text);
+    expect(r.ok && r.data.training).toEqual({ targetMinutes: 60, recent: [] });
+    expect(r.ok && r.data.sessions).toEqual(fixture.sessions);
+  });
+  it('round-trips schedule, routine and targets', () => {
+    const full = {
+      ...fixture,
+      schedule: { days: Array.from({ length: 7 }, () => ({ type: 'home' as const, start: '08:00', end: '17:00', commuteMin: 0 })), trainPref: 'after' as const, gymDays: [1, 3, 5], gymDaysCustom: false, reminder: { enabled: true, time: '17:30' } },
+      routine: { days: [{ id: 'd1', name: 'Full body A', slots: [{ slot: 'h_push', exerciseId: 'bench_press' }], finisherMin: 0 }], nextIndex: 0, basis: { build: 'muscle' as const, experience: 'beginner' as const, daysPerWeek: 3 } },
+      targets: { bench_press: { weightKg: 60, reps: 10, failStreak: 0 } },
+      training: { targetMinutes: 50, recent: [{ ratio: 1, wantedMore: false }] },
+    };
+    expect(parseBackup(serializeBackup(full, new Date()))).toEqual({ ok: true, data: full });
+  });
+  it('rejects a malformed schedule', () => {
+    const t = JSON.stringify({ kind: 'gym-buddy-backup', version: 1, exportedAt: '', data: { ...fixture, schedule: { days: 'x' } } });
+    expect(parseBackup(t)).toEqual({ ok: false, reason: 'invalid' });
+  });
+});

@@ -50,6 +50,7 @@ export interface SetLog {
   level: number | null;
   done: boolean;
   completedAt?: number;
+  target?: { weightKg: number | null; reps: number | null };
 }
 export interface ExerciseLog { id: string; exerciseId: string; sets: SetLog[]; }
 export interface Pause { start: number; end?: number; }
@@ -61,7 +62,37 @@ export interface Session {
   pauses: Pause[];
   finishedAt?: number;
   exercises: ExerciseLog[];
+  plan?: SessionPlan;
 }
+export type Intensity = 'easy' | 'medium' | 'hard' | 'buildup';
+export type DayType = 'office' | 'home' | 'off';
+export interface DaySchedule { type: DayType; start: string; end: string; commuteMin: number } // 'HH:MM'
+export interface Schedule {
+  days: DaySchedule[]; // 7 entries, index 0 = Monday
+  trainPref: 'before' | 'lunch' | 'after' | 'any';
+  gymDays: number[]; // 0 = Monday, sorted
+  gymDaysCustom: boolean;
+  reminder: { enabled: boolean; time: string };
+}
+export type SlotId = string;
+export interface RoutineSlot { slot: SlotId; exerciseId: string }
+export interface RoutineDay { id: string; name: string; slots: RoutineSlot[]; finisherMin: number }
+export interface Routine {
+  days: RoutineDay[];
+  nextIndex: number;
+  basis: { build: BuildId; experience: Experience; daysPerWeek: number };
+}
+export interface Target { weightKg: number | null; reps: number; failStreak: number }
+export interface Training { targetMinutes: number; recent: { ratio: number; wantedMore: boolean }[] } // newest first, max 3
+export interface SessionPlan {
+  routineDayId: string | null;
+  intensity: Intensity;
+  targetMinutes: number;
+  plannedSets: number;
+  endedEarly?: boolean;
+  wantedMore?: boolean;
+}
+
 export interface PR { exerciseId: string; kind: 'weight' | 'e1rm' | 'duration' | 'distance'; value: number; }
 export interface SessionSummary {
   trainingMs: number;
@@ -69,6 +100,7 @@ export interface SessionSummary {
   volumeKg: number;
   setsDone: number;
   prs: PR[];
+  buildUp?: { startFactor: number; endFactor: number };
 }
 export interface AppData {
   version: 1;
@@ -78,6 +110,10 @@ export interface AppData {
   sessions: Session[]; // finished, newest first
   active: Session | null;
   customExercises: Exercise[];
+  schedule: Schedule | null;
+  routine: Routine | null;
+  targets: Record<string, Target>;
+  training: Training;
 }
 
 export const emptyAppData: AppData = {
@@ -88,4 +124,8 @@ export const emptyAppData: AppData = {
   sessions: [],
   active: null,
   customExercises: [],
+  schedule: null,
+  routine: null,
+  targets: {},
+  training: { targetMinutes: 60, recent: [] },
 };

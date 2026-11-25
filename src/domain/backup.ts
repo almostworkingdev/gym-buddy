@@ -1,3 +1,4 @@
+import { withDefaults } from './migrate';
 import type { AppData } from './types';
 
 export const BACKUP_KIND = 'gym-buddy-backup';
@@ -28,11 +29,12 @@ const arr = (v: V): V => (x) => Array.isArray(x) && x.every(v);
 const oneOf = (...vals: string[]): V => (x) => typeof x === 'string' && vals.includes(x);
 const shape = (spec: Record<string, V>): V => (x) => isObj(x) && Object.entries(spec).every(([k, v]) => v(x[k]));
 
-const setLog = shape({ id: str, weightKg: nullable(num), reps: nullable(num), durationSec: nullable(num), distanceKm: nullable(num), level: nullable(num), done: bool, completedAt: optional(num) });
+const setLog = shape({ id: str, weightKg: nullable(num), reps: nullable(num), durationSec: nullable(num), distanceKm: nullable(num), level: nullable(num), done: bool, completedAt: optional(num), target: optional(shape({ weightKg: nullable(num), reps: nullable(num) })) });
 const session = shape({
   id: str, gymId: str, openedAt: num, firstSetAt: optional(num), finishedAt: optional(num),
   pauses: arr(shape({ start: num, end: optional(num) })),
   exercises: arr(shape({ id: str, exerciseId: str, sets: arr(setLog) })),
+  plan: optional(shape({ routineDayId: nullable(str), intensity: oneOf('easy', 'medium', 'hard', 'buildup'), targetMinutes: num, plannedSets: num, endedEarly: optional(bool), wantedMore: optional(bool) })),
 });
 const exercise = shape({ id: str, name: str, kind: oneOf('strength', 'bodyweight', 'cardio'), muscles: arr(str), equipment: arr(str), avoidWith: arr(str), alternatives: arr(str), howTo: arr(str), custom: optional(bool) });
 const profile = shape({ name: str, dob: str, sex: oneOf('male', 'female'), heightCm: num, weightKg: num, experience: oneOf('beginner', 'intermediate', 'advanced'), injuries: arr(str), build: oneOf('cut', 'lean', 'muscle', 'strength', 'general'), measuringEnabled: bool });
@@ -44,6 +46,18 @@ const appData = shape({
   sessions: arr(session),
   active: nullable(session),
   customExercises: arr(exercise),
+  schedule: optional(nullable(shape({
+    days: arr(shape({ type: oneOf('office', 'home', 'off'), start: str, end: str, commuteMin: num })),
+    trainPref: oneOf('before', 'lunch', 'after', 'any'), gymDays: arr(num), gymDaysCustom: bool,
+    reminder: shape({ enabled: bool, time: str }),
+  }))),
+  routine: optional(nullable(shape({
+    days: arr(shape({ id: str, name: str, slots: arr(shape({ slot: str, exerciseId: str })), finisherMin: num })),
+    nextIndex: num,
+    basis: shape({ build: oneOf('cut', 'lean', 'muscle', 'strength', 'general'), experience: oneOf('beginner', 'intermediate', 'advanced'), daysPerWeek: num }),
+  }))),
+  targets: optional((x) => isObj(x) && Object.values(x).every(shape({ weightKg: nullable(num), reps: num, failStreak: num }))),
+  training: optional(shape({ targetMinutes: num, recent: arr(shape({ ratio: num, wantedMore: bool })) })),
 });
 
 export function parseBackup(text: string): ParseResult {
@@ -52,7 +66,7 @@ export function parseBackup(text: string): ParseResult {
   if (!isObj(raw) || raw.kind !== BACKUP_KIND) return { ok: false, reason: 'not_gym_buddy' };
   if (typeof raw.version !== 'number' || raw.version > BACKUP_VERSION) return { ok: false, reason: 'newer_version' };
   if (!appData(raw.data)) return { ok: false, reason: 'invalid' };
-  return { ok: true, data: raw.data as AppData };
+  return { ok: true, data: withDefaults(raw.data as AppData) };
 }
 
 export const BACKUP_MESSAGES: Record<Exclude<ParseResult, { ok: true }>['reason'], string> = {
