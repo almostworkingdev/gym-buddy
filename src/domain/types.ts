@@ -80,7 +80,7 @@ export interface RoutineDay { id: string; name: string; slots: RoutineSlot[]; fi
 export interface Routine {
   days: RoutineDay[];
   nextIndex: number;
-  basis: { build: BuildId; experience: Experience; daysPerWeek: number };
+  basis: { build: BuildId; experience: Experience; daysPerWeek: number; gymId?: string };
 }
 export interface Target { weightKg: number | null; reps: number; failStreak: number }
 export interface Training { targetMinutes: number; recent: { ratio: number; wantedMore: boolean }[] } // newest first, max 3

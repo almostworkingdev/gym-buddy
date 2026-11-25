@@ -7,7 +7,8 @@ const COMPOUND = new Set(Object.values(SLOTS).filter((s) => s.compound).flatMap(
 const RAISES = new Set(['medium', 'hard']);
 
 const hitTarget = (s: SetLog, fallbackReps: number) =>
-  s.done && s.reps !== null && s.reps >= (s.target?.reps ?? fallbackReps);
+  s.done && s.reps !== null && s.reps >= (s.target?.reps ?? fallbackReps) &&
+  (s.target?.weightKg == null || (s.weightKg ?? 0) >= s.target.weightKg);
 
 /** Updates per-exercise working targets after a planned session (see Plan 2 "Training rules"). */
 export function applyProgression(session: Session, targets: Record<string, Target>, build: BuildId, custom: Exercise[]): Record<string, Target> {
@@ -19,12 +20,20 @@ export function applyProgression(session: Session, targets: Record<string, Targe
     const ex = getExercise(log.exerciseId, custom);
     if (!ex || ex.kind === 'cardio' || log.sets.length === 0) continue;
     const done = log.sets.filter((s) => s.done && s.reps !== null && s.reps > 0);
+    // Never reached (e.g. finished early): no evidence either way.
+    if (!log.sets.some((s) => s.done)) continue;
     const t = targets[log.exerciseId];
+    const heaviest = Math.max(0, ...done.map((s) => s.weightKg ?? 0));
+    if (ex.kind === 'strength' && t && t.weightKg === null && heaviest > 0) {
+      // Target was started without a weight: adopt the first real one.
+      next[log.exerciseId] = { ...t, weightKg: heaviest, failStreak: 0 };
+      continue;
+    }
     if (!t) {
       if (done.length === 0) continue;
       if (ex.kind === 'strength') {
-        const heaviest = Math.max(...done.map((s) => s.weightKg ?? 0));
-        next[log.exerciseId] = { weightKg: heaviest > 0 ? heaviest : null, reps: p.repTarget, failStreak: 0 };
+        if (heaviest <= 0) continue; // wait until a weight is logged
+        next[log.exerciseId] = { weightKg: heaviest, reps: p.repTarget, failStreak: 0 };
       } else {
         const best = Math.max(...done.map((s) => s.reps ?? 0));
         next[log.exerciseId] = { weightKg: null, reps: Math.min(p.repHigh + 5, Math.max(p.repLow, best)), failStreak: 0 };
@@ -32,7 +41,9 @@ export function applyProgression(session: Session, targets: Record<string, Targe
       continue;
     }
     if (!tests) continue;
-    const allHit = log.sets.every((s) => hitTarget(s, t.reps));
+    // After an early finish only the sets actually done are judged.
+    const judged = session.plan.endedEarly ? log.sets.filter((s) => s.done) : log.sets;
+    const allHit = judged.every((s) => hitTarget(s, t.reps));
     if (allHit) {
       if (ex.kind === 'strength' && t.weightKg !== null) {
         next[log.exerciseId] = { ...t, weightKg: t.weightKg + (COMPOUND.has(ex.id) ? p.stepCompound : p.stepOther), failStreak: 0 };

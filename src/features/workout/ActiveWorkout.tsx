@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react';
 import { Alert, Platform, View } from 'react-native';
 
 import { HOME_GYM, availableExercises, getExercise } from '@/domain/catalog';
-import { BUILD_PARAMS, SLOTS, resolveSlot, setsFor } from '@/domain/program';
+import { nextExtraExercise } from '@/domain/prescription';
+import { BUILD_PARAMS, SLOTS, setsFor } from '@/domain/program';
 import { isPaused, lastPerformance, trainingMs } from '@/domain/session';
 import { useAppStore } from '@/state/useAppStore';
 import { buzz } from '@/services/haptics';
@@ -87,21 +88,21 @@ export function ActiveWorkout() {
 
   const stillGotMore = () => {
     const day = routine?.days.find((d) => d.id === active.plan?.routineDayId);
-    const used = new Set(inSession);
-    const next = day?.slots.map((s) => resolveSlot(s.slot, s.exerciseId, gym, injuries, custom, used)).find((id) => id && !used.has(id));
+    const next = day ? nextExtraExercise(day, inSession, gym, injuries, custom) : null;
     markWantedMore();
     if (next) fillNewLog(next);
     else router.push('/workout/add-exercise');
   };
 
-  const imDone = () =>
-    confirm('Done for today?', 'No stress — we’ll save what you did and plan around it next time.', 'I’m done', () => {
+  const nothingTicked = !active.exercises.some((l) => l.sets.some((x) => x.done));
+  const imDone = () => nothingTicked
+    ? confirm('Nothing ticked yet', 'You haven’t ticked any sets, so there’s nothing to save. Discard this workout?', 'Discard', () => { void endRest(true); discard(); router.replace('/'); })
+    : confirm('Done for today?', 'No stress — we’ll save what you did and plan around it next time.', 'I’m done', () => {
       void endRest(true);
       finishSession(Date.now(), { endedEarly: true });
       router.replace('/workout/summary');
     });
 
-  const nothingTicked = !active.exercises.some((l) => l.sets.some((x) => x.done));
   const finish = () => nothingTicked
     ? confirm('Nothing ticked yet', 'You haven’t ticked any sets, so there’s nothing to save. Discard this workout?', 'Discard', () => { void endRest(true); discard(); router.replace('/'); })
     : confirm('Finish workout?', 'Nice work! We’ll save everything you’ve ticked.', 'Finish', () => {

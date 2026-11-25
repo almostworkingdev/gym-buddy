@@ -82,8 +82,16 @@ describe('during a planned workout', () => {
     expect(after.indexOf('bench_press')).toBe(before.indexOf('bench_press') + 1);
   });
 
+  it('I’m done with nothing ticked discards instead of saving', async () => {
+    await renderScreen(<ActiveWorkout />);
+    await fireEvent.press(screen.getByRole('button', { name: 'I’m done' }));
+    expect(useAppStore.getState().active).toBeNull();
+    expect(useAppStore.getState().sessions).toHaveLength(0);
+  });
+
   it('I’m done ends early and is remembered', async () => {
     await renderScreen(<ActiveWorkout />);
+    await fireEvent.press(screen.getAllByRole('button', { name: 'Mark set 1 done' })[0]);
     await fireEvent.press(screen.getByRole('button', { name: 'I’m done' }));
     expect(useAppStore.getState().active).toBeNull();
     expect(useAppStore.getState().sessions[0].plan!.endedEarly).toBe(true);

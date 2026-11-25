@@ -92,5 +92,5 @@ export function generateRoutine(profile: Profile, gym: Gym, custom: Exercise[]):
     });
     return { id: newId(), name: tpl.name, slots, finisherMin: BUILD_PARAMS[profile.build].finisherMin };
   });
-  return { days, nextIndex: 0, basis: { build: profile.build, experience: profile.experience, daysPerWeek: count } };
+  return { days, nextIndex: 0, basis: { build: profile.build, experience: profile.experience, daysPerWeek: count, gymId: gym.id } };
 }

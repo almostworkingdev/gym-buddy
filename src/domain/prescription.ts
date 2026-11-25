@@ -7,6 +7,15 @@ import { newId } from './units';
 const WORK_SEC = 45;
 const CHANGEOVER_MIN = 2;
 
+/** "I've still got more": the first routine slot whose exercise isn't in the session yet. */
+export function nextExtraExercise(day: RoutineDay, inSession: Set<string>, gym: Gym, injuries: Profile['injuries'], custom: Exercise[]): string | null {
+  for (const s of day.slots) {
+    const id = resolveSlot(s.slot, s.exerciseId || null, gym, injuries, custom);
+    if (id && !inSession.has(id)) return id;
+  }
+  return null;
+}
+
 export function roundLoad(kg: number): number {
   return Math.max(0, Math.round(kg / 2.5) * 2.5);
 }

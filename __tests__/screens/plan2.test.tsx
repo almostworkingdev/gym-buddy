@@ -72,3 +72,9 @@ it('finishing onboarding creates a routine and a schedule', async () => {
   expect(useAppStore.getState().routine).not.toBeNull();
   expect(useAppStore.getState().schedule!.gymDays).toHaveLength(3);
 });
+
+it('saving a fresh week as an existing user suggests gym days', async () => {
+  await renderScreen(<ScheduleScreen />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Save my week' }));
+  expect(useAppStore.getState().schedule!.gymDays).toHaveLength(3);
+});

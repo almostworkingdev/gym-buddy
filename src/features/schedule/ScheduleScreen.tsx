@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Platform } from 'react-native';
 
 import { daysPerWeek } from '@/domain/program';
-import { defaultSchedule } from '@/domain/schedule';
+import { defaultSchedule, suggestGymDays } from '@/domain/schedule';
 import { useAppStore } from '@/state/useAppStore';
 import { Button, Screen, Text } from '@/ui';
 import { ScheduleEditor, scheduleValid } from './ScheduleEditor';
@@ -21,10 +21,10 @@ export function ScheduleScreen() {
   const valid = scheduleValid(draft);
 
   const save = async () => {
-    let toSave = draft;
+    let toSave = draft.gymDays.length === 0 && !draft.gymDaysCustom ? { ...draft, gymDays: suggestGymDays(draft.days, count) } : draft;
     if (draft.reminder.enabled && Platform.OS !== 'web') {
       const perm = await Notifications.requestPermissionsAsync().catch(() => ({ granted: false }));
-      if (!perm.granted) toSave = { ...draft, reminder: { ...draft.reminder, enabled: false } };
+      if (!perm.granted) toSave = { ...toSave, reminder: { ...toSave.reminder, enabled: false } };
     }
     setSchedule(toSave);
     if (!hasRoutine) generateRoutineFor(preferredGymId(useAppStore.getState()));

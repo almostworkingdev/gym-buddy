@@ -48,7 +48,7 @@ describe('generateRoutine', () => {
   it('builds a 3-day full-body routine for a beginner', () => {
     const r = generateRoutine(profile, fullGym, []);
     expect(r.days.map((d) => d.name)).toEqual(['Full body A', 'Full body B', 'Full body C']);
-    expect(r.basis).toEqual({ build: 'muscle', experience: 'beginner', daysPerWeek: 3 });
+    expect(r.basis).toEqual({ build: 'muscle', experience: 'beginner', daysPerWeek: 3, gymId: 'g' });
     for (const d of r.days) {
       expect(d.slots.length).toBeGreaterThanOrEqual(6);
       expect(new Set(d.slots.map((s) => s.exerciseId)).size).toBe(d.slots.length);

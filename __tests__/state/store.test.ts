@@ -202,3 +202,25 @@ describe('planned training', () => {
     expect(sum.buildUp).toEqual({ startFactor: 0.75, endFactor: 1.05 });
   });
 });
+
+describe('review fixes: routine built at home', () => {
+  it('rebuilds for the real gym on the first planned session there', () => {
+    const s = createAppStore(memoryStorage());
+    s.getState().completeOnboarding({ ...profile, build: 'muscle' });
+    s.getState().generateRoutineFor('home');
+    s.getState().upsertGym({ id: 'g', name: 'Zone', equipment: ['barbell', 'bench', 'barbell_rack', 'dumbbells'], isHome: false });
+    s.getState().startPlannedSession('g', 'medium', 0);
+    expect(s.getState().routine!.basis.gymId).toBe('g');
+    expect(s.getState().active!.exercises.map((l) => l.exerciseId)).toContain('back_squat');
+  });
+  it('does not rebuild a routine the user has already trained with', () => {
+    const s = createAppStore(memoryStorage());
+    s.getState().completeOnboarding({ ...profile, build: 'muscle' });
+    s.getState().generateRoutineFor('home');
+    s.getState().startPlannedSession('home', 'medium', 0);
+    s.getState().finishSession(1);
+    s.getState().upsertGym({ id: 'g', name: 'Zone', equipment: ['barbell', 'bench', 'barbell_rack'], isHome: false });
+    s.getState().startPlannedSession('g', 'medium', 2);
+    expect(s.getState().routine!.basis.gymId).toBe('home');
+  });
+});

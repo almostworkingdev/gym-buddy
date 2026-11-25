@@ -56,7 +56,7 @@ const appData = shape({
   routine: optional(nullable(shape({
     days: arr(shape({ id: str, name: str, slots: arr(shape({ slot: str, exerciseId: str })), finisherMin: num })),
     nextIndex: num,
-    basis: shape({ build: oneOf('cut', 'lean', 'muscle', 'strength', 'general'), experience: oneOf('beginner', 'intermediate', 'advanced'), daysPerWeek: num }),
+    basis: shape({ build: oneOf('cut', 'lean', 'muscle', 'strength', 'general'), experience: oneOf('beginner', 'intermediate', 'advanced'), daysPerWeek: num, gymId: optional(str) }),
   }))),
   targets: optional((x) => isObj(x) && Object.values(x).every(shape({ weightKg: nullable(num), reps: num, failStreak: num }))),
   training: optional(shape({ targetMinutes: num, recent: arr(shape({ ratio: num, wantedMore: bool })) })),

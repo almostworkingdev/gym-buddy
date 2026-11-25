@@ -126,9 +126,6 @@ describe('helpers', () => {
     expect(lastPerformance([newer], 'squat')).toBeNull();
   });
 });
-
-it('replaceExercise swaps the exercise, drops its done sets and resets undone weights', () => {
-  let s = reduceSession(createSession('g', 0), { type: 'addExercise', exerciseId: 'bench_press' });
   const log = s.exercises[0];
   s = reduceSession(s, { type: 'updateSet', logId: log.id, setId: log.sets[0].id, patch: { weightKg: 60, reps: 10, done: true } });
   s = reduceSession(s, { type: 'addSet', logId: log.id });

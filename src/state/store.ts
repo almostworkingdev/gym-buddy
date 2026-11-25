@@ -116,7 +116,10 @@ export function createAppStore(storage: StateStorage, effects: StoreEffects = {}
           if (r) set({ routine: { ...r, days: r.days.map((d) => (d.id === day.id ? day : d)) } });
         },
         startPlannedSession: (gymId, intensity, now) => {
-          if (!get().routine) get().generateRoutineFor(gymId);
+          const r0 = get().routine;
+          // A routine made at set-up for Home is rebuilt for the first real gym, until it has been trained with.
+          const builtAtHomeUnused = r0?.basis.gymId === 'home' && gymId !== 'home' && !get().sessions.some((x) => x.plan);
+          if (!r0 || builtAtHomeUnused) get().generateRoutineFor(gymId);
           const st = get();
           if (!st.profile || !st.routine) return { swaps: [] };
           const day = nextRoutineDay(st.routine);

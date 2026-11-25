@@ -73,16 +73,18 @@ export function reduceSession(s: Session, a: SessionAction): Session {
     }
     case 'removeSet':
       return mapLog(s, a.logId, (sets) => sets.filter((x) => x.id !== a.setId));
-    case 'replaceExercise':
-      // Sets already done belonged to the old exercise, so they go; undone ones carry over with the new load.
-      return {
-        ...s,
-        exercises: s.exercises.map((l) => l.id !== a.logId ? l : {
-          ...l,
-          exerciseId: a.exerciseId,
-          sets: l.sets.filter((x) => !x.done).map((x) => ({ ...x, weightKg: a.weightKg, target: x.target && { ...x.target, weightKg: a.weightKg } })),
-        }),
-      };
+    case 'replaceExercise': {
+      // Done sets stay with the old exercise; the undone ones move to the new one at its load.
+      const i = s.exercises.findIndex((l) => l.id === a.logId);
+      if (i < 0) return s;
+      const old = s.exercises[i];
+      const moved = old.sets.filter((x) => !x.done).map((x) => ({ ...x, weightKg: a.weightKg, target: x.target && { ...x.target, weightKg: a.weightKg } }));
+      const fresh = { id: newId(), exerciseId: a.exerciseId, sets: moved.length ? moved : [emptySet()] };
+      const done = old.sets.filter((x) => x.done);
+      const list = s.exercises.slice();
+      list.splice(i, 1, ...(done.length ? [{ ...old, sets: done }, fresh] : [fresh]));
+      return { ...s, exercises: list };
+    }
   }
 }
 
