@@ -1,5 +1,11 @@
 import { router } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { View } from 'react-native';
+
+import { nextRoutineDay } from '@/domain/schedule';
+import type { Gym } from '@/domain/types';
+import { suggestGym } from '@/services/location';
+import { IntensityPicker } from './IntensityPicker';
 
 import { EQUIPMENT, getExercise } from '@/domain/catalog';
 import { useAppStore } from '@/state/useAppStore';
@@ -17,13 +23,44 @@ export function WorkoutSetup() {
   const dispatch = useAppStore((s) => s.dispatchSession);
   const discard = useAppStore((s) => s.discardSession);
   const exercises = useAvailableExercises(active?.gymId);
+  const routine = useAppStore((s) => s.routine);
+  const startPlanned = useAppStore((s) => s.startPlannedSession);
+  const [gymId, setGymId] = useState<string | null>(null);
+  const [nearby, setNearby] = useState<Gym | null>(null);
+  const [swaps, setSwaps] = useState<{ from: string; to: string }[]>([]);
+  const savedGyms = useAppStore((s) => s.gyms);
+  useEffect(() => {
+    let live = true;
+    if (savedGyms.some((g) => g.location)) void suggestGym(savedGyms).then((g) => { if (live) setNearby(g); });
+    return () => { live = false; };
+  }, [savedGyms]);
+
+  if (!active && gymId) {
+    const gymName = gyms.find((g) => g.id === gymId)?.name ?? 'Gym';
+    return (
+      <Screen title="How are you feeling?" subtitle={gymName} right={<Button label="Back" variant="ghost" onPress={() => setGymId(null)} />}>
+        <IntensityPicker
+          dayName={routine ? nextRoutineDay(routine).name : undefined}
+          onPick={(i) => setSwaps(startPlanned(gymId, i, Date.now()).swaps)}
+          onFreestyle={() => startSession(gymId)}
+        />
+      </Screen>
+    );
+  }
 
   if (!active) {
-    const ordered = [...gyms].sort((a, b) => (a.id === lastGymId ? -1 : b.id === lastGymId ? 1 : 0));
+    const preferred = nearby?.id ?? lastGymId;
+    const ordered = [...gyms].sort((a, b) => (a.id === preferred ? -1 : b.id === preferred ? 1 : 0));
     return (
       <Screen title="Where are you training?" subtitle="New workout">
+        {nearby ? (
+          <Card highlight onPress={() => setGymId(nearby.id)} accessibilityLabel={`Looks like you're at ${nearby.name}`}>
+            <Text variant="label" color={t.color.primary}>📍 Looks like you’re at</Text>
+            <Text variant="h2">{nearby.name}</Text>
+          </Card>
+        ) : null}
         {ordered.map((g) => (
-          <Card key={g.id} onPress={() => startSession(g.id)} accessibilityLabel={g.name} highlight={g.id === lastGymId}>
+          <Card key={g.id} onPress={() => setGymId(g.id)} accessibilityLabel={g.name} highlight={!nearby && g.id === lastGymId}>
             <Text variant="h2">{g.name}</Text>
             <Text variant="caption" muted>
               {g.isHome ? 'Bodyweight & cardio only' : `${g.equipment.length} kinds of equipment`}{g.id === lastGymId ? ' · Last used' : ''}
@@ -60,6 +97,14 @@ export function WorkoutSetup() {
       footer={<Button label="Start first set" size="lg" onPress={start} accessibilityHint="Starts the workout clock" />}
     >
       <Text muted>Take your time — grab your gear, the clock starts when you tap the button.</Text>
+      {swaps.map((s) => (
+        <Card key={s.from}>
+          <Text variant="caption" muted>
+            {getExercise(s.to, custom)?.name} instead of {getExercise(s.from, custom)?.name} — this gym doesn’t have what that needs.
+          </Text>
+        </Card>
+      ))}
+      {active.plan ? <Text variant="caption" muted>{active.exercises.length} exercises · {active.plan.plannedSets} sets planned</Text> : null}
       <Card raised>
         <Text variant="label" color={t.color.primary}>First up</Text>
         <Text variant="h1">{ex.name}</Text>

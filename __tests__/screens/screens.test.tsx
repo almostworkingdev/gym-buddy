@@ -59,6 +59,7 @@ describe('Workout setup', () => {
     useAppStore.getState().completeOnboarding(profile);
     await renderScreen(<WorkoutSetup />);
     await fireEvent.press(screen.getByRole('button', { name: 'Home / no equipment' }));
+    await fireEvent.press(screen.getByRole('button', { name: /^Blank workout/ }));
     await fireEvent.press(screen.getByRole('button', { name: 'Push-up' }));
     expect(useAppStore.getState().active?.firstSetAt).toBeUndefined();
     await fireEvent.press(screen.getByRole('button', { name: 'Start first set' }));

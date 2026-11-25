@@ -9,6 +9,8 @@ import { buzz } from '@/services/haptics';
 import { minutes, unitsFor } from '@/ui/format';
 import { Button, Card, Screen, StatTile, Text, useTheme } from '@/ui';
 
+const effort = (f: number) => (f >= 1 ? 'hard' : f >= 0.9 ? 'medium-hard' : 'medium');
+
 export function SummaryScreen() {
   const t = useTheme();
   const sessions = useAppStore((s) => s.sessions);
@@ -39,6 +41,15 @@ export function SummaryScreen() {
         <StatTile label="Lifted" value={u.volume(sum.volumeKg)} tone="primary" />
         <StatTile label="Sets" value={String(sum.setsDone)} />
       </View>
+      {s.plan?.reached ? (
+        <Card highlight>
+          <Text variant="label" color={t.color.primary}>Build-up</Text>
+          <Text variant="h2">
+            You started on easy ({Math.round(s.plan.reached.startFactor * 100)}%) and finished at {effort(s.plan.reached.endFactor)} effort ({Math.round(s.plan.reached.endFactor * 100)}%) 🔥
+          </Text>
+          <Text muted>That’s more than a normal working day. Told you you had it in you.</Text>
+        </Card>
+      ) : null}
       {hasPr ? (
         <Card highlight>
           <Text variant="label" color={t.color.primary}>🏆 New personal records</Text>

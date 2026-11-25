@@ -3,12 +3,15 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert, Platform, View } from 'react-native';
 
-import { getExercise } from '@/domain/catalog';
+import { HOME_GYM, availableExercises, getExercise } from '@/domain/catalog';
+import { BUILD_PARAMS, SLOTS, resolveSlot, setsFor } from '@/domain/program';
 import { isPaused, lastPerformance, trainingMs } from '@/domain/session';
 import { useAppStore } from '@/state/useAppStore';
 import { buzz } from '@/services/haptics';
 import { restController, useRest } from '@/services/restController';
 import { DEFAULT_REST_SEC } from '@/services/restTimer';
+import type { Exercise } from '@/domain/types';
+import { MachineTakenSheet } from './MachineTakenSheet';
 import { clock, unitsFor } from '@/ui/format';
 import { Button, Card, EmptyState, Screen, Text, useTheme } from '@/ui';
 import { RestSheet } from './RestSheet';
@@ -29,6 +32,13 @@ export function ActiveWorkout() {
   const dispatch = useAppStore((s) => s.dispatchSession);
   const finishSession = useAppStore((s) => s.finishSession);
   const discard = useAppStore((s) => s.discardSession);
+  const profile = useAppStore((s) => s.profile);
+  const gyms = useAppStore((s) => s.gyms);
+  const targets = useAppStore((s) => s.targets);
+  const routine = useAppStore((s) => s.routine);
+  const lowerTarget = useAppStore((s) => s.lowerExerciseTarget);
+  const markWantedMore = useAppStore((s) => s.markWantedMore);
+  const [taken, setTaken] = useState<string | null>(null); // log id with the machine-taken sheet open
   const [now, setNow] = useState(() => Date.now());
   const rest = useRest();
   const u = unitsFor(units);
@@ -50,6 +60,46 @@ export function ActiveWorkout() {
 
   const paused = isPaused(active);
   const beginRest = (sec: number) => restController.start(sec);
+
+  const restSec = profile ? BUILD_PARAMS[profile.build].restSec : DEFAULT_REST_SEC;
+  const gym = gyms.find((g) => g.id === active.gymId) ?? HOME_GYM;
+  const injuries = profile?.injuries ?? [];
+  const inSession = new Set(active.exercises.map((l) => l.exerciseId));
+
+  const swapOptions = (ex: Exercise): Exercise[] => {
+    const here = new Set(availableExercises(gym, injuries, custom).map((e) => e.id));
+    const slotPeers = Object.values(SLOTS).filter((s) => s.candidates.includes(ex.id)).flatMap((s) => s.candidates);
+    const ids = [...new Set([...slotPeers, ...ex.alternatives])].filter((id) => id !== ex.id && here.has(id) && !inSession.has(id));
+    return ids.map((id) => getExercise(id, custom)!).filter(Boolean).slice(0, 4);
+  };
+
+  const fillNewLog = (exerciseId: string) => {
+    dispatch({ type: 'addExercise', exerciseId });
+    const log = useAppStore.getState().active!.exercises.at(-1)!;
+    const ex = getExercise(exerciseId, custom);
+    const tg = targets[exerciseId];
+    const reps = tg?.reps ?? (profile ? BUILD_PARAMS[profile.build].repTarget : 10);
+    const weightKg = ex?.kind === 'strength' ? tg?.weightKg ?? null : null;
+    dispatch({ type: 'updateSet', logId: log.id, setId: log.sets[0].id, patch: { weightKg, reps, target: { weightKg, reps } } });
+    const n = profile ? setsFor(profile.build, profile.experience) : 3;
+    for (let i = 1; i < n; i++) dispatch({ type: 'addSet', logId: log.id });
+  };
+
+  const stillGotMore = () => {
+    const day = routine?.days.find((d) => d.id === active.plan?.routineDayId);
+    const used = new Set(inSession);
+    const next = day?.slots.map((s) => resolveSlot(s.slot, s.exerciseId, gym, injuries, custom, used)).find((id) => id && !used.has(id));
+    markWantedMore();
+    if (next) fillNewLog(next);
+    else router.push('/workout/add-exercise');
+  };
+
+  const imDone = () =>
+    confirm('Done for today?', 'No stress — we’ll save what you did and plan around it next time.', 'I’m done', () => {
+      void endRest(true);
+      finishSession(Date.now(), { endedEarly: true });
+      router.replace('/workout/summary');
+    });
 
   const finish = () =>
     confirm('Finish workout?', 'Nice work! We’ll save everything you’ve ticked.', 'Finish', () => {
@@ -100,13 +150,31 @@ export function ActiveWorkout() {
         ).join(', ');
         return (
           <Card key={log.id}>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
-              <View style={{ flex: 1 }}>
-                <Text variant="h2">{ex.name}</Text>
-                <Text variant="caption" muted>{lastText ? `Last time: ${lastText}` : ex.kind === 'cardio' ? 'First time — go at a pace you could still chat at' : ex.kind === 'bodyweight' ? 'First time — stop 2 reps before your form breaks' : 'First time — pick a weight you can do with good form'}</Text>
-              </View>
-              <Button label="Remove" variant="ghost" onPress={() => confirm(`Remove ${ex.name}?`, 'Its sets will be dropped from this workout.', 'Remove', () => dispatch({ type: 'removeExercise', logId: log.id }))} />
+            <View style={{ gap: 2 }}>
+              <Text variant="h2">{ex.name}</Text>
+              <Text variant="caption" muted>{lastText ? `Last time: ${lastText}` : ex.kind === 'cardio' ? 'First time — go at a pace you could still chat at' : ex.kind === 'bodyweight' ? 'First time — stop 2 reps before your form breaks' : 'First time — pick a weight you can do with good form'}</Text>
+              {log.sets[0]?.target && ex.kind !== 'cardio' ? (
+                <Text variant="caption" color={t.color.accent}>
+                  Target: {log.sets[0].target.weightKg !== null ? `${u.weightText(log.sets[0].target.weightKg)} × ` : ''}{log.sets[0].target.reps} reps
+                </Text>
+              ) : null}
             </View>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -8 }}>
+              {ex.kind !== 'cardio' ? <Button label="Machine taken" variant="ghost" accessibilityLabel={`Machine taken for ${ex.name}`} onPress={() => setTaken(taken === log.id ? null : log.id)} /> : null}
+              {targets[ex.id] && ex.kind !== 'cardio' ? <Button label="Too heavy" variant="ghost" accessibilityLabel={`Too heavy: lower ${ex.name}`} onPress={() => lowerTarget(ex.id)} /> : null}
+              <Button label="Remove" variant="ghost" accessibilityLabel={`Remove ${ex.name}`} onPress={() => confirm(`Remove ${ex.name}?`, 'Its sets will be dropped from this workout.', 'Remove', () => dispatch({ type: 'removeExercise', logId: log.id }))} />
+            </View>
+            {taken === log.id ? (
+              <MachineTakenSheet
+                exercise={ex}
+                options={swapOptions(ex)}
+                canMoveLater={active.exercises.findIndex((l) => l.id === log.id) < active.exercises.length - 1}
+                onSwap={(id) => { dispatch({ type: 'replaceExercise', logId: log.id, exerciseId: id, weightKg: getExercise(id, custom)?.kind === 'strength' ? targets[id]?.weightKg ?? null : null }); setTaken(null); }}
+                onLater={() => { dispatch({ type: 'moveExercise', logId: log.id, toIndex: active.exercises.findIndex((l) => l.id === log.id) + 1 }); setTaken(null); }}
+                onWait={() => { if (!paused) dispatch({ type: 'pause', now: Date.now() }); setTaken(null); }}
+                onClose={() => setTaken(null)}
+              />
+            ) : null}
             <SetHeader kind={ex.kind} units={units} />
             {log.sets.map((s, i) => (
               <SetRow
@@ -118,7 +186,7 @@ export function ActiveWorkout() {
                   dispatch({ type: 'toggleSetDone', logId: log.id, setId: s.id, now: Date.now() });
                   if (willBeDone) {
                     buzz('setDone');
-                    await beginRest(DEFAULT_REST_SEC);
+                    await beginRest(restSec);
                   }
                 }}
               />
@@ -127,7 +195,11 @@ export function ActiveWorkout() {
           </Card>
         );
       })}
-      <Button label="+ Add exercise" variant="secondary" size="lg" onPress={() => router.push('/workout/add-exercise')} />
+      <View style={{ flexDirection: 'row', gap: t.space(3) }}>
+        <View style={{ flex: 1 }}><Button label="I’ve still got more" variant="secondary" onPress={stillGotMore} /></View>
+        <View style={{ flex: 1 }}><Button label="I’m done" variant="secondary" onPress={imDone} /></View>
+      </View>
+      <Button label="+ Add exercise" variant="ghost" onPress={() => router.push('/workout/add-exercise')} />
       <Button label="Discard workout" variant="danger" onPress={() => confirm('Discard this workout?', 'Nothing from this session will be saved.', 'Discard', () => { void endRest(true); discard(); router.replace('/'); })} />
     </Screen>
   );

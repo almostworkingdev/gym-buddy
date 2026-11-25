@@ -11,7 +11,8 @@ export type SessionAction =
   | { type: 'addSet'; logId: string }
   | { type: 'updateSet'; logId: string; setId: string; patch: Partial<Omit<SetLog, 'id'>> }
   | { type: 'toggleSetDone'; logId: string; setId: string; now: number }
-  | { type: 'removeSet'; logId: string; setId: string };
+  | { type: 'removeSet'; logId: string; setId: string }
+  | { type: 'replaceExercise'; logId: string; exerciseId: string; weightKg: number | null };
 
 export function emptySet(): SetLog {
   return { id: newId(), weightKg: null, reps: null, durationSec: null, distanceKm: null, level: null, done: false };
@@ -69,6 +70,16 @@ export function reduceSession(s: Session, a: SessionAction): Session {
     }
     case 'removeSet':
       return mapLog(s, a.logId, (sets) => sets.filter((x) => x.id !== a.setId));
+    case 'replaceExercise':
+      // Sets already done belonged to the old exercise, so they go; undone ones carry over with the new load.
+      return {
+        ...s,
+        exercises: s.exercises.map((l) => l.id !== a.logId ? l : {
+          ...l,
+          exerciseId: a.exerciseId,
+          sets: l.sets.filter((x) => !x.done).map((x) => ({ ...x, weightKg: a.weightKg, target: x.target && { ...x.target, weightKg: a.weightKg } })),
+        }),
+      };
   }
 }
 

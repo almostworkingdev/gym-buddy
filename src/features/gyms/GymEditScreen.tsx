@@ -5,6 +5,7 @@ import { Pressable, View } from 'react-native';
 import { EQUIPMENT, FULL_GYM_EQUIPMENT } from '@/domain/catalog';
 import type { EquipmentId, Gym } from '@/domain/types';
 import { newId } from '@/domain/units';
+import { currentPosition } from '@/services/location';
 import { useAppStore } from '@/state/useAppStore';
 import { Button, SectionHeader, Screen, Text, TextField, useTheme } from '@/ui';
 
@@ -19,10 +20,20 @@ export function GymEditScreen() {
   const [name, setName] = useState(existing?.name ?? '');
   const [equipment, setEquipment] = useState<EquipmentId[]>(existing?.equipment ?? []);
   const [info, setInfo] = useState<EquipmentId | null>(null);
+  const [location, setLocation] = useState(existing?.location);
+  const [locMsg, setLocMsg] = useState<string | null>(null);
+  const [locating, setLocating] = useState(false);
+  const hereNow = async () => {
+    setLocating(true);
+    const pos = await currentPosition();
+    setLocating(false);
+    if (pos) { setLocation(pos); setLocMsg('Location saved ✓ — we’ll suggest this gym when you’re here.'); }
+    else setLocMsg('Couldn’t get your location. Check location is on and allowed for Gym Buddy, then try again.');
+  };
   const all = equipment.length === FULL_GYM_EQUIPMENT.length;
   const toggle = (q: EquipmentId) => setEquipment((e) => (e.includes(q) ? e.filter((x) => x !== q) : [...e, q]));
   const save = () => {
-    const g: Gym = { id: existing?.id ?? newId(), name: name.trim(), equipment, isHome: false, location: existing?.location };
+    const g: Gym = { id: existing?.id ?? newId(), name: name.trim(), equipment, isHome: false, location };
     upsert(g);
     router.back();
   };
@@ -34,6 +45,9 @@ export function GymEditScreen() {
       footer={<Button label="Save gym" size="lg" onPress={save} disabled={!name.trim()} />}
     >
       <TextField label="Gym name" value={name} onChangeText={setName} placeholder="e.g. Zone Fitness Blue Route" />
+      <Button label={location ? 'Update location — I’m here now' : 'I’m here now'} variant="secondary" loading={locating} onPress={() => void hereNow()}
+        accessibilityHint="Saves where this gym is so it can be suggested when you arrive" />
+      {locMsg ? <Text variant="caption" muted>{locMsg}</Text> : !location ? <Text variant="caption" muted>Tap this while you’re at the gym and we’ll recognise it next time.</Text> : null}
       <Button label={all ? 'Untick everything' : 'Full gym — tick everything'} variant="secondary" onPress={() => setEquipment(all ? [] : FULL_GYM_EQUIPMENT)} />
       <Text variant="caption" muted>Tap ⓘ if you’re not sure what something is.</Text>
       {GROUPS.map((group) => (
