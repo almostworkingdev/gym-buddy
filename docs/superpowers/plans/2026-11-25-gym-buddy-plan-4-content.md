@@ -21,3 +21,9 @@
 
 ## Review Focus
 1. An exercise with no guide (custom) → falls back, no crash. 2. Reduced motion → no flipping. 3. Facts: no repeat before all matching facts seen; two phones differ in order; restore keeps seen list. 4. Every catalog exercise has a guide by end of 4b (test enforces). 5. Figure geometry stays inside its box for every pose (test).
+
+## Update (owner decision): art direction
+- Stick figures and hand-coded 3D shapes rejected ("looks cheap").
+- Owner wants: muscular "gym bro" / "gym girl" look, 3D, **different character per user sex** (profile.sex), made by us (not ChatGPT).
+- Chosen pipeline: **Blender (bpy 4.2 via PyPI, Python 3.11) + MakeHuman MPFB2** (github.com/makehumancommunity/mpfb2, assets **CC0**). Script builds a muscular male + female, poses start/end per exercise, renders PNG/WebP at build time; app bundles the images (no 3D at runtime).
+- Next: install bpy, load MPFB2, make both characters, render a barbell-curl test for owner sign-off before doing all exercises.
