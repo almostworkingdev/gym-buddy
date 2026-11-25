@@ -1,0 +1,63 @@
+import type { AppData } from './types';
+
+export const BACKUP_KIND = 'gym-buddy-backup';
+export const BACKUP_VERSION = 1;
+
+export type ParseResult =
+  | { ok: true; data: AppData }
+  | { ok: false; reason: 'not_json' | 'not_gym_buddy' | 'newer_version' | 'invalid' };
+
+export function serializeBackup(d: AppData, now: Date): string {
+  return JSON.stringify({ kind: BACKUP_KIND, version: BACKUP_VERSION, exportedAt: now.toISOString(), data: d });
+}
+
+const pad = (n: number) => String(n).padStart(2, '0');
+export function backupFileName(now: Date): string {
+  return `gymbuddy-backup-${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}.json`;
+}
+
+// --- shape validation -------------------------------------------------------
+type V = (x: unknown) => boolean;
+const isObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
+const str: V = (x) => typeof x === 'string';
+const num: V = (x) => typeof x === 'number' && Number.isFinite(x);
+const bool: V = (x) => typeof x === 'boolean';
+const nullable = (v: V): V => (x) => x === null || v(x);
+const optional = (v: V): V => (x) => x === undefined || v(x);
+const arr = (v: V): V => (x) => Array.isArray(x) && x.every(v);
+const oneOf = (...vals: string[]): V => (x) => typeof x === 'string' && vals.includes(x);
+const shape = (spec: Record<string, V>): V => (x) => isObj(x) && Object.entries(spec).every(([k, v]) => v(x[k]));
+
+const setLog = shape({ id: str, weightKg: nullable(num), reps: nullable(num), durationSec: nullable(num), distanceKm: nullable(num), level: nullable(num), done: bool, completedAt: optional(num) });
+const session = shape({
+  id: str, gymId: str, openedAt: num, firstSetAt: optional(num), finishedAt: optional(num),
+  pauses: arr(shape({ start: num, end: optional(num) })),
+  exercises: arr(shape({ id: str, exerciseId: str, sets: arr(setLog) })),
+});
+const exercise = shape({ id: str, name: str, kind: oneOf('strength', 'bodyweight', 'cardio'), muscles: arr(str), equipment: arr(str), avoidWith: arr(str), alternatives: arr(str), howTo: arr(str), custom: optional(bool) });
+const profile = shape({ name: str, dob: str, sex: oneOf('male', 'female'), heightCm: num, weightKg: num, experience: oneOf('beginner', 'intermediate', 'advanced'), injuries: arr(str), build: oneOf('cut', 'lean', 'muscle', 'strength', 'general'), measuringEnabled: bool });
+const appData = shape({
+  version: (x) => x === 1,
+  profile: nullable(profile),
+  settings: shape({ units: oneOf('metric', 'imperial'), theme: oneOf('dark', 'light', 'system') }),
+  gyms: arr(shape({ id: str, name: str, equipment: arr(str), isHome: bool, location: optional(shape({ lat: num, lng: num })) })),
+  sessions: arr(session),
+  active: nullable(session),
+  customExercises: arr(exercise),
+});
+
+export function parseBackup(text: string): ParseResult {
+  let raw: unknown;
+  try { raw = JSON.parse(text); } catch { return { ok: false, reason: 'not_json' }; }
+  if (!isObj(raw) || raw.kind !== BACKUP_KIND) return { ok: false, reason: 'not_gym_buddy' };
+  if (typeof raw.version !== 'number' || raw.version > BACKUP_VERSION) return { ok: false, reason: 'newer_version' };
+  if (!appData(raw.data)) return { ok: false, reason: 'invalid' };
+  return { ok: true, data: raw.data as AppData };
+}
+
+export const BACKUP_MESSAGES: Record<Exclude<ParseResult, { ok: true }>['reason'], string> = {
+  not_json: "That file couldn't be read. Is it the right file?",
+  not_gym_buddy: "That file isn't a Gym Buddy backup.",
+  newer_version: 'This backup is from a newer version of Gym Buddy — update the app first.',
+  invalid: 'That backup looks damaged, so nothing was changed.',
+};
