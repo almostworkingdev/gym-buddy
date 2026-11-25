@@ -1,0 +1,113 @@
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { Alert, Platform, View } from 'react-native';
+
+import { backupFileName, BACKUP_MESSAGES, parseBackup, serializeBackup } from '@/domain/backup';
+import { BUILDS, bmi } from '@/domain/body';
+import { INJURIES } from '@/domain/catalog';
+import type { AppData, BuildId, InjuryId } from '@/domain/types';
+import { exportBackupFile, pickBackupText } from '@/services/backupIO';
+import { useAppStore } from '@/state/useAppStore';
+import { unitsFor } from '@/ui/format';
+import { Button, Card, Chip, ChipRow, Field, NumberField, Screen, SectionHeader, Text, TextField, useTheme } from '@/ui';
+
+function notify(title: string, body: string) {
+  if (Platform.OS === 'web') globalThis.alert?.(`${title}\n\n${body}`);
+  else Alert.alert(title, body);
+}
+
+export function ProfileScreen() {
+  const t = useTheme();
+  const state = useAppStore();
+  const { profile, settings, updateProfile, setUnits, setTheme, replaceAll } = state;
+  const u = unitsFor(settings.units);
+  const [busy, setBusy] = useState(false);
+  if (!profile) return null;
+
+  const toggleInjury = (i: InjuryId) =>
+    updateProfile({ injuries: profile.injuries.includes(i) ? profile.injuries.filter((x) => x !== i) : [...profile.injuries, i] });
+
+  const doExport = async () => {
+    setBusy(true);
+    try {
+      const data: AppData = {
+        version: 1, profile: state.profile, settings: state.settings, gyms: state.gyms,
+        sessions: state.sessions, active: state.active, customExercises: state.customExercises,
+      };
+      await exportBackupFile(backupFileName(new Date()), serializeBackup(data, new Date()));
+    } catch {
+      notify('Backup failed', 'Something went wrong saving the file. Please try again.');
+    } finally { setBusy(false); }
+  };
+
+  const doImport = async () => {
+    const text = await pickBackupText().catch(() => null);
+    if (text === null) return;
+    const r = parseBackup(text);
+    if (!r.ok) { notify('Couldn’t restore', BACKUP_MESSAGES[r.reason]); return; }
+    const apply = () => { replaceAll(r.data); notify('Restored', 'All your training data is back. 💪'); };
+    if (Platform.OS === 'web') { if (globalThis.confirm?.('Restore this backup? It replaces everything on this device.') ?? true) apply(); return; }
+    Alert.alert('Restore this backup?', 'This replaces everything on this phone with the backup.', [
+      { text: 'Cancel', style: 'cancel' }, { text: 'Restore', style: 'destructive', onPress: apply },
+    ]);
+  };
+
+  return (
+    <Screen title={profile.name || 'Profile'} subtitle="Profile">
+      <Card raised>
+        <View style={{ flexDirection: 'row', gap: t.space(6) }}>
+          <View><Text variant="caption" muted>Weight</Text><Text variant="h2">{u.weightText(profile.weightKg)}</Text></View>
+          <View><Text variant="caption" muted>BMI</Text><Text variant="h2">{bmi(profile.weightKg, profile.heightCm)}</Text></View>
+          <View style={{ flex: 1 }}><Text variant="caption" muted>Build</Text><Text variant="h2" numberOfLines={1}>{BUILDS[profile.build].name}</Text></View>
+        </View>
+      </Card>
+
+      <SectionHeader title="You" />
+      <TextField label="Name" value={profile.name} onChangeText={(name) => updateProfile({ name })} />
+      <Field label={`Body weight (${u.weight})`}>
+        <NumberField value={u.toWeight(profile.weightKg)} onChange={(v) => v !== null && v > 0 && updateProfile({ weightKg: u.fromWeight(v)! })} step={0.5} unit={u.weight} accessibilityLabel="Body weight" />
+      </Field>
+      <Field label={`Height (${u.length})`}>
+        <NumberField value={u.toLength(profile.heightCm)} onChange={(v) => v !== null && v > 0 && updateProfile({ heightCm: u.fromLength(v)! })} step={1} unit={u.length} accessibilityLabel="Height" />
+      </Field>
+      <Field label="Build">
+        <ChipRow>{(Object.keys(BUILDS) as BuildId[]).map((b) => <Chip key={b} label={BUILDS[b].name} selected={profile.build === b} onPress={() => updateProfile({ build: b })} />)}</ChipRow>
+      </Field>
+      <Field label="Go easy on">
+        <ChipRow>{(Object.keys(INJURIES) as InjuryId[]).map((i) => <Chip key={i} label={INJURIES[i]} selected={profile.injuries.includes(i)} onPress={() => toggleInjury(i)} />)}</ChipRow>
+      </Field>
+      <Field label="Body measurements">
+        <ChipRow>
+          <Chip label="Track them" selected={profile.measuringEnabled} onPress={() => updateProfile({ measuringEnabled: true })} />
+          <Chip label="Off" selected={!profile.measuringEnabled} onPress={() => updateProfile({ measuringEnabled: false })} />
+        </ChipRow>
+      </Field>
+
+      <SectionHeader title="Gyms" />
+      <Button label={`Manage gyms (${state.gyms.length})`} variant="secondary" onPress={() => router.push('/gyms')} />
+
+      <SectionHeader title="App" />
+      <Field label="Units">
+        <ChipRow>
+          <Chip label="kg / cm" selected={settings.units === 'metric'} onPress={() => setUnits('metric')} />
+          <Chip label="lb / in" selected={settings.units === 'imperial'} onPress={() => setUnits('imperial')} />
+        </ChipRow>
+      </Field>
+      <Field label="Theme">
+        <ChipRow>
+          {(['dark', 'light', 'system'] as const).map((m) => <Chip key={m} label={m[0].toUpperCase() + m.slice(1)} selected={settings.theme === m} onPress={() => setTheme(m)} />)}
+        </ChipRow>
+      </Field>
+
+      <SectionHeader title="Backup" />
+      <Card>
+        <Text>Your data lives only on this phone. Save a backup file somewhere safe (Google Drive, WhatsApp to yourself…) so a new phone doesn’t mean starting over.</Text>
+        <Button label="Export backup" onPress={doExport} loading={busy} />
+        <Button label="Restore from backup" variant="secondary" onPress={doImport} />
+      </Card>
+      <Text variant="caption" muted style={{ textAlign: 'center', marginTop: t.space(4) }}>
+        Gym Buddy · free forever · general fitness guidance, not medical advice.
+      </Text>
+    </Screen>
+  );
+}
