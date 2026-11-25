@@ -11,5 +11,7 @@ export function withDefaults(d: Saved): AppData {
     routine: d.routine ?? null,
     targets: d.targets ?? {},
     training: d.training ?? { targetMinutes: 60, recent: [] },
+    bodyLogs: d.bodyLogs ?? [],
+    settings: { ...emptyAppData.settings, ...d.settings, checkInDays: d.settings?.checkInDays ?? 7 },
   };
 }

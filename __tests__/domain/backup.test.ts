@@ -1,3 +1,4 @@
+import { withDefaults } from '@/domain/migrate';
 import { backupFileName, parseBackup, serializeBackup } from '@/domain/backup';
 import { emptyAppData, type AppData } from '@/domain/types';
 
@@ -19,7 +20,7 @@ const fixture: AppData = {
 
 it('round-trips a full data set', () => {
   const r = parseBackup(serializeBackup(fixture, new Date('2026-11-25T10:00:00Z')));
-  expect(r).toEqual({ ok: true, data: fixture });
+  expect(r).toEqual({ ok: true, data: withDefaults(fixture) });
 });
 it('rejects broken JSON', () => expect(parseBackup('{')).toEqual({ ok: false, reason: 'not_json' }));
 it('rejects other files', () => expect(parseBackup('{"hello":1}')).toEqual({ ok: false, reason: 'not_gym_buddy' }));
@@ -55,7 +56,7 @@ describe('plan-2 compatibility', () => {
       targets: { bench_press: { weightKg: 60, reps: 10, failStreak: 0 } },
       training: { targetMinutes: 50, recent: [{ ratio: 1, wantedMore: false }] },
     };
-    expect(parseBackup(serializeBackup(full, new Date()))).toEqual({ ok: true, data: full });
+    expect(parseBackup(serializeBackup(full, new Date()))).toEqual({ ok: true, data: withDefaults(full) });
   });
   it('rejects a malformed schedule', () => {
     const t = JSON.stringify({ kind: 'gym-buddy-backup', version: 1, exportedAt: '', data: { ...fixture, schedule: { days: 'x' } } });

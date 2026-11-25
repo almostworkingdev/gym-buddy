@@ -43,7 +43,7 @@ const profile = shape({ name: str, dob: str, sex: oneOf('male', 'female'), heigh
 const appData = shape({
   version: (x) => x === 1,
   profile: nullable(profile),
-  settings: shape({ units: oneOf('metric', 'imperial'), theme: oneOf('dark', 'light', 'system') }),
+  settings: shape({ units: oneOf('metric', 'imperial'), theme: oneOf('dark', 'light', 'system'), checkInDays: optional((x) => x === 7 || x === 14) }),
   gyms: arr(shape({ id: str, name: str, equipment: arr(equipmentId), isHome: bool, location: optional(shape({ lat: num, lng: num })) })),
   sessions: arr(session),
   active: nullable(session),
@@ -59,6 +59,11 @@ const appData = shape({
     basis: shape({ build: oneOf('cut', 'lean', 'muscle', 'strength', 'general'), experience: oneOf('beginner', 'intermediate', 'advanced'), daysPerWeek: num, gymId: optional(str) }),
   }))),
   targets: optional((x) => isObj(x) && Object.values(x).every(shape({ weightKg: nullable(num), reps: num, failStreak: num }))),
+  bodyLogs: optional(arr(shape({
+    id: str, at: num, weightKg: optional(num), photo: optional(str),
+    cm: optional((x) => isObj(x) && Object.values(x).every(num)),
+    checkIn: optional((x) => shape({ skipped: (v) => v === true })(x) || shape({ feel: oneOf('easy', 'right', 'hard'), energy: num, sleep: num })(x)),
+  }))),
   training: optional(shape({ targetMinutes: num, recent: arr(shape({ ratio: num, wantedMore: bool })) })),
 });
 

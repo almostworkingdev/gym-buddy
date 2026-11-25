@@ -80,7 +80,7 @@ it('persists only app data, not functions', () => {
   s.getState().completeOnboarding(profile);
   const saved = JSON.parse([...storage.data.values()][0]).state;
   expect(Object.keys(saved).sort()).toEqual(
-    ['active', 'customExercises', 'gyms', 'profile', 'routine', 'schedule', 'sessions', 'settings', 'targets', 'training', 'version'],
+    ['active', 'bodyLogs', 'customExercises', 'gyms', 'profile', 'routine', 'schedule', 'sessions', 'settings', 'targets', 'training', 'version'],
   );
 });
 

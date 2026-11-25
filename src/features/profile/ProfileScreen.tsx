@@ -5,8 +5,9 @@ import { Alert, Platform, View } from 'react-native';
 import { backupFileName, BACKUP_MESSAGES, parseBackup, serializeBackup } from '@/domain/backup';
 import { BUILDS, bmi } from '@/domain/body';
 import { INJURIES } from '@/domain/catalog';
-import type { AppData, BuildId, InjuryId } from '@/domain/types';
+import type { BuildId, InjuryId } from '@/domain/types';
 import { exportBackupFile, pickBackupText } from '@/services/backupIO';
+import { appData } from '@/state/store';
 import { useAppStore } from '@/state/useAppStore';
 import { unitsFor } from '@/ui/format';
 import { Button, Card, Chip, ChipRow, Field, NumberField, Screen, SectionHeader, Text, TextField, useTheme } from '@/ui';
@@ -30,11 +31,7 @@ export function ProfileScreen() {
   const doExport = async () => {
     setBusy(true);
     try {
-      const data: AppData = {
-        version: 1, profile: state.profile, settings: state.settings, gyms: state.gyms,
-        sessions: state.sessions, active: state.active, customExercises: state.customExercises,
-        schedule: state.schedule, routine: state.routine, targets: state.targets, training: state.training,
-      };
+      const data = appData(state);
       await exportBackupFile(backupFileName(new Date()), serializeBackup(data, new Date()));
     } catch {
       notify('Backup failed', 'Something went wrong saving the file. Please try again.');

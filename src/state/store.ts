@@ -40,6 +40,13 @@ export type AppState = AppData & AppActions & LoadStatus;
 
 export const PERSIST_KEY = 'gym-buddy-v1';
 
+/** Just the saved data (no actions or load status): what's persisted and backed up. */
+export const appData = (s: AppData): AppData => ({
+  version: s.version, profile: s.profile, settings: s.settings, gyms: s.gyms, sessions: s.sessions,
+  active: s.active, customExercises: s.customExercises, schedule: s.schedule, routine: s.routine,
+  targets: s.targets, training: s.training, bodyLogs: s.bodyLogs,
+});
+
 export const RECOVERY_PREFIX = `${'gym-buddy-v1'}-recovered-`;
 
 /** Copies an unreadable saved entry aside before anything can overwrite it. */
@@ -174,11 +181,7 @@ export function createAppStore(storage: StateStorage, effects: StoreEffects = {}
           if (error) keepRecoveryCopy(storage, () => report({ loaded: true, loadFailed: true }));
           else report({ loaded: true, loadFailed: false });
         },
-        partialize: (s): AppData => ({
-          version: s.version, profile: s.profile, settings: s.settings, gyms: s.gyms,
-          sessions: s.sessions, active: s.active, customExercises: s.customExercises,
-          schedule: s.schedule, routine: s.routine, targets: s.targets, training: s.training,
-        }),
+        partialize: (s) => appData(s),
       },
     ),
   );

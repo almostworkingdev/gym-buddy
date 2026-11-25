@@ -22,7 +22,7 @@ export interface Profile {
   build: BuildId;
   measuringEnabled: boolean;
 }
-export interface Settings { units: Units; theme: 'dark' | 'light' | 'system'; }
+export interface Settings { units: Units; theme: 'dark' | 'light' | 'system'; checkInDays?: 7 | 14 }
 export interface Gym {
   id: string;
   name: string;
@@ -94,6 +94,17 @@ export interface SessionPlan {
   reached?: { startFactor: number; endFactor: number };
 }
 
+export type MeasureKey = 'neck' | 'chest' | 'arm' | 'waist' | 'hips' | 'thigh';
+export type CheckIn = { feel: 'easy' | 'right' | 'hard'; energy: number; sleep: number } | { skipped: true };
+export interface BodyLog {
+  id: string;
+  at: number;
+  weightKg?: number;
+  cm?: Partial<Record<MeasureKey, number>>;
+  photo?: string; // file uri in the app's document folder; not in backups
+  checkIn?: CheckIn;
+}
+
 export interface PR { exerciseId: string; kind: 'weight' | 'e1rm' | 'duration' | 'distance'; value: number; }
 export interface SessionSummary {
   trainingMs: number;
@@ -115,12 +126,13 @@ export interface AppData {
   routine: Routine | null;
   targets: Record<string, Target>;
   training: Training;
+  bodyLogs: BodyLog[]; // newest first
 }
 
 export const emptyAppData: AppData = {
   version: 1,
   profile: null,
-  settings: { units: 'metric', theme: 'dark' },
+  settings: { units: 'metric', theme: 'dark', checkInDays: 7 },
   gyms: [],
   sessions: [],
   active: null,
@@ -129,4 +141,5 @@ export const emptyAppData: AppData = {
   routine: null,
   targets: {},
   training: { targetMinutes: 60, recent: [] },
+  bodyLogs: [],
 };
