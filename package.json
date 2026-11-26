@@ -58,7 +58,8 @@
     "lint": "eslint .",
     "test": "jest",
     "typecheck": "tsc --noEmit",
-    "apk": "scripts/build-apk.sh"
+    "apk": "scripts/build-apk.sh",
+    "aab": "scripts/build-aab.sh"
   },
   "private": true,
   "jest": {
