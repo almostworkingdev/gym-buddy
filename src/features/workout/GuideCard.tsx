@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { guideFor } from '@/domain/guides';
 import type { Exercise } from '@/domain/types';
-import { Figure, Text, useTheme } from '@/ui';
+import { Text, useTheme } from '@/ui';
 
 const MUSCLE: Record<string, string> = { quads: 'Quads', hamstrings: 'Hamstrings', glutes: 'Glutes', calves: 'Calves', chest: 'Chest', back: 'Back', shoulders: 'Shoulders', biceps: 'Biceps', triceps: 'Triceps', core: 'Core', cardio: 'Heart & lungs' };
 
@@ -16,7 +16,6 @@ export function GuideCard({ exercise }: { exercise: Exercise }) {
   ));
   return (
     <View style={{ gap: t.space(2) }}>
-      <Figure poses={g.poses} props={g.props} label={`${exercise.name}: ${g.cues.join('. ')}`} />
       {exercise.muscles.length ? <Text variant="caption" muted>Works: {exercise.muscles.map((m) => MUSCLE[m]).join(' · ')}</Text> : null}
       <Text>{g.setup}</Text>
       <Text variant="label" color={t.color.success}>Do</Text>
