@@ -41,7 +41,10 @@ export function ActiveWorkout() {
   const lowerTarget = useAppStore((s) => s.lowerExerciseTarget);
   const markWantedMore = useAppStore((s) => s.markWantedMore);
   const [taken, setTaken] = useState<string | null>(null);
-  const [howTo, setHowTo] = useState<string | null>(null); // log id with the guide open // log id with the machine-taken sheet open
+  const [howTo, setHowTo] = useState<string | null>(null); // log id with the guide open
+  const takeFact = useAppStore((s) => s.takeFact);
+  const [restFacts, setRestFacts] = useState<Record<string, string>>({}); // one fact per exercise
+  const [restFor, setRestFor] = useState<string | null>(null); // log id with the machine-taken sheet open
   const [now, setNow] = useState(() => Date.now());
   const rest = useRest();
   const u = unitsFor(units);
@@ -145,6 +148,7 @@ export function ActiveWorkout() {
           onAdd={(s) => void beginRest(Math.ceil((rest.endsAt - Date.now()) / 1000) + s)}
           onSkip={() => void endRest(true)}
           onDone={() => void endRest(false)}
+          fact={restFor ? restFacts[restFor] : undefined}
         />
       ) : undefined}
     >
@@ -205,6 +209,11 @@ export function ActiveWorkout() {
                   dispatch({ type: 'toggleSetDone', logId: log.id, setId: s.id, now: Date.now() });
                   if (willBeDone) {
                     buzz('setDone');
+                    if (!restFacts[log.id]) {
+                      const f = takeFact(ex.muscles.length ? ex.muscles : ['general']);
+                      if (f) setRestFacts((m) => ({ ...m, [log.id]: f.text }));
+                    }
+                    setRestFor(log.id);
                     await beginRest(restSec);
                   }
                 }}

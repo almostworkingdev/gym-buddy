@@ -94,3 +94,8 @@ describe('review fixes', () => {
     expect(useAppStore.getState().bodyLogs).toHaveLength(0);
   });
 });
+
+it('Home shows a fact of the day', async () => {
+  await renderScreen(<HomeScreen />);
+  expect(screen.getByText('Did you know?')).toBeTruthy();
+});

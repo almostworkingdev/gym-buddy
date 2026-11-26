@@ -1,5 +1,8 @@
 import { emptyAppData, type AppData } from './types';
 
+/** Each phone gets its own fact order. */
+export const newSeed = () => Math.floor(Math.random() * 2 ** 31);
+
 type Saved = Partial<AppData> & Pick<AppData, 'version'>;
 
 /** Fills fields added after v1.0.0 so older saved data and backups load without loss. */
@@ -12,6 +15,7 @@ export function withDefaults(d: Saved): AppData {
     targets: d.targets ?? {},
     training: d.training ?? { targetMinutes: 60, recent: [] },
     bodyLogs: d.bodyLogs ?? [],
+    facts: d.facts ?? { seed: newSeed(), seen: [] },
     settings: { ...emptyAppData.settings, ...d.settings, checkInDays: d.settings?.checkInDays ?? 7 },
   };
 }

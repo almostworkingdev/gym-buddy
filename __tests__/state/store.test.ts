@@ -80,7 +80,7 @@ it('persists only app data, not functions', () => {
   s.getState().completeOnboarding(profile);
   const saved = JSON.parse([...storage.data.values()][0]).state;
   expect(Object.keys(saved).sort()).toEqual(
-    ['active', 'bodyLogs', 'customExercises', 'gyms', 'profile', 'routine', 'schedule', 'sessions', 'settings', 'targets', 'training', 'version'],
+    ['active', 'bodyLogs', 'customExercises', 'facts', 'gyms', 'profile', 'routine', 'schedule', 'sessions', 'settings', 'targets', 'training', 'version'],
   );
 });
 
@@ -305,5 +305,24 @@ describe('body logs and check-ins', () => {
     s.getState().setCheckInDays(14);
     expect(s.getState().bodyLogs).toHaveLength(0);
     expect(s.getState().settings.checkInDays).toBe(14);
+  });
+});
+
+describe('facts', () => {
+  it('new data gets a random per-phone seed', () => {
+    const a = createAppStore(memoryStorage()).getState().facts.seed;
+    const b = createAppStore(memoryStorage()).getState().facts.seed;
+    expect(typeof a).toBe('number');
+    expect(a === b && a === createAppStore(memoryStorage()).getState().facts.seed).toBe(false);
+  });
+  it('taking a fact remembers it as seen', () => {
+    const s = createAppStore(memoryStorage());
+    const f = s.getState().takeFact(['quads']);
+    expect(f?.tags).toContain('quads');
+    expect(s.getState().facts.seen).toContain(f!.id);
+  });
+  it('fact of the day is stable within a day', () => {
+    const s = createAppStore(memoryStorage());
+    expect(s.getState().todayFact('2026-11-26').id).toBe(s.getState().todayFact('2026-11-26').id);
   });
 });

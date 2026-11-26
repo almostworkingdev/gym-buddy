@@ -127,6 +127,7 @@ export interface AppData {
   targets: Record<string, Target>;
   training: Training;
   bodyLogs: BodyLog[]; // newest first
+  facts: { seed: number; seen: string[]; today?: { day: string; id: string } };
 }
 
 export const emptyAppData: AppData = {
@@ -142,4 +143,5 @@ export const emptyAppData: AppData = {
   targets: {},
   training: { targetMinutes: 60, recent: [] },
   bodyLogs: [],
+  facts: { seed: 0, seen: [] },
 };

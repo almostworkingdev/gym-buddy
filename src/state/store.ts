@@ -3,7 +3,9 @@ import { createJSONStorage, persist, type StateStorage } from 'zustand/middlewar
 
 import { createSession, reduceSession, summarizeSession, type SessionAction } from '@/domain/session';
 import { HOME_GYM } from '@/domain/catalog';
-import { withDefaults } from '@/domain/migrate';
+import { newSeed, withDefaults } from '@/domain/migrate';
+import { factOfDay, nextFact } from '@/domain/facts/engine';
+import type { Fact, FactTag } from '@/domain/facts/index';
 import { prescribeSession, roundLoad } from '@/domain/prescription';
 import { generateRoutine } from '@/domain/program';
 import { adjustTraining, applyProgression, intensityReached, lowerTarget, raiseTarget } from '@/domain/progression';
@@ -35,6 +37,8 @@ export interface AppActions {
   submitCheckIn(answer: Exclude<CheckIn, { skipped: true }> | 'skip', body: Pick<BodyLog, 'weightKg' | 'cm'>, now: number): void;
   deleteBodyLog(id: string): void;
   setCheckInDays(d: 7 | 14): void;
+  takeFact(tags: FactTag[]): Fact | null;
+  todayFact(day: string): Fact;
   discardSession(): void;
   deleteSession(id: string): void;
   replaceAll(d: AppData): void;
@@ -49,7 +53,7 @@ export const PERSIST_KEY = 'gym-buddy-v1';
 export const appData = (s: AppData): AppData => ({
   version: s.version, profile: s.profile, settings: s.settings, gyms: s.gyms, sessions: s.sessions,
   active: s.active, customExercises: s.customExercises, schedule: s.schedule, routine: s.routine,
-  targets: s.targets, training: s.training, bodyLogs: s.bodyLogs,
+  targets: s.targets, training: s.training, bodyLogs: s.bodyLogs, facts: s.facts,
 });
 
 export const RECOVERY_PREFIX = `${'gym-buddy-v1'}-recovered-`;
@@ -77,6 +81,7 @@ export function createAppStore(storage: StateStorage, effects: StoreEffects = {}
     persist(
       (set, get) => ({
         ...emptyAppData,
+        facts: { seed: newSeed(), seen: [] },
         loaded: false,
         loadFailed: false,
         completeOnboarding: (p) => set({ profile: p }),
@@ -183,6 +188,16 @@ export function createAppStore(storage: StateStorage, effects: StoreEffects = {}
           get().addBodyLog({ at: now, ...body, checkIn: answer === 'skip' ? { skipped: true } : answer });
         },
         deleteBodyLog: (id) => set({ bodyLogs: get().bodyLogs.filter((l) => l.id !== id) }),
+        takeFact: (tags) => {
+          const r = nextFact(get().facts, tags);
+          if (r) set({ facts: r.state });
+          return r?.fact ?? null;
+        },
+        todayFact: (day) => {
+          const r = factOfDay(get().facts, day);
+          if (r.state !== get().facts) set({ facts: r.state });
+          return r.fact;
+        },
         setCheckInDays: (checkInDays) => set({ settings: { ...get().settings, checkInDays } }),
         markWantedMore: () => {
           const a = get().active;

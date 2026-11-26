@@ -64,6 +64,7 @@ const appData = shape({
     cm: optional((x) => isObj(x) && Object.values(x).every(num)),
     checkIn: optional((x) => shape({ skipped: (v) => v === true })(x) || shape({ feel: oneOf('easy', 'right', 'hard'), energy: num, sleep: num })(x)),
   }))),
+  facts: optional(shape({ seed: num, seen: arr(str), today: optional(shape({ day: str, id: str })) })),
   training: optional(shape({ targetMinutes: num, recent: arr(shape({ ratio: num, wantedMore: bool })) })),
 });
 

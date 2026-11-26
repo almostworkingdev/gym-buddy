@@ -6,6 +6,7 @@ import { View } from 'react-native';
 import { BUILDS } from '@/domain/body';
 import { prescribeSession } from '@/domain/prescription';
 import { checkInDue, lowEnergy } from '@/domain/progress';
+import { factOfDay } from '@/domain/facts/engine';
 import { nextRoutineDay, weekdayIndex } from '@/domain/schedule';
 import { HOME_GYM } from '@/domain/catalog';
 import { preferredGymId } from '../schedule/preferredGym';
@@ -37,10 +38,14 @@ export function HomeScreen() {
   const custom = useAppStore((s) => s.customExercises);
   const bodyLogs = useAppStore((s) => s.bodyLogs);
   const checkInDays = useAppStore((s) => s.settings.checkInDays ?? 7);
+  const facts = useAppStore((s) => s.facts);
+  const todayFact = useAppStore((s) => s.todayFact);
   const u = unitsFor(units);
   const [nowMs] = useState(() => Date.now());
   const now = new Date(nowMs);
   const dayKey = now.toDateString();
+  const fact = factOfDay(facts, dayKey).fact;
+  useEffect(() => { todayFact(dayKey); }, [todayFact, dayKey]);   // remember it so it doesn't repeat
 
   const weekStart = startOfWeek(new Date(dayKey));
   const thisWeek = sessions.filter((s) => (s.finishedAt ?? 0) >= weekStart && countsTowardWeek(s));
@@ -109,6 +114,11 @@ export function HomeScreen() {
         <StatTile label="Workouts" value={String(sessions.length)} delta="all time" />
         <StatTile label="This week" value={u.volume(stats.volume)} delta="lifted" tone="primary" />
       </View>
+
+      <Card>
+        <Text variant="label" color={t.color.accent}>Did you know?</Text>
+        <Text>{fact.text}</Text>
+      </Card>
 
       {last && lastSum ? (
         <>

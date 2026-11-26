@@ -5,9 +5,9 @@ import { buzz } from '@/services/haptics';
 import { clock } from '@/ui/format';
 import { Button, Text, useTheme } from '@/ui';
 
-type Props = { endsAt: number; totalMs: number; onAdd: (sec: number) => void; onSkip: () => void; onDone: () => void };
+type Props = { endsAt: number; totalMs: number; onAdd: (sec: number) => void; onSkip: () => void; onDone: () => void; fact?: string };
 
-export function RestSheet({ endsAt, totalMs, onAdd, onSkip, onDone }: Props) {
+export function RestSheet({ endsAt, totalMs, onAdd, onSkip, onDone, fact }: Props) {
   const t = useTheme();
   const [now, setNow] = useState(() => Date.now());
   const fired = useRef(false);
@@ -44,6 +44,7 @@ export function RestSheet({ endsAt, totalMs, onAdd, onSkip, onDone }: Props) {
           <Button label="Skip" variant="ghost" onPress={onSkip} />
         </View>
       </View>
+      {fact ? <Text variant="caption" muted>💡 {fact}</Text> : null}
       <View style={{ height: 6, borderRadius: 3, backgroundColor: t.color.surface, overflow: 'hidden' }}>
         <View style={{ width: `${Math.round(pct * 100)}%`, height: 6, backgroundColor: t.color.accent }} />
       </View>
