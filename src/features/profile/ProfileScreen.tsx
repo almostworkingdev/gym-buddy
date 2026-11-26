@@ -1,6 +1,9 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Platform, View } from 'react-native';
+import Constants from 'expo-constants';
+import { Alert, Linking, Platform, View } from 'react-native';
+
+import { SUPPORT_URL } from '@/config';
 
 import { backupFileName, BACKUP_MESSAGES, parseBackup, serializeBackup } from '@/domain/backup';
 import { BUILDS, bmi } from '@/domain/body';
@@ -113,8 +116,14 @@ export function ProfileScreen() {
         <Button label="Export backup" onPress={doExport} loading={busy} />
         <Button label="Restore from backup" variant="secondary" onPress={doImport} />
       </Card>
-      <Text variant="caption" muted style={{ textAlign: 'center', marginTop: t.space(4) }}>
-        Gym Buddy · free forever · general fitness guidance, not medical advice.
+      <SectionHeader title="About" />
+      {SUPPORT_URL ? (
+        <Button label="Support Gym Buddy ❤️" variant="secondary" onPress={() => void Linking.openURL(SUPPORT_URL)}
+          accessibilityHint="Opens the developer's donation page. Gym Buddy stays free either way." />
+      ) : null}
+      <Button label="Privacy policy" variant="ghost" onPress={() => router.push('/privacy')} />
+      <Text variant="caption" muted style={{ textAlign: 'center', marginTop: t.space(2) }}>
+        Version {Constants.expoConfig?.version ?? ''} · free forever · general fitness guidance, not medical advice.
       </Text>
     </Screen>
   );
