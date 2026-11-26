@@ -4,6 +4,8 @@ export interface Guide { setup: string; cues: string[]; mistakes: string[]; stop
 
 const SHOULDER_STOP = 'Sharp or pinching pain in the front of your shoulder — stop and pick another exercise.';
 const ELBOW_STOP = 'Sharp pain in the elbow (not muscle burn) — stop and go lighter or swap.';
+const KNEE_STOP = 'Sharp pain in or around the knee — stop and swap to a knee-friendly exercise.';
+const CARDIO_STOP = 'Chest pain, dizziness, or you can’t catch your breath — stop straight away and rest.';
 const BACK_STOP = 'Sharp pain in your lower back, or pain running down a leg — stop straight away.';
 
 export const GUIDES: Record<string, Guide> = {
@@ -204,6 +206,180 @@ export const GUIDES: Record<string, Guide> = {
     cues: ['Lower by bending your elbows straight back', 'Go down until elbows are about 90°', 'Push back up'],
     mistakes: ['Going too low and straining the front of the shoulders'],
     stopIf: SHOULDER_STOP,
+  },
+  back_squat: {
+    setup: 'Bar on your upper back (not your neck) in a rack set at chest height. Feet shoulder-width, toes slightly out.',
+    cues: ['Brace your stomach and keep your chest up', 'Sit down and back until thighs are about level with the floor', 'Drive up through your whole foot, knees following your toes'],
+    mistakes: ['Knees caving inwards', 'Heels lifting off the floor'],
+    stopIf: `${KNEE_STOP} Also stop for lower-back pain.`,
+  },
+  smith_squat: {
+    setup: 'Bar on your upper back, feet slightly in front of the bar, shoulder-width.',
+    cues: ['Twist to unhook, brace your stomach', 'Lower until thighs are about level', 'Push up through your heels, then twist to re-hook'],
+    mistakes: ['Feet directly under the bar, which tips you forward'],
+    stopIf: KNEE_STOP,
+  },
+  goblet_squat: {
+    setup: 'Hold one dumbbell or kettlebell against your chest with both hands. Feet just wider than shoulders.',
+    cues: ['Keep the weight close and your chest tall', 'Sit down between your knees', 'Stand up by pushing the floor away'],
+    mistakes: ['Leaning forward so the weight pulls you down'],
+    stopIf: KNEE_STOP,
+  },
+  bodyweight_squat: {
+    setup: 'Feet shoulder-width, toes slightly out, arms out in front for balance.',
+    cues: ['Sit down and back like onto a chair', 'Go as low as you can with a flat back', 'Stand tall and squeeze your glutes'],
+    mistakes: ['Heels lifting', 'Knees caving in'],
+    stopIf: KNEE_STOP,
+  },
+  leg_press: {
+    setup: 'Sit with your back flat against the pad, feet shoulder-width in the middle of the platform.',
+    cues: ['Release the safety handles', 'Lower until knees are about 90°', 'Press back up without locking your knees straight'],
+    mistakes: ['Lowering so far your lower back curls off the pad', 'Snapping the knees straight at the top'],
+    stopIf: KNEE_STOP,
+  },
+  leg_extension: {
+    setup: 'Sit back, line your knee up with the machine’s pivot, pad just above your ankles.',
+    cues: ['Straighten your legs fully', 'Squeeze your thighs for a second', 'Lower slowly'],
+    mistakes: ['Swinging the weight up with momentum'],
+    stopIf: KNEE_STOP,
+  },
+  leg_curl: {
+    setup: 'Set the pad just above your heels. Seated: thigh pad holds you down; lying: hips stay flat.',
+    cues: ['Curl your heels towards your bum', 'Squeeze the back of your legs', 'Lower slowly'],
+    mistakes: ['Hips lifting off the pad on the lying version'],
+    stopIf: 'Cramping or sharp pain behind the knee — stop and stretch gently.',
+  },
+  rdl_db: {
+    setup: 'Stand tall with dumbbells in front of your thighs, knees soft.',
+    cues: ['Push your hips back, sliding the weights down your legs', 'Keep your back flat — stop when you feel a stretch in your hamstrings', 'Squeeze your glutes to stand back up'],
+    mistakes: ['Rounding your back to reach lower', 'Turning it into a squat by bending the knees a lot'],
+    stopIf: BACK_STOP,
+  },
+  split_squat: {
+    setup: 'Back foot on a bench behind you, front foot far enough forward that your knee stays over your foot.',
+    cues: ['Lower straight down', 'Back knee goes towards the floor', 'Push up through your front heel'],
+    mistakes: ['Front foot too close to the bench', 'Leaning way forward'],
+    stopIf: KNEE_STOP,
+  },
+  lunge: {
+    setup: 'Stand tall, feet hip-width.',
+    cues: ['Take a big step forward', 'Lower your back knee towards the floor', 'Push back to standing and switch legs'],
+    mistakes: ['Front knee shooting far past the toes', 'Short steps that crush the knee'],
+    stopIf: KNEE_STOP,
+  },
+  hip_thrust: {
+    setup: 'Upper back against a bench, bar over your hips (use a pad), feet flat and hip-width.',
+    cues: ['Drive your hips up until your body is flat like a table', 'Squeeze your glutes hard at the top', 'Lower under control'],
+    mistakes: ['Arching your lower back instead of using your glutes'],
+    stopIf: BACK_STOP,
+  },
+  glute_bridge: {
+    setup: 'Lie on your back, knees bent, feet flat and close to your bum.',
+    cues: ['Push your hips up through your heels', 'Squeeze your glutes at the top', 'Lower slowly'],
+    mistakes: ['Pushing through your toes instead of your heels'],
+    stopIf: BACK_STOP,
+  },
+  wall_sit: {
+    setup: 'Back flat against a wall, slide down until your knees are about 90°.',
+    cues: ['Knees over your ankles', 'Keep your back flat on the wall', 'Breathe and hold — log the seconds as reps'],
+    mistakes: ['Sliding down too low and loading the knees'],
+    stopIf: KNEE_STOP,
+  },
+  calf_raise: {
+    setup: 'Stand on the edge of a step, heels hanging off. Hold something for balance.',
+    cues: ['Rise up onto your toes as high as you can', 'Pause at the top', 'Lower your heels below the step slowly'],
+    mistakes: ['Bouncing quickly through short reps'],
+    stopIf: 'Sharp pain in the Achilles (back of the ankle) — stop.',
+  },
+  calf_raise_db: {
+    setup: 'Hold dumbbells at your sides and stand on a step edge.',
+    cues: ['Rise onto your toes', 'Pause and squeeze', 'Lower your heels below the step'],
+    mistakes: ['Bending the knees to cheat'],
+    stopIf: 'Sharp pain in the Achilles (back of the ankle) — stop.',
+  },
+  kb_swing: {
+    setup: 'Feet wider than shoulders, kettlebell on the floor a little in front of you.',
+    cues: ['Hike the bell back between your legs, hinging at the hips', 'Snap your hips forward so the bell floats to chest height', 'Let it fall back and hinge again — arms just guide it'],
+    mistakes: ['Squatting it instead of hinging', 'Lifting it with your arms'],
+    stopIf: BACK_STOP,
+  },
+  superman: {
+    setup: 'Lie face down, arms stretched out in front.',
+    cues: ['Lift your arms, chest and legs a little off the floor', 'Hold for a breath', 'Lower slowly'],
+    mistakes: ['Cranking your neck up to look forward'],
+    stopIf: BACK_STOP,
+  },
+  plank: {
+    setup: 'Forearms on the floor under your shoulders, legs straight back.',
+    cues: ['Body in one straight line from head to heels', 'Squeeze your glutes and brace your stomach', 'Breathe — log the seconds as reps'],
+    mistakes: ['Hips sagging or piking up'],
+    stopIf: 'Lower-back pain — drop your knees or stop.',
+  },
+  dead_bug: {
+    setup: 'Lie on your back, arms up to the ceiling, knees bent at 90° above your hips.',
+    cues: ['Press your lower back into the floor', 'Lower opposite arm and leg slowly', 'Return and switch sides'],
+    mistakes: ['Lower back lifting off the floor'],
+    stopIf: 'Lower-back pain — make the movement smaller.',
+  },
+  hanging_leg_raise: {
+    setup: 'Hang from a bar with straight arms.',
+    cues: ['Raise your knees (or straight legs) towards your chest', 'Curl your hips up at the top', 'Lower slowly without swinging'],
+    mistakes: ['Swinging to get the legs up'],
+    stopIf: SHOULDER_STOP,
+  },
+  cable_crunch: {
+    setup: 'Kneel facing a high pulley, rope held beside your head.',
+    cues: ['Crunch down, bringing your elbows towards your knees', 'Round your spine — hips stay still', 'Come back up slowly'],
+    mistakes: ['Pulling with your arms', 'Sitting back onto your heels'],
+    stopIf: BACK_STOP,
+  },
+  burpee: {
+    setup: 'Stand with feet shoulder-width and some space around you.',
+    cues: ['Squat down and put your hands on the floor', 'Jump your feet back to a push-up position, then back in', 'Stand and jump up'],
+    mistakes: ['Letting your hips sag in the plank part'],
+    stopIf: CARDIO_STOP,
+  },
+  treadmill_run: {
+    setup: 'Clip the safety key to your clothes. Start walking slowly before speeding up.',
+    cues: ['Stand tall, look ahead not down', 'Land under your hips with short, light steps', 'Pick a pace you could still talk at'],
+    mistakes: ['Holding onto the rails the whole time'],
+    stopIf: CARDIO_STOP,
+  },
+  bike_ride: {
+    setup: 'Set the seat so your knee is only slightly bent with the pedal at the bottom.',
+    cues: ['Keep a steady rhythm', 'Choose a resistance you can keep going at', 'Sit tall, relaxed shoulders'],
+    mistakes: ['Seat too low, which strains the knees'],
+    stopIf: CARDIO_STOP,
+  },
+  row_session: {
+    setup: 'Strap your feet in, sit tall, hold the handle with straight arms.',
+    cues: ['Push with your legs first', 'Then lean back slightly and pull the handle to your ribs', 'Reverse: arms, body, then legs'],
+    mistakes: ['Pulling with your arms before your legs push'],
+    stopIf: `${CARDIO_STOP} Also stop for lower-back pain.`,
+  },
+  elliptical_session: {
+    setup: 'Step on, hold the handles, start slowly.',
+    cues: ['Push and pull the handles to use your arms', 'Keep your heels down', 'Stand tall'],
+    mistakes: ['Leaning on the console'],
+    stopIf: CARDIO_STOP,
+  },
+  stair_session: {
+    setup: 'Hold the rails lightly and start at a slow speed.',
+    cues: ['Step through your whole foot', 'Stand upright', 'Use the rails for balance only'],
+    mistakes: ['Hanging your body weight on the rails'],
+    stopIf: CARDIO_STOP,
+  },
+  run_outside: {
+    setup: 'Comfortable shoes, warm up with a few minutes of walking.',
+    cues: ['Easy pace you could chat at', 'Short, light steps', 'Relax your shoulders and hands'],
+    mistakes: ['Starting too fast and burning out'],
+    stopIf: CARDIO_STOP,
+  },
+  jump_rope: {
+    setup: 'Hold the handles at hip height; the rope should reach your armpits when you stand on it.',
+    cues: ['Small jumps on the balls of your feet', 'Turn the rope with your wrists, not your arms', 'Keep a steady rhythm'],
+    mistakes: ['Jumping too high', 'Landing flat-footed'],
+    stopIf: `${CARDIO_STOP} Also stop for ankle or shin pain.`,
   },
 };
 

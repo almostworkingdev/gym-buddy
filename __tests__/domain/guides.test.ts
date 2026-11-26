@@ -1,12 +1,8 @@
 import { EXERCISES } from '@/domain/catalog';
 import { GUIDES, guideFor } from '@/domain/guides';
 
-const UPPER = ['chest', 'back', 'shoulders', 'biceps', 'triceps'];
-const upperIds = EXERCISES.filter((e) => e.kind !== 'cardio' && e.muscles.some((m) => UPPER.includes(m)) &&
-  !e.muscles.some((m) => ['quads', 'hamstrings', 'glutes', 'calves'].includes(m)) || e.id === 'deadlift').map((e) => e.id);
-
-it('every upper-body exercise has a full guide', () => {
-  for (const id of upperIds) {
+it('every catalog exercise has a full guide', () => {
+  for (const id of EXERCISES.map((e) => e.id)) {
     const g = GUIDES[id];
     expect([id, !!g]).toEqual([id, true]);
     expect(g.setup.length).toBeGreaterThan(10);
