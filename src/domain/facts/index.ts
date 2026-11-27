@@ -1,3 +1,5 @@
+import { BATCH2 } from './batch2';
+
 export type FactTag =
   | 'general' | 'legend' | 'science' | 'nutrition'
   | 'chest' | 'back' | 'shoulders' | 'biceps' | 'triceps' | 'quads' | 'hamstrings' | 'glutes' | 'calves' | 'core' | 'cardio';
@@ -7,7 +9,7 @@ export interface Fact { id: string; tags: FactTag[]; text: string }
 const F = (id: string, tags: FactTag[], text: string): Fact => ({ id, tags, text });
 
 // Batch 1. Only well-established facts; when unsure, leave it out.
-export const FACTS: Fact[] = [
+const BATCH1: Fact[] = [
   // --- Training science ---
   F('s001', ['science'], 'Muscles grow while you recover, not while you lift. Training is the signal; rest and food do the building.'),
   F('s002', ['science'], 'Muscle soreness usually peaks 24–72 hours after a workout. It’s called DOMS — delayed onset muscle soreness.'),
@@ -134,3 +136,6 @@ export const FACTS: Fact[] = [
   F('m029', ['cardio'], 'Rowing is a full-body cardio option: your legs drive, then your back and arms finish the pull.'),
   F('m030', ['cardio'], 'Short bursts of hard cardio (intervals) can improve fitness in less time than long steady sessions.'),
 ];
+
+
+export const FACTS: Fact[] = [...BATCH1, ...BATCH2];

@@ -5,10 +5,16 @@ const TAGS: FactTag[] = ['general', 'legend', 'science', 'nutrition', 'chest', '
 const fresh = (seed: number): FactState => ({ seed, seen: [] });
 
 describe('fact library', () => {
-  it('has at least 100 facts with unique ids', () => {
-    expect(FACTS.length).toBeGreaterThanOrEqual(100);
+  it('has at least 250 facts with unique ids', () => {
+    expect(FACTS.length).toBeGreaterThanOrEqual(250);
     expect(new Set(FACTS.map((f) => f.id)).size).toBe(FACTS.length);
   });
+  it('every muscle has at least 8 facts for rest-timer variety', () => {
+    for (const m of ['chest', 'back', 'shoulders', 'biceps', 'triceps', 'quads', 'hamstrings', 'glutes', 'calves', 'core', 'cardio'] as FactTag[]) {
+      expect([m, FACTS.filter((f) => f.tags.includes(m)).length >= 8]).toEqual([m, true]);
+    }
+  });
+  it('has no duplicate texts', () => expect(new Set(FACTS.map((f) => f.text)).size).toBe(FACTS.length));
   it('uses known tags and short text', () => {
     for (const f of FACTS) {
       expect(f.tags.length).toBeGreaterThan(0);
