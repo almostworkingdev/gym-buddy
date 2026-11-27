@@ -104,7 +104,7 @@ it('charts read out their values for screen readers', async () => {
   useAppStore.getState().addBodyLog({ at: 1, weightKg: 85 });
   useAppStore.getState().addBodyLog({ at: 2, weightKg: 83.5 });
   await renderScreen(<ProgressScreen />);
-  expect(screen.getByLabelText('Body weight over time: from 85 to 83.5')).toBeTruthy();
+  expect(screen.getByLabelText('Body weight over time in kg: from 85 to 83.5')).toBeTruthy();
 });
 
 it('tells you when the camera is blocked', async () => {

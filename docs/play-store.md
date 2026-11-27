@@ -3,6 +3,8 @@
 Do this once you've paid the one-off US$25 Google Play developer fee.
 
 ## 1. Build the upload file
+First set `SUPPORT_URL = ''` in `src/config.ts` (see §5) — the build script refuses otherwise.
+
 Google Play needs an **.aab** (Android App Bundle), not an APK:
 
 ```bash
@@ -11,6 +13,9 @@ npm run aab
 Output: `dist/gym-buddy-<version>.aab`, signed with your release key (`credentials/`). On first upload, accept **Play App Signing** — your key becomes the *upload key*; keep backing it up (see `docs/release-key.md`).
 
 Before each upload: bump `expo.version` and `expo.android.versionCode` in `app.json`.
+
+## 1b. Closed test first (new personal accounts)
+Personal developer accounts created after 13 Nov 2023 must run a **closed test with at least 12 testers for 14 days in a row** before production release. Recruit friends early: upload the .aab to a closed testing track, add their Google emails, and keep them opted in for the full 14 days.
 
 ## 2. Store listing
 - **App name:** Gym Buddy

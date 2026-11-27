@@ -55,7 +55,7 @@ export const BATCH2: Fact[] = [
 
   // --- General ---
   F('g101', ['general'], 'Gym chalk is magnesium carbonate — it soaks up sweat so the bar doesn’t slip.'),
-  F('g102', ['general'], 'Kettlebells come from Russia, where they were used as counterweights before becoming training tools.'),
+  F('g102', ['general'], 'Kettlebells are strongly linked with Russia, where they’re called girya and have been used for strength training for centuries.'),
   F('g103', ['general'], 'The word “dumbbell” is thought to come from a bell-ringing practice device that made no sound.'),
   F('g104', ['general'], 'In the 1800s, treadmills (treadwheels) were used in British prisons as punishment.'),
   F('g105', ['general'], 'Weightlifting was in the first modern Olympic Games in 1896.'),
@@ -82,7 +82,7 @@ export const BATCH2: Fact[] = [
   F('l104', ['legend'], 'Lee Haney’s famous advice: “Stimulate, don’t annihilate.”'),
   F('l105', ['legend'], 'Franco Columbu also competed in the first World’s Strongest Man in 1977.'),
   F('l106', ['legend'], 'Lou Ferrigno won IFBB Mr. Universe twice and played the Hulk on TV in the late 1970s.'),
-  F('l107', ['legend'], 'Bill Pearl won Mr. Universe four times between 1953 and 1971.'),
+  F('l107', ['legend'], 'Bill Pearl won Mr. Universe titles across nearly two decades, from 1953 to 1971.'),
   F('l108', ['legend'], 'Tom Platz is remembered for some of the most famous legs in bodybuilding history.'),
   F('l109', ['legend'], 'Kai Greene, known for his posing artistry, finished second at Mr. Olympia three years running (2012–2014).'),
   F('l110', ['legend'], 'Recent Mr. Olympia winners include Shawn Rhoden (2018), Brandon Curry (2019), Big Ramy (2020, 2021), Hadi Choopan (2022) and Derek Lunsford (2023).'),
@@ -127,7 +127,7 @@ export const BATCH2: Fact[] = [
   F('m126', ['triceps'], 'The triceps has three heads — “tri” means three: the long, lateral and medial heads.'),
   F('m127', ['triceps'], 'Close-grip bench press is one of the best ways to load the triceps heavily.'),
   F('m128', ['triceps'], 'Strong triceps help you finish (lock out) presses — bench and overhead.'),
-  F('m129', ['triceps'], 'Pushdowns work mainly the lateral head; overhead extensions hit the long head harder.'),
+  F('m129', ['triceps'], 'Overhead triceps extensions stretch the long head more than pushdowns do.'),
   F('m130', ['triceps'], 'Keeping elbows still on triceps exercises keeps the work on the triceps, not the shoulders.'),
   F('m131', ['triceps'], 'Elbows can get grumpy with heavy triceps work — warm up and keep a little control at the bottom.'),
 
@@ -136,7 +136,7 @@ export const BATCH2: Fact[] = [
   F('m133', ['quads'], 'The teardrop-shaped muscle above the inside of your knee is the vastus medialis.'),
   F('m134', ['quads'], 'Front squats keep you more upright and put more of the load on the quads.'),
   F('m135', ['quads'], 'Cycling is great for building quad endurance.'),
-  F('m136', ['quads'], 'Knees going past your toes in a squat is fine for most people if it feels comfortable.'),
+  F('m136', ['quads'], 'In a squat, knees moving a little past your toes is fine for most people if it feels comfortable.'),
   F('m137', ['quads'], 'Leg extensions isolate the quads with almost no load on the back.'),
 
   // --- Hamstrings ---
@@ -164,7 +164,7 @@ export const BATCH2: Fact[] = [
 
   // --- Core ---
   F('m155', ['core'], 'The transverse abdominis is a deep muscle that wraps around your middle like a corset.'),
-  F('m156', ['core'], 'The six-pack is one long muscle, the rectus abdominis, split into sections by bands of tendon.'),
+  F('m156', ['core'], 'The six-pack is the rectus abdominis — a left and right pair of long muscles, split into sections by bands of tendon.'),
   F('m157', ['core'], 'Your obliques twist and bend your torso — and stop it twisting when you don’t want it to.'),
   F('m158', ['core'], 'Anti-rotation exercises like the Pallof press train your core to resist twisting.'),
   F('m159', ['core'], 'A strong core helps you transfer force in nearly every lift.'),

@@ -5,7 +5,7 @@ export interface Guide { setup: string; cues: string[]; mistakes: string[]; stop
 const SHOULDER_STOP = 'Sharp or pinching pain in the front of your shoulder — stop and pick another exercise.';
 const ELBOW_STOP = 'Sharp pain in the elbow (not muscle burn) — stop and go lighter or swap.';
 const KNEE_STOP = 'Sharp pain in or around the knee — stop and swap to a knee-friendly exercise.';
-const CARDIO_STOP = 'Chest pain, dizziness, or you can’t catch your breath — stop straight away and rest.';
+const CARDIO_STOP = 'Chest pain, dizziness, or you can’t catch your breath — stop straight away. Get medical help if chest pain doesn’t ease quickly.';
 const BACK_STOP = 'Sharp pain in your lower back, or pain running down a leg — stop straight away.';
 
 export const GUIDES: Record<string, Guide> = {
@@ -106,7 +106,7 @@ export const GUIDES: Record<string, Guide> = {
     stopIf: SHOULDER_STOP,
   },
   inverted_row_table: {
-    setup: 'Lie under a sturdy table, grip its edge, body straight with heels on the floor.',
+    setup: 'Lie under a heavy, sturdy table and make sure it can’t tip (push it against a wall or have someone sit on it). Grip the edge, body straight, heels on the floor.',
     cues: ['Pull your chest up to the table', 'Keep your body straight like a plank', 'Lower slowly until your arms are straight'],
     mistakes: ['Hips dropping on the way up'],
     stopIf: 'The table wobbles or slides — stop and use something solid.',
@@ -124,7 +124,7 @@ export const GUIDES: Record<string, Guide> = {
     stopIf: SHOULDER_STOP,
   },
   lateral_raise: {
-    setup: 'Dumbbells at your sides, slight bend in the elbows. (Arms go out to the sides — the picture is side-on.)',
+    setup: 'Dumbbells at your sides, slight bend in the elbows.. Arms go out to the sides.',
     cues: ['Raise your arms out to the sides to shoulder height', 'Lead with your elbows', 'Lower slowly'],
     mistakes: ['Swinging the weights up', 'Shrugging your shoulders to your ears'],
     stopIf: SHOULDER_STOP,

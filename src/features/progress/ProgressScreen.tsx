@@ -70,7 +70,7 @@ export function ProgressScreen() {
 
       <SectionHeader title="Body weight" />
       <Card>
-        <LineChart points={weightSeries(s.bodyLogs).map((p) => u.toWeight(p.v)!)} label="Body weight over time" />
+        <LineChart points={weightSeries(s.bodyLogs).map((p) => u.toWeight(p.v)!)} label={`Body weight over time in ${u.weight}`} />
         <View style={{ flexDirection: 'row', gap: t.space(6) }}>
           <View accessible accessibilityLabel={`Change this week: ${week}`}><Text variant="caption" muted>This week</Text><Text>{week}</Text></View>
           <View accessible accessibilityLabel={`Change this month: ${month}`}><Text variant="caption" muted>This month</Text><Text>{month}</Text></View>
@@ -89,7 +89,7 @@ export function ProgressScreen() {
             <Text variant="number" color={t.color.accent}>{bodyFat === null ? '—' : `${bodyFat}%`}</Text>
             {bodyFat === null ? <Text variant="caption" muted>Needs waist and neck{s.profile.sex === 'female' ? ' and hips' : ''}.</Text> : null}
             <ChipRow>{MEASURES.map((m) => <Chip key={m.key} label={m.label} selected={measure === m.key} onPress={() => setMeasure(m.key)} />)}</ChipRow>
-            <LineChart points={measureSeries(s.bodyLogs, measure).map((p) => u.toLength(p.v)!)} label={`${measure} over time`} color={t.color.primary} />
+            <LineChart points={measureSeries(s.bodyLogs, measure).map((p) => u.toLength(p.v)!)} label={`${measure} over time in ${u.length}`} color={t.color.primary} />
           </Card>
         </>
       ) : null}
@@ -137,7 +137,7 @@ export function ProgressScreen() {
           <>
             <ChipRow>{strengthIds.slice(0, 12).map((id) => <Chip key={id} label={getExercise(id, s.customExercises)!.name} selected={id === exId} onPress={() => setPicked(id)} />)}</ChipRow>
             <Text variant="caption" muted>Estimated 1-rep max</Text>
-            <LineChart points={series.map((p) => u.toWeight(p.v)!)} label="Strength over time" color={t.color.success} />
+            <LineChart points={series.map((p) => u.toWeight(p.v)!)} label={`Estimated 1-rep max over time in ${u.weight}`} color={t.color.success} />
             {series.length ? <Text>Best: {u.weightText(Math.max(...series.map((p) => p.v)))} (est. 1RM)</Text> : null}
           </>
         )}

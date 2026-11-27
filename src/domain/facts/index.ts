@@ -118,7 +118,7 @@ const BATCH1: Fact[] = [
   F('m011', ['chest'], 'Incline pressing puts more work on the upper chest; flat pressing spreads the work across the whole chest.'),
   F('m012', ['chest'], 'Keeping your shoulder blades pinned back on the bench protects your shoulders and gives you a stronger press.'),
   F('m013', ['back'], 'The lats are the widest muscles in your back — they’re what give the V-taper look.'),
-  F('m014', ['back'], 'Rows build back thickness; pull-ups and pulldowns build width.'),
+  F('m014', ['back'], 'Rows and pull-ups work your back from different angles — a good routine includes both.'),
   F('m015', ['back'], 'A pull-up is one of the best tests of relative strength — strength compared with your body weight.'),
   F('m016', ['shoulders'], 'Your shoulder muscle (deltoid) has three heads: front, side and rear. Lateral raises target the side head.'),
   F('m017', ['shoulders'], 'Rear delts are often undertrained. Face pulls help posture and balance out all the pressing.'),

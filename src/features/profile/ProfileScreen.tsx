@@ -47,7 +47,9 @@ export function ProfileScreen() {
     if (text === null) return;
     const r = parseBackup(text);
     if (!r.ok) { notify('Couldn’t restore', BACKUP_MESSAGES[r.reason]); return; }
-    const apply = () => { replaceAll(r.data); notify('Restored', 'All your training data is back. 💪'); };
+    // Older backups have no fact history: keep this phone's so facts don't start repeating.
+    const data = r.data.facts.seen.length ? r.data : { ...r.data, facts: state.facts };
+    const apply = () => { replaceAll(data); notify('Restored', 'All your training data is back. 💪'); };
     if (Platform.OS === 'web') { if (globalThis.confirm?.('Restore this backup? It replaces everything on this device.') ?? true) apply(); return; }
     Alert.alert('Restore this backup?', 'This replaces everything on this phone with the backup.', [
       { text: 'Cancel', style: 'cancel' }, { text: 'Restore', style: 'destructive', onPress: apply },

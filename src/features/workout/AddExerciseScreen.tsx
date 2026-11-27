@@ -4,7 +4,7 @@ import { useState } from 'react';
 import type { Exercise } from '@/domain/types';
 import { newId } from '@/domain/units';
 import { useAppStore } from '@/state/useAppStore';
-import { Button, Card, Chip, ChipRow, Screen, SectionHeader, Text, TextField } from '@/ui';
+import { Button, Card, Chip, ChipRow, Screen, SectionHeader, TextField } from '@/ui';
 import { ExercisePicker } from './ExercisePicker';
 import { useAvailableExercises } from './useGymContext';
 
@@ -34,7 +34,6 @@ export function AddExerciseScreen() {
           <Chip label="Bodyweight" selected={kind === 'bodyweight'} onPress={() => setKind('bodyweight')} />
           <Chip label="Cardio" selected={kind === 'cardio'} onPress={() => setKind('cardio')} />
         </ChipRow>
-        <Text variant="caption" muted>Custom exercises get a plain picture for now.</Text>
         <Button label="Create & add" onPress={create} disabled={!name.trim()} />
       </Card>
     </Screen>

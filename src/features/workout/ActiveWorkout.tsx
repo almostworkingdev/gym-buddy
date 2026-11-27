@@ -44,7 +44,7 @@ export function ActiveWorkout() {
   const [howTo, setHowTo] = useState<string | null>(null); // log id with the guide open
   const takeFact = useAppStore((s) => s.takeFact);
   const [restFacts, setRestFacts] = useState<Record<string, string>>({}); // one fact per exercise
-  const [restFor, setRestFor] = useState<string | null>(null); // log id with the machine-taken sheet open
+  const [restFor, setRestFor] = useState<string | null>(null); // exercise whose rest fact is showing // log id with the machine-taken sheet open
   const [now, setNow] = useState(() => Date.now());
   const rest = useRest();
   const u = unitsFor(units);
