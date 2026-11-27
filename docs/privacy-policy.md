@@ -32,4 +32,4 @@ Gym Buddy gives general fitness guidance, not medical advice. Check with a docto
 If this policy changes, the new version will be in the app with a new effective date.
 
 ## Contact
-Questions? Contact the developer through the page you downloaded Gym Buddy from.
+Questions about privacy or this policy? Email scotthodente@gmail.com.

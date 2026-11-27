@@ -30,7 +30,7 @@ Personal developer accounts created after 13 Nov 2023 must run a **closed test w
   • How-to guides for every exercise, plus daily training facts
   • Everything stays on your phone. Back up to a file whenever you like.
 - **Category:** Health & Fitness
-- **Contact email:** (your email — required by Google)
+- **Contact email:** scotthodente@gmail.com
 - **Privacy policy URL:** required — host `docs/privacy-policy.md` on your website, then put that URL in `src/config.ts` → `PRIVACY_URL`.
 
 ## 3. Data safety form
