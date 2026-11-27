@@ -6,9 +6,9 @@ import { Alert, Linking, Platform, View } from 'react-native';
 import { SUPPORT_URL } from '@/config';
 
 import { backupFileName, BACKUP_MESSAGES, parseBackup, serializeBackup } from '@/domain/backup';
-import { BUILDS, bmi } from '@/domain/body';
+import { BUILDS, EXPERIENCE, bmi } from '@/domain/body';
 import { INJURIES } from '@/domain/catalog';
-import type { BuildId, InjuryId } from '@/domain/types';
+import type { BuildId, Experience, InjuryId, Profile } from '@/domain/types';
 import { exportBackupFile, pickBackupText } from '@/services/backupIO';
 import { appData } from '@/state/store';
 import { useAppStore } from '@/state/useAppStore';
@@ -28,6 +28,13 @@ export function ProfileScreen() {
   const [busy, setBusy] = useState(false);
   if (!profile) return null;
 
+  const changePlan = (patch: Partial<Pick<Profile, 'build' | 'experience'>>) => {
+    updateProfile(patch);
+    if (!state.routine) return;
+    const body = 'Your routine was built for your old goal. Rebuild it to match? Your history and weights stay.';
+    if (Platform.OS === 'web') { if (globalThis.confirm?.(body) ?? true) state.rebuildForProfile(); return; }
+    Alert.alert('Rebuild your routine?', body, [{ text: 'Keep current', style: 'cancel' }, { text: 'Rebuild', onPress: () => state.rebuildForProfile() }]);
+  };
   const toggleInjury = (i: InjuryId) =>
     updateProfile({ injuries: profile.injuries.includes(i) ? profile.injuries.filter((x) => x !== i) : [...profile.injuries, i] });
 
@@ -75,7 +82,10 @@ export function ProfileScreen() {
         <NumberField value={u.toLength(profile.heightCm)} onChange={(v) => v !== null && v > 0 && updateProfile({ heightCm: u.fromLength(v)! })} step={1} unit={u.length} accessibilityLabel="Height" />
       </Field>
       <Field label="Build">
-        <ChipRow>{(Object.keys(BUILDS) as BuildId[]).map((b) => <Chip key={b} label={BUILDS[b].name} selected={profile.build === b} onPress={() => updateProfile({ build: b })} />)}</ChipRow>
+        <ChipRow>{(Object.keys(BUILDS) as BuildId[]).map((b) => <Chip key={b} label={BUILDS[b].name} selected={profile.build === b} onPress={() => profile.build !== b && changePlan({ build: b })} />)}</ChipRow>
+      </Field>
+      <Field label="Experience">
+        <ChipRow>{(Object.keys(EXPERIENCE) as Experience[]).map((e) => <Chip key={e} label={EXPERIENCE[e]} selected={profile.experience === e} onPress={() => profile.experience !== e && changePlan({ experience: e })} />)}</ChipRow>
       </Field>
       <Field label="Go easy on">
         <ChipRow>{(Object.keys(INJURIES) as InjuryId[]).map((i) => <Chip key={i} label={INJURIES[i]} selected={profile.injuries.includes(i)} onPress={() => toggleInjury(i)} />)}</ChipRow>

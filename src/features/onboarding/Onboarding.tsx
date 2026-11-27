@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { BUILDS, bmi, bmiCategory, isAdult, suggestBuild } from '@/domain/body';
+import { BUILDS, EXPERIENCE, bmi, bmiCategory, isAdult, suggestBuild } from '@/domain/body';
 import { daysPerWeek } from '@/domain/program';
 import { defaultSchedule, suggestGymDays } from '@/domain/schedule';
 import { ScheduleEditor, scheduleValid } from '../schedule/ScheduleEditor';
@@ -18,7 +18,6 @@ const ORDER: Step[] = ['welcome', 'you', 'body', 'health', 'week', 'bmi', 'build
 type Draft = Omit<Profile, 'heightCm' | 'weightKg' | 'build'> & { heightCm: number | null; weightKg: number | null; build: BuildId | null };
 const blank: Draft = { name: '', dob: '', sex: 'male', heightCm: null, weightKg: null, experience: 'beginner', injuries: [], build: null, measuringEnabled: false };
 
-const EXPERIENCE: Record<Experience, string> = { beginner: 'Just starting', intermediate: 'Been training a while', advanced: 'Experienced lifter' };
 const BMI_TEXT = { under: 'Below the healthy range', healthy: 'In the healthy range', over: 'Above the healthy range', obese: 'Well above the healthy range' };
 
 /** Turns "19990615" or "1999-6-15" into "1999-06-15" as the user types. */

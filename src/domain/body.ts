@@ -1,4 +1,4 @@
-import type { BuildId, Profile } from './types';
+import type { BuildId, Experience, Profile } from './types';
 
 const DOB_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
@@ -38,6 +38,8 @@ export function suggestBuild(p: Pick<Profile, 'weightKg' | 'heightCm' | 'experie
   if (cat === 'healthy') return p.experience === 'beginner' ? 'general' : 'muscle';
   return 'cut';
 }
+
+export const EXPERIENCE: Record<Experience, string> = { beginner: 'Just starting', intermediate: 'Been training a while', advanced: 'Experienced lifter' };
 
 export const BUILDS: Record<BuildId, { name: string; blurb: string }> = {
   cut: { name: 'Lose fat (Cut)', blurb: 'Drop body fat. More sessions, moderate weights, higher reps, shorter rests.' },

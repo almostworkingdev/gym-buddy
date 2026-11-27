@@ -1,7 +1,7 @@
 /* eslint-disable import/first -- jest.mock must precede the imports it mocks */
 import { readFileSync } from 'fs';
 import { fireEvent, screen } from '@testing-library/react-native';
-import { Linking } from 'react-native';
+import { Alert, Linking } from 'react-native';
 import { renderScreen } from '../../test-utils/render';
 
 jest.mock('@/state/useAppStore', () => {
@@ -44,4 +44,23 @@ it('support button opens the donation page', async () => {
   await renderScreen(<ProfileScreen />);
   await fireEvent.press(screen.getByRole('button', { name: /Support Gym Buddy/ }));
   expect(open).toHaveBeenCalledWith('https://example.org/support');
+});
+
+describe('changing goal or experience', () => {
+  beforeEach(() => {
+    jest.spyOn(Alert, 'alert').mockImplementation((_t, _b, btns) => btns?.find((b) => b.text === 'Rebuild')?.onPress?.());
+    useAppStore.getState().generateRoutineFor('home');
+    useAppStore.getState().setSchedule({ days: Array.from({ length: 7 }, () => ({ type: 'home' as const, start: '08:00', end: '17:00', commuteMin: 0 })), trainPref: 'after', gymDays: [0, 2, 4], gymDaysCustom: false, reminder: { enabled: false, time: '17:30' } });
+  });
+  it('offers to rebuild the routine for a new goal', async () => {
+    await renderScreen(<ProfileScreen />);
+    await fireEvent.press(screen.getByRole('checkbox', { name: 'Get stronger' }));
+    expect(useAppStore.getState().routine!.basis.build).toBe('strength');
+  });
+  it('a new experience level changes days per week and re-suggests gym days', async () => {
+    await renderScreen(<ProfileScreen />);
+    await fireEvent.press(screen.getByRole('checkbox', { name: 'Been training a while' }));
+    expect(useAppStore.getState().routine!.days).toHaveLength(4);
+    expect(useAppStore.getState().schedule!.gymDays).toHaveLength(4);
+  });
 });

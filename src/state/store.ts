@@ -7,10 +7,10 @@ import { newSeed, withDefaults } from '@/domain/migrate';
 import { factOfDay, nextFact } from '@/domain/facts/engine';
 import type { Fact, FactTag } from '@/domain/facts/index';
 import { prescribeSession, roundLoad } from '@/domain/prescription';
-import { generateRoutine } from '@/domain/program';
+import { daysPerWeek, generateRoutine } from '@/domain/program';
 import { adjustTraining, applyProgression, intensityReached, lowerTarget, raiseTarget } from '@/domain/progression';
 import { newId } from '@/domain/units';
-import { nextRoutineDay } from '@/domain/schedule';
+import { nextRoutineDay, suggestGymDays } from '@/domain/schedule';
 import {
   emptyAppData, type AppData, type Exercise, type Gym, type Intensity, type Profile, type RoutineDay, type Schedule,
   type SessionSummary, type Settings, type Units, type BodyLog, type CheckIn,
@@ -33,6 +33,8 @@ export interface AppActions {
   startPlannedSession(gymId: string, intensity: Intensity, now: number): { swaps: { from: string; to: string }[]; skipped: string[] };
   lowerExerciseTarget(exerciseId: string): void;
   markWantedMore(): void;
+  /** After a goal/experience change: new routine for the same gym; re-suggest gym days unless the user picked them. */
+  rebuildForProfile(): void;
   addBodyLog(log: Omit<BodyLog, 'id' | 'at'> & { at?: number }): void;
   submitCheckIn(answer: Exclude<CheckIn, { skipped: true }> | 'skip', body: Pick<BodyLog, 'weightKg' | 'cm'>, now: number): void;
   deleteBodyLog(id: string): void;
@@ -199,6 +201,15 @@ export function createAppStore(storage: StateStorage, effects: StoreEffects = {}
           return r.fact;
         },
         setCheckInDays: (checkInDays) => set({ settings: { ...get().settings, checkInDays } }),
+        rebuildForProfile: () => {
+          const st = get();
+          if (!st.profile) return;
+          get().generateRoutineFor(st.routine?.basis.gymId ?? 'home');
+          const sc = st.schedule;
+          if (sc && !sc.gymDaysCustom) {
+            get().setSchedule({ ...sc, gymDays: suggestGymDays(sc.days, daysPerWeek(st.profile.build, st.profile.experience)) });
+          }
+        },
         markWantedMore: () => {
           const a = get().active;
           if (a?.plan) set({ active: { ...a, plan: { ...a.plan, wantedMore: true } } });
