@@ -22,7 +22,7 @@ export interface Profile {
   build: BuildId;
   measuringEnabled: boolean;
 }
-export interface Settings { units: Units; theme: 'dark' | 'light' | 'system'; checkInDays?: 7 | 14 }
+export interface Settings { units: Units; theme: 'dark' | 'light' | 'system'; checkInDays?: 7 | 14; lastBackupAt?: number }
 export interface Gym {
   id: string;
   name: string;

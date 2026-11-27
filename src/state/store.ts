@@ -39,6 +39,7 @@ export interface AppActions {
   submitCheckIn(answer: Exclude<CheckIn, { skipped: true }> | 'skip', body: Pick<BodyLog, 'weightKg' | 'cm'>, now: number): void;
   deleteBodyLog(id: string): void;
   setCheckInDays(d: 7 | 14): void;
+  markBackedUp(at: number): void;
   takeFact(tags: FactTag[]): Fact | null;
   todayFact(day: string): Fact;
   discardSession(): void;
@@ -200,6 +201,7 @@ export function createAppStore(storage: StateStorage, effects: StoreEffects = {}
           if (r.state !== get().facts) set({ facts: r.state });
           return r.fact;
         },
+        markBackedUp: (lastBackupAt) => set({ settings: { ...get().settings, lastBackupAt } }),
         setCheckInDays: (checkInDays) => set({ settings: { ...get().settings, checkInDays } }),
         rebuildForProfile: () => {
           const st = get();

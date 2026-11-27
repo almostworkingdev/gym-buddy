@@ -1,11 +1,11 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import type { Session } from '@/domain/types';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 
 import { BUILDS } from '@/domain/body';
 import { prescribeSession } from '@/domain/prescription';
-import { checkInDue, lowEnergy } from '@/domain/progress';
+import { backupDue, checkInDue, lowEnergy } from '@/domain/progress';
 import { factOfDay } from '@/domain/facts/engine';
 import { nextRoutineDay, weekdayIndex } from '@/domain/schedule';
 import { HOME_GYM } from '@/domain/catalog';
@@ -39,6 +39,7 @@ export function HomeScreen() {
   const bodyLogs = useAppStore((s) => s.bodyLogs);
   const checkInDays = useAppStore((s) => s.settings.checkInDays ?? 7);
   const facts = useAppStore((s) => s.facts);
+  const lastBackupAt = useAppStore((s) => s.settings.lastBackupAt);
   const todayFact = useAppStore((s) => s.todayFact);
   const u = unitsFor(units);
   const [nowMs] = useState(() => Date.now());
@@ -102,6 +103,13 @@ export function HomeScreen() {
         </Card>
       ) : null}
       {lowEnergy(bodyLogs) && !active ? <Text variant="caption" muted>Low energy lately — an Easy day still counts. 💤</Text> : null}
+      {Platform.OS === 'web' && backupDue(lastBackupAt, sessions.length, nowMs) ? (
+        <Card onPress={() => router.push('/profile')} accessibilityLabel="Back up your data">
+          <Text variant="label" color={t.color.warning}>Monthly reminder</Text>
+          <Text variant="h2">Back up your data</Text>
+          <Text muted>On iPhone your training lives in the browser, which can be cleared. Export a backup file in Profile.</Text>
+        </Card>
+      ) : null}
       {!schedule ? (
         <Card onPress={() => router.push('/schedule')} accessibilityLabel="Plan your week">
           <Text variant="label" color={t.color.accent}>New</Text>

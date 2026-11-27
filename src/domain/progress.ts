@@ -73,6 +73,12 @@ export function checkInDue(logs: BodyLog[], sessions: Session[], checkInDays: nu
 }
 
 /** Latest answered check-in reported energy or sleep of 2 or less. */
+/** Web data lives in the browser and can be cleared: remind monthly once there are workouts. */
+export function backupDue(lastBackupAt: number | undefined, workouts: number, now: number): boolean {
+  if (workouts === 0) return false;
+  return lastBackupAt === undefined || now - lastBackupAt >= 30 * DAY;
+}
+
 export function lowEnergy(logs: BodyLog[]): boolean {
   const c = lastCheckIn(logs)?.checkIn;
   return !!c && 'energy' in c && (c.energy <= 2 || c.sleep <= 2);

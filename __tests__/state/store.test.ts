@@ -326,3 +326,9 @@ describe('facts', () => {
     expect(s.getState().todayFact('2026-11-26').id).toBe(s.getState().todayFact('2026-11-26').id);
   });
 });
+
+it('remembers when a backup was exported', () => {
+  const s = createAppStore(memoryStorage());
+  s.getState().markBackedUp(1234);
+  expect(s.getState().settings.lastBackupAt).toBe(1234);
+});

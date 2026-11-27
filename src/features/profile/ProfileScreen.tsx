@@ -43,6 +43,7 @@ export function ProfileScreen() {
     try {
       const data = appData(state);
       await exportBackupFile(backupFileName(new Date()), serializeBackup(data, new Date()));
+      state.markBackedUp(Date.now());
     } catch {
       notify('Backup failed', 'Something went wrong saving the file. Please try again.');
     } finally { setBusy(false); }
