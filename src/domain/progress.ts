@@ -67,7 +67,9 @@ const lastCheckIn = (logs: BodyLog[]) => logs.filter((l) => l.checkIn).sort((a, 
 export function checkInDue(logs: BodyLog[], sessions: Session[], checkInDays: number, now: number): boolean {
   if (!sessions.some((s) => s.finishedAt)) return false;
   const last = lastCheckIn(logs);
-  return !last || now - last.at >= checkInDays * DAY;
+  if (!last) return true;
+  const day = (t: number) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
+  return Math.round((day(now) - day(last.at)) / DAY) >= checkInDays;   // calendar days, not exact hours
 }
 
 /** Latest answered check-in reported energy or sleep of 2 or less. */

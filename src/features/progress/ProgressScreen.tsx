@@ -52,7 +52,12 @@ export function ProgressScreen() {
   };
   const recent = s.bodyLogs.filter((l) => l.weightKg || l.photo || l.cm).slice(0, 8);
   const addPhoto = async (src: 'camera' | 'library') => {
-    const uri = await takeOrPickPhoto(src).catch(() => null);
+    const uri = await takeOrPickPhoto(src).catch((e: Error) => {
+      if (e.message === 'camera-denied') {
+        Alert.alert('Camera blocked', 'Allow camera access for Gym Buddy in your phone’s Settings → Apps → Gym Buddy → Permissions.');
+      }
+      return null;
+    });
     if (uri) s.addBodyLog({ photo: uri });
   };
 

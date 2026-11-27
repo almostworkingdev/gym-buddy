@@ -5,6 +5,7 @@ import { useTheme } from '../ThemeProvider';
 import { Text } from './Text';
 
 export function LineChart({ points, label, color }: { points: number[]; label: string; color?: string }) {
+  const r1 = (n: number) => Math.round(n * 10) / 10;
   const t = useTheme();
   const [w, setW] = useState(0);
   const h = 120;
@@ -14,7 +15,7 @@ export function LineChart({ points, label, color }: { points: number[]; label: s
   const xy = points.map((v, i) => [(i / (points.length - 1)) * (w - 12) + 6, h - 6 - ((v - min) / span) * (h - 12)]);
   const stroke = color ?? t.color.accent;
   return (
-    <View accessible accessibilityLabel={label} onLayout={(e) => setW(e.nativeEvent.layout.width)} style={{ height: h }}>
+    <View accessible accessibilityLabel={`${label}: from ${r1(points[0])} to ${r1(points.at(-1)!)}`} onLayout={(e) => setW(e.nativeEvent.layout.width)} style={{ height: h }}>
       {w > 0 ? (
         <Svg width={w} height={h}>
           <Polyline points={xy.map((p) => p.join(',')).join(' ')} fill="none" stroke={stroke} strokeWidth={3} strokeLinejoin="round" strokeLinecap="round" />

@@ -99,3 +99,19 @@ it('Home shows a fact of the day', async () => {
   await renderScreen(<HomeScreen />);
   expect(screen.getByText('Did you know?')).toBeTruthy();
 });
+
+it('charts read out their values for screen readers', async () => {
+  useAppStore.getState().addBodyLog({ at: 1, weightKg: 85 });
+  useAppStore.getState().addBodyLog({ at: 2, weightKg: 83.5 });
+  await renderScreen(<ProgressScreen />);
+  expect(screen.getByLabelText('Body weight over time: from 85 to 83.5')).toBeTruthy();
+});
+
+it('tells you when the camera is blocked', async () => {
+  const { takeOrPickPhoto } = jest.requireMock('@/services/photos');
+  takeOrPickPhoto.mockRejectedValueOnce(new Error('camera-denied'));
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  await renderScreen(<ProgressScreen />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Take photo' }));
+  expect(alert).toHaveBeenCalledWith('Camera blocked', expect.stringContaining('Settings'));
+});

@@ -5,7 +5,7 @@ import { newId } from '@/domain/units';
 
 /** Opens camera or library; copies the photo into the app's own folder so it survives cache clears. */
 export async function takeOrPickPhoto(source: 'camera' | 'library'): Promise<string | null> {
-  if (source === 'camera' && !(await ImagePicker.requestCameraPermissionsAsync()).granted) return null;
+  if (source === 'camera' && !(await ImagePicker.requestCameraPermissionsAsync()).granted) throw new Error('camera-denied');
   const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 0.7 };
   const res = source === 'camera' ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
   if (res.canceled) return null;

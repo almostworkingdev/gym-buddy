@@ -67,3 +67,10 @@ it('older data and backups gain the new defaults', () => {
   const full = { ...emptyAppData, bodyLogs: [log(0, { weightKg: 84, cm: { waist: 90 }, photo: 'file:///x.jpg', checkIn: { feel: 'easy' as const, energy: 4, sleep: 3 } })] };
   expect(parseBackup(serializeBackup(full, new Date()))).toEqual({ ok: true, data: full });
 });
+
+it('check-in is due by calendar day, not exact hours', () => {
+  const mon9pm = new Date(2026, 10, 23, 21).getTime();
+  const nextMon8am = new Date(2026, 10, 30, 8).getTime();
+  expect(checkInDue([{ id: 'c', at: mon9pm, checkIn: { skipped: true } }], [done(mon9pm)], 7, nextMon8am)).toBe(true);
+  expect(checkInDue([{ id: 'c', at: mon9pm, checkIn: { skipped: true } }], [done(mon9pm)], 7, nextMon8am - 86_400_000)).toBe(false);
+});
