@@ -13,4 +13,6 @@ android {
 dependencies {
   // Bundled Latin text model: works offline, nothing downloaded at runtime.
   implementation 'com.google.mlkit:text-recognition:16.0.1'
+  // ML Kit asks for coroutines 1.6.1; use the version the rest of the app already ships.
+  implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2'
 }
