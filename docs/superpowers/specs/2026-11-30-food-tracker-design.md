@@ -1,6 +1,6 @@
 # Gym Buddy — Food Tracker Design
 
-Date: 2026-11-30 · Status: Draft, awaiting owner approval
+Date: 2026-11-30 · Status: Approved by owner (2026-11-30)
 Items marked *(Claude's call)* were proposed by Claude, not decided by the owner.
 
 ## 1. Intent and why
