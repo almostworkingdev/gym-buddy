@@ -20,7 +20,8 @@
       "predictiveBackGestureEnabled": false,
       "package": "com.gymbuddy.app",
       "allowBackup": true,
-      "versionCode": 12
+      "versionCode": 12,
+      "permissions": ["android.permission.health.READ_STEPS", "android.permission.health.READ_ACTIVE_CALORIES_BURNED"]
     },
     "web": {
       "output": "static",
