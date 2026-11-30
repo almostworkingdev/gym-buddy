@@ -92,7 +92,9 @@ export function challengeDone(id: ChallengeId, data: AppData, week: string, step
     }
     case 'kcal5': {
       if (!p) return false;
+      const recorded = data.challenges.kcalDays ?? [];
       const hit = days.filter((d) => {
+        if (recorded.includes(dayKey(d))) return true;
         const eaten = dayTotals(data.food.entries, d).kcal;
         if (!eaten) return false;
         const burned = dayBurn(data.sessions, d, p.weightKg, data.customExercises, null).kcal;

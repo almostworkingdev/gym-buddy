@@ -10,7 +10,9 @@ import { prescribeSession, roundLoad } from '@/domain/prescription';
 import { daysPerWeek, generateRoutine } from '@/domain/program';
 import { adjustTraining, applyProgression, intensityReached, lowerTarget, raiseTarget } from '@/domain/progression';
 import { newId } from '@/domain/units';
-import { entryFor, findFood, recipeTotals } from '@/domain/food';
+import { dayTotals, entryFor, findFood, recipeTotals } from '@/domain/food';
+import { dayBurn } from '@/domain/burn';
+import { foodTargets } from '@/domain/nutrition';
 import { advanceGoal, createGoal, currentValues, stayStatus } from '@/domain/goals';
 import { challengeDone, dayKey, pickWeek, weekKey } from '@/domain/challenges';
 import { nextRoutineDay, suggestGymDays } from '@/domain/schedule';
@@ -57,7 +59,7 @@ export interface AppActions {
   setListenVideos(v: Settings['listenVideos']): void;
   setHealthConnect(on: boolean): void;
   /** Re-checks the goal and this week's challenges. Returns new milestones and newly completed challenges to celebrate. */
-  refreshGoals(now: number, health?: { steps: number }): { milestones: number[]; completed: ChallengeId[] };
+  refreshGoals(now: number, health?: { activeKcal: number; stepDays: string[] }): { milestones: number[]; completed: ChallengeId[] };
   /** "Set a new goal": start over from today's numbers. */
   resetGoal(now: number): void;
   /** Last refresh's wins, waiting to be celebrated (not saved). */
@@ -281,15 +283,29 @@ export function createAppStore(storage: StateStorage, effects: StoreEffects = {}
           if (goal.mode === 'stay' && goal.stayWeek !== week) {
             goal = { ...goal, stayWeek: week, stayWeeks: stayStatus(goal, cur).inRange ? (goal.stayWeeks ?? 0) + 1 : 0 };
           }
-          let ch = st.challenges.week === week ? st.challenges
-            : { ...st.challenges, week, done: {}, ids: pickWeek(st.facts.seed, week, { build: p.build, measuring: p.measuringEnabled, health: !!st.settings.healthConnect }) };
-          if (health && health.steps >= 7000) {
-            const today = dayKey(new Date(now));
-            if (!ch.stepDays.includes(today)) ch = { ...ch, stepDays: [...ch.stepDays, today].slice(-60) };
+          let ch = st.challenges;
+          if (health) ch = { ...ch, stepDays: [...new Set([...ch.stepDays, ...health.stepDays])].sort().slice(-60) };
+          // Today: within 10% of the calorie target shown (base + burned, Health Connect included)?
+          const today = new Date(now);
+          const eaten = dayTotals(st.food.entries, today).kcal;
+          const shown = foodTargets(p, dayBurn(st.sessions, today, p.weightKg, st.customExercises, health ? { activeKcal: health.activeKcal } : null).kcal, st.food.targets, today).kcal;
+          const ok = eaten > 0 && Math.abs(eaten - shown) <= shown * 0.1;
+          const tk = dayKey(today);
+          const kcalDays = ch.kcalDays.filter((d) => d !== tk);
+          ch = { ...ch, kcalDays: (ok ? [...kcalDays, tk] : kcalDays).slice(-60) };
+          const completed: ChallengeId[] = [];
+          const check = (c: typeof ch, wk: string) => {
+            const data = { ...appData(st), goal, challenges: c };
+            const done = c.ids.filter((id) => !c.done[id] && challengeDone(id, data, wk, c.stepDays));
+            completed.push(...done);
+            return done.length ? { ...c, done: { ...c.done, ...Object.fromEntries(done.map((id) => [id, now])) }, total: c.total + done.length } : c;
+          };
+          if (ch.week !== week) {
+            // Credit anything finished late last week before starting the new one.
+            if (ch.week) ch = check(ch, ch.week);
+            ch = { ...ch, week, done: {}, ids: pickWeek(st.facts.seed, week, { build: p.build, measuring: p.measuringEnabled, health: !!st.settings.healthConnect }) };
           }
-          const data = { ...appData(st), goal, challenges: ch };
-          const completed = ch.ids.filter((id) => !ch.done[id] && challengeDone(id, data, week, ch.stepDays));
-          if (completed.length) ch = { ...ch, done: { ...ch.done, ...Object.fromEntries(completed.map((id) => [id, now])) }, total: ch.total + completed.length };
+          ch = check(ch, week);
           const wins = newMilestones.length || completed.length ? { milestones: newMilestones, completed } : st.celebrate;
           set({ goal, challenges: ch, celebrate: wins });
           return { milestones: newMilestones, completed };

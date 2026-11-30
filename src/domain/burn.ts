@@ -16,11 +16,12 @@ export function workoutBurn(s: Session, weightKg: number, custom: Exercise[]): n
 }
 
 export function dayBurn(sessions: Session[], day: Date, weightKg: number, custom: Exercise[], hc: { activeKcal: number } | null): { kcal: number; source: 'health' | 'workouts' } {
-  if (hc && hc.activeKcal > 0) return { kcal: Math.round(hc.activeKcal), source: 'health' };
   const start = new Date(day.getFullYear(), day.getMonth(), day.getDate()).getTime();
   const end = new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1).getTime();
   const kcal = sessions
     .filter((s) => { const t = s.finishedAt ?? s.openedAt; return t >= start && t < end; })
     .reduce((a, s) => a + workoutBurn(s, weightKg, custom), 0);
+  // Health Connect wins only when it saw more (a phone without a watch can miss the gym session).
+  if (hc && hc.activeKcal > kcal) return { kcal: Math.round(hc.activeKcal), source: 'health' };
   return { kcal, source: 'workouts' };
 }

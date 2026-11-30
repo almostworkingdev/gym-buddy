@@ -16,7 +16,7 @@ export function useGoalRefresh() {
     const run = () => {
       const { refreshGoals } = useAppStore.getState();
       if (!health) { refreshGoals(Date.now()); return; }
-      void todayHealth().then((h) => { if (live) useAppStore.getState().refreshGoals(Date.now(), h ? { steps: h.steps } : undefined); });
+      void todayHealth().then((h) => { if (live) useAppStore.getState().refreshGoals(Date.now(), h ? { activeKcal: h.activeKcal, stepDays: h.stepDays } : undefined); });
     };
     run();
     const sub = AppState.addEventListener('change', (st) => { if (st === 'active') run(); });

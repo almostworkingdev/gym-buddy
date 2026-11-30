@@ -11,7 +11,7 @@ const NOW = new Date(2026, 11, 2, 12).getTime();
 it('old data without goal/challenges migrates', () => {
   const d = withDefaults({ version: 1, profile: p } as never);
   expect(d.goal).toBeNull();
-  expect(d.challenges).toEqual({ week: '', ids: [], done: {}, total: 0, stepDays: [] });
+  expect(d.challenges).toEqual({ week: '', ids: [], done: {}, total: 0, stepDays: [], kcalDays: [] });
 });
 
 it('refreshGoals creates the goal and this week’s challenges; completion counts once', () => {
@@ -33,7 +33,7 @@ it('refreshGoals creates the goal and this week’s challenges; completion count
 it('steps ≥ 7000 marks the day; changing build resets the goal', () => {
   const s = createAppStore(mem());
   s.getState().completeOnboarding(p);
-  s.getState().refreshGoals(NOW, { steps: 8000 });
+  s.getState().refreshGoals(NOW, { activeKcal: 0, stepDays: ['2026-12-02'] });
   expect(s.getState().challenges.stepDays).toEqual(['2026-12-02']);
   s.getState().updateProfile({ build: 'cut' });
   expect(s.getState().goal).toBeNull();

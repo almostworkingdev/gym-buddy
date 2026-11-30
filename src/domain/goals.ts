@@ -60,7 +60,10 @@ function partPct(part: GoalPart, value: number | undefined): number | null {
   if (value === undefined || part.start === null) return null;
   const { start, target } = part;
   const met = part.lowerIsBetter ? value <= target : value >= target;
-  if (start === target) return met ? 100 : 0;
+  if (met) return 100;
+  // Started already past the target (e.g. a strong lifter, or a new goal after a deep cut): measure from zero.
+  const startedPast = part.lowerIsBetter ? start <= target : start >= target;
+  if (startedPast) return part.lowerIsBetter ? 0 : Math.round(Math.max(0, Math.min(100, (value / target) * 100)));
   const pct = ((value - start) / (target - start)) * 100;
   return Math.round(Math.max(0, Math.min(100, pct)));
 }

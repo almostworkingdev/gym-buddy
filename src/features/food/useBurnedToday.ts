@@ -11,7 +11,7 @@ export function useBurnedToday(today: Date) {
   const custom = useAppStore((s) => s.customExercises);
   const weightKg = useAppStore((s) => s.profile?.weightKg ?? 0);
   const enabled = useAppStore((s) => !!s.settings.healthConnect);
-  const [hc, setHc] = useState<{ activeKcal: number; steps: number } | null>(null);
+  const [hc, setHc] = useState<{ activeKcal: number; steps: number; stepDays: string[] } | null>(null);
   const dayKey = today.toDateString();
   useEffect(() => {
     if (!enabled) return;

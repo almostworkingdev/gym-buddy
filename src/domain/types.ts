@@ -158,6 +158,8 @@ export interface ChallengeState {
   total: number;
   /** Days (YYYY-MM-DD) Health Connect showed 7,000+ steps — a yes/no per day, not the raw counts. */
   stepDays: string[];
+  /** Days (YYYY-MM-DD) where food eaten was within 10% of the calorie target shown that day. */
+  kcalDays: string[];
 }
 export interface AppData {
   version: 1;
@@ -194,5 +196,5 @@ export const emptyAppData: AppData = {
   facts: { seed: 0, seen: [] },
   food: { entries: [], foods: [], recipes: [] },
   goal: null,
-  challenges: { week: '', ids: [], done: {}, total: 0, stepDays: [] },
+  challenges: { week: '', ids: [], done: {}, total: 0, stepDays: [], kcalDays: [] },
 };
