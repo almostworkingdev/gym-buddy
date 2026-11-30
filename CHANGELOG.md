@@ -1,0 +1,32 @@
+# Changelog
+
+Each version's code is on a `release/vX.Y.Z` branch.
+
+## 1.6.1
+- Guided 5–8 minute warm-up before workouts, warm-up sets on the first lift (not logged), and "easing back in": two lighter weeks after 14+ days off.
+
+## 1.6.0
+- Body check (tape-measure body fat, FFMI, waist-to-height) replaces BMI for build suggestions.
+- Goals per build with progress, staged cuts, milestones, Stay-fit mode; weekly challenges; share cards.
+- Calories burned from workouts or Health Connect (optional); protein and calorie rings on Home.
+
+## 1.5.1
+- Share TikTok links, screenshots and saved videos into the app; on-device text reading; optional on-device speech model (opt-in download).
+
+## 1.5.0
+- Food tracker: protein-first targets, 366 built-in foods incl. SA staples, barcode scan (Open Food Facts), recipe box, TikTok caption import.
+
+## 1.4.0
+- Routine rebuilds when goal/experience changes; new app icon; iPhone web app (offline), monthly backup reminder.
+
+## 1.3.x
+- Exercise how-to guides for every exercise, facts on Home and during rests, privacy policy in the app, About/version, Ko-fi support link, Play Store build.
+
+## 1.2.x
+- Progress tab (weight, measurements, body-fat estimate, photos, strength charts, streaks) and weekly check-ins; keyboard fixes.
+
+## 1.1.x
+- Training engine: your week, gym days, routines, intensities (Easy/Medium/Hard/Build-up), progression, machine-taken swaps.
+
+## 1.0.0
+- First version: onboarding, gyms with equipment, logging workouts with a rest timer, history, backup.
