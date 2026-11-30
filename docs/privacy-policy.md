@@ -16,7 +16,7 @@ Gym Buddy has no server, no analytics, no tracking and no advertising. Your data
 ## Sharing recipes into the app
 You can share a TikTok link, a screenshot or a video you saved into Gym Buddy. Screenshots and videos are read on your phone: on-screen text with Google's ML Kit text recognition (runs on the device), and, if you downloaded the speech model, what is said in the video. Nothing is uploaded, and Gym Buddy doesn't keep the screenshot or video — only the recipe you save.
 
-To tell you whether your phone can run the speech model, the app looks at its total memory and processor type. This stays on your phone and isn't used for anything else.
+To tell you whether your phone can run the speech model, the app looks at its total memory and processor type. This never leaves your phone and isn't used for anything else.
 
 ## Permissions
 - **Location** — only when you start a workout or tap "I'm here now", to recognise which of your gyms you're at. Read in the foreground only and never in the background. Only the saved gym location is kept, on your phone; the app never sends it anywhere.
