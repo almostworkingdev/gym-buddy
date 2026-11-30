@@ -16,6 +16,6 @@ it('announces the rest once at the start and once at the end, not every tick', a
   expect(announce).toHaveBeenLastCalledWith('Rest started, 3 seconds');
   await act(async () => { jest.advanceTimersByTime(3500); });
   expect(announce).toHaveBeenCalledTimes(2);
-  expect(announce).toHaveBeenLastCalledWith("Rest's up — next set");
+  expect(announce).toHaveBeenLastCalledWith('Rest over. Next set.');
   expect(JSON.stringify(view.toJSON())).not.toContain('accessibilityLiveRegion');
 });

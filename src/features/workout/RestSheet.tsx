@@ -25,7 +25,7 @@ export function RestSheet({ endsAt, totalMs, onAdd, onSkip, onDone, fact }: Prop
     if (left === 0 && !fired.current) {
       fired.current = true;
       buzz('restOver');
-      AccessibilityInfo.announceForAccessibility("Rest's up — next set");
+      AccessibilityInfo.announceForAccessibility('Rest over. Next set.');
       onDone();
     }
   }, [left, onDone]);
@@ -44,7 +44,7 @@ export function RestSheet({ endsAt, totalMs, onAdd, onSkip, onDone, fact }: Prop
           <Button label="Skip" variant="ghost" onPress={onSkip} />
         </View>
       </View>
-      {fact ? <Text variant="caption" muted>💡 {fact}</Text> : null}
+      {fact ? <Text variant="caption" muted>{fact}</Text> : null}
       <View style={{ height: 6, borderRadius: 3, backgroundColor: t.color.surface, overflow: 'hidden' }}>
         <View style={{ width: `${Math.round(pct * 100)}%`, height: 6, backgroundColor: t.color.accent }} />
       </View>

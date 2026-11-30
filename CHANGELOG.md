@@ -2,6 +2,9 @@
 
 Each version's code is on a `release/vX.Y.Z` branch.
 
+## 1.7.0
+- Design refresh: condensed Barlow type, one accent colour, flatter surfaces and list rows instead of stacked cards, clearer Home and Food layouts, plain wording (no emoji or chirpy lines).
+
 ## 1.6.1
 - Guided 5–8 minute warm-up before workouts, warm-up sets on the first lift (not logged), and "easing back in": two lighter weeks after 14+ days off.
 

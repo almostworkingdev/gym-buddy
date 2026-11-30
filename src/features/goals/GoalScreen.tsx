@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -32,7 +33,7 @@ export function GoalScreen() {
         {stay ? (
           <>
             <Text variant="h2">Staying fit · {goal.stayWeeks ?? 0} weeks in range</Text>
-            <Text muted>{stayStatus(goal, cur).inRange ? 'You’re holding what you built. Keep it going.' : 'Drifting a little from what you reached — this week’s challenges will help.'}</Text>
+            <Text muted>{stayStatus(goal, cur).inRange ? 'You’re holding what you reached.' : 'Drifting a little from what you reached. This week’s challenges will help.'}</Text>
           </>
         ) : p.pct === null ? (
           <Text>Add a measurement to track this. Your goal uses body fat, which needs your waist and neck{profile.sex === 'female' ? ' and hips' : ''}.</Text>
@@ -42,7 +43,7 @@ export function GoalScreen() {
             <ProgressBar pct={p.pct} />
           </>
         )}
-        {p.guardBroken ? <Text>Body fat is above {goal.guard!.max}% — consider a short lean-out before building more.</Text> : null}
+        {p.guardBroken ? <Text>Body fat is above {goal.guard!.max}%. A short lean-out first will make building easier.</Text> : null}
       </Card>
 
       <Card>
@@ -60,7 +61,7 @@ export function GoalScreen() {
       {ch.ids.map((id) => (
         <Card key={id}>
           <View accessible accessibilityLabel={`Challenge: ${CHALLENGES[id].title}${ch.done[id] ? ', done' : ''}`} style={{ flexDirection: 'row', gap: t.space(2), alignItems: 'center' }}>
-            <Text variant="h2">{ch.done[id] ? '✅' : '⬜'}</Text>
+            <Ionicons name={ch.done[id] ? 'checkmark-circle' : 'ellipse-outline'} size={24} color={ch.done[id] ? t.color.success : t.color.textMuted} />
             <Text style={{ flex: 1 }}>{CHALLENGES[id].title}</Text>
           </View>
         </Card>

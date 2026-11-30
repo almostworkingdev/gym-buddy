@@ -60,7 +60,7 @@ export function ActiveWorkout() {
   if (!active) {
     return (
       <Screen title="Workout">
-        <EmptyState emoji="🏋️" title="No workout running" body="Start one from the home screen." action={<Button label="Go home" onPress={() => router.replace('/')} />} />
+        <EmptyState icon="barbell-outline" title="No workout running" body="Start one from the home screen." action={<Button label="Go home" onPress={() => router.replace('/')} />} />
       </Screen>
     );
   }
@@ -109,7 +109,7 @@ export function ActiveWorkout() {
   const nothingTicked = !active.exercises.some((l) => l.sets.some((x) => x.done));
   const imDone = () => nothingTicked
     ? confirm('Nothing ticked yet', 'You haven’t ticked any sets, so there’s nothing to save. Discard this workout?', 'Discard', () => { void endRest(true); discard(); router.replace('/'); })
-    : confirm('Done for today?', 'No stress — we’ll save what you did and plan around it next time.', 'I’m done', () => {
+    : confirm('Done for today?', 'What you did is saved, and next time is planned around it.', 'I’m done', () => {
       void endRest(true);
       finishSession(Date.now(), { endedEarly: true });
       router.replace('/workout/summary');
@@ -168,7 +168,7 @@ export function ActiveWorkout() {
           <Card key={log.id}>
             <View style={{ gap: 2 }}>
               <Text variant="h2">{ex.name}</Text>
-              <Text variant="caption" muted>{lastText ? `Last time: ${lastText}` : ex.kind === 'cardio' ? 'First time — go at a pace you could still chat at' : ex.kind === 'bodyweight' ? 'First time — stop 2 reps before your form breaks' : 'First time — pick a weight you can do with good form'}</Text>
+              <Text variant="caption" muted>{lastText ? `Last time: ${lastText}` : ex.kind === 'cardio' ? 'First time: go at a pace you could still chat at' : ex.kind === 'bodyweight' ? 'First time: stop 2 reps before your form breaks' : 'First time: pick a weight you can do with good form'}</Text>
               {log.sets[0]?.target && ex.kind !== 'cardio' ? (
                 <Text variant="caption" color={t.color.accent}>
                   Target: {log.sets[0].target.weightKg !== null ? `${u.weightText(log.sets[0].target.weightKg)} × ` : ''}{log.sets[0].target.reps} reps

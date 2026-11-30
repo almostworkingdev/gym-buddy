@@ -18,7 +18,7 @@ import { preferredGymId } from '../schedule/preferredGym';
 import { countsTowardWeek, summarizeSession, trainingMs } from '@/domain/session';
 import { useAppStore } from '@/state/useAppStore';
 import { clock, greeting, minutes, shortDate, unitsFor } from '@/ui/format';
-import { Button, Card, ProgressRing, Screen, SectionHeader, StatTile, Text, useTheme } from '@/ui';
+import { Button, Card, ListGroup, ListRow, Screen, SectionHeader, Text, useTheme } from '@/ui';
 
 
 function startOfWeek(d: Date): number {
@@ -70,26 +70,35 @@ export function HomeScreen() {
   const lastSum = last ? summarizeSession(last, sessions.slice(1), last.finishedAt ?? 0) : null;
   const name = profile?.name ?? '';
 
+  const todo = [
+    checkInDue(bodyLogs, sessions, checkInDays, nowMs)
+      ? <ListRow key="c" title="Weekly check-in" detail="Weight, how training felt, energy and sleep. About 2 minutes." onPress={() => router.push('/check-in')} accessibilityLabel="Open weekly check-in" tone="primary" />
+      : null,
+    Platform.OS === 'web' && backupDue(lastBackupAt, sessions.length, nowMs)
+      ? <ListRow key="b" title="Back up your data" detail="On iPhone your data lives in the browser, which can be cleared. Export a file in Profile." onPress={() => router.push('/profile')} accessibilityLabel="Back up your data" />
+      : null,
+    !schedule
+      ? <ListRow key="w" title="Plan your week" detail="Add your work days and Gym Buddy picks your gym days and routine." onPress={() => router.push('/schedule')} accessibilityLabel="Plan your week" tone="primary" />
+      : null,
+  ].filter(Boolean);
+
   return (
     <Screen title={`${greeting(now)}${name ? `, ${name}` : ''}`} subtitle={now.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}>
       {active ? (
         <Card highlight onPress={() => router.push(active.firstSetAt ? '/workout/active' : '/workout/setup')} accessibilityLabel="Resume workout">
           <Text variant="label" color={t.color.primary}>Workout in progress</Text>
           <LiveClock session={active} />
-          <Text muted>{active.exercises.length} exercise{active.exercises.length === 1 ? '' : 's'} · tap to jump back in</Text>
+          <Text muted>{active.exercises.length} exercise{active.exercises.length === 1 ? '' : 's'}. Tap to go back to it.</Text>
         </Card>
       ) : (
-        <Card raised>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: t.space(4) }}>
-            <ProgressRing progress={stats.thisWeek / WEEK_TARGET} label={`${stats.thisWeek}/${WEEK_TARGET}`} sub="this week" />
-            <View style={{ flex: 1, gap: t.space(1) }}>
-              <Text variant="h2">{stats.thisWeek >= WEEK_TARGET ? 'Week smashed. 🔥' : stats.thisWeek === 0 ? 'Let’s get the week going.' : 'Keep the streak alive.'}</Text>
-              {profile ? <Text variant="caption" muted>Training for: {BUILDS[profile.build].name}</Text> : null}
-            </View>
+        <View style={{ gap: t.space(3) }}>
+          <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: t.space(2) }}>
+            <Text variant="display" accessibilityLabel={`${stats.thisWeek} of ${WEEK_TARGET} workouts this week`}>{stats.thisWeek}<Text variant="h1" muted> / {WEEK_TARGET}</Text></Text>
+            <Text muted style={{ paddingBottom: 6 }}>workouts this week{profile ? ` · ${BUILDS[profile.build].name}` : ''}</Text>
           </View>
           {schedule && upNext && !isGymDay ? (
             <>
-              <Text muted>Rest day — recovery is where muscle actually grows.</Text>
+              <Text muted>Rest day. Recovery is when you get stronger, but train if you feel like it.</Text>
               <Button label="Train anyway" variant="secondary" size="lg" onPress={() => router.push('/workout/setup')} />
             </>
           ) : (
@@ -100,54 +109,36 @@ export function HomeScreen() {
               <Button label="Start workout" size="lg" onPress={() => router.push('/workout/setup')} />
             </>
           )}
-        </Card>
+          {lowEnergy(bodyLogs) ? <Text variant="caption" muted>Energy has been low lately. An Easy session still counts.</Text> : null}
+        </View>
       )}
-      {checkInDue(bodyLogs, sessions, checkInDays, nowMs) ? (
-        <Card onPress={() => router.push('/check-in')} accessibilityLabel="Open weekly check-in">
-          <Text variant="label" color={t.color.accent}>Due</Text>
-          <Text variant="h2">Weekly check-in</Text>
-          <Text muted>Weight, how it felt, energy and sleep. Takes two minutes.</Text>
-        </Card>
-      ) : null}
-      {lowEnergy(bodyLogs) && !active ? <Text variant="caption" muted>Low energy lately — an Easy day still counts. 💤</Text> : null}
-      {Platform.OS === 'web' && backupDue(lastBackupAt, sessions.length, nowMs) ? (
-        <Card onPress={() => router.push('/profile')} accessibilityLabel="Back up your data">
-          <Text variant="label" color={t.color.warning}>Monthly reminder</Text>
-          <Text variant="h2">Back up your data</Text>
-          <Text muted>On iPhone your training lives in the browser, which can be cleared. Export a backup file in Profile.</Text>
-        </Card>
-      ) : null}
-      {!schedule ? (
-        <Card onPress={() => router.push('/schedule')} accessibilityLabel="Plan your week">
-          <Text variant="label" color={t.color.accent}>New</Text>
-          <Text variant="h2">Plan your week</Text>
-          <Text muted>Tell Gym Buddy your work days and it’ll pick your gym days and build your routine.</Text>
-        </Card>
-      ) : null}
-
-      <View style={{ flexDirection: 'row', gap: t.space(3) }}>
-        <StatTile label="Workouts" value={String(sessions.length)} delta="all time" />
-        <StatTile label="This week" value={u.volume(stats.volume)} delta="lifted" tone="primary" />
-      </View>
 
       <Celebration />
       <FoodRings today={today} />
       <GoalCard now={today.getTime()} />
 
-      <Card>
-        <Text variant="label" color={t.color.accent}>Did you know?</Text>
-        <Text>{fact.text}</Text>
-      </Card>
-
-      {last && lastSum ? (
+      {todo.length ? (
         <>
-          <SectionHeader title="Last workout" action={<Button label="History" variant="ghost" onPress={() => router.push('/history')} />} />
-          <Card onPress={() => router.push('/history')} accessibilityLabel="Open history">
-            <Text variant="h2">{shortDate(last.finishedAt ?? last.openedAt)}</Text>
-            <Text muted>{minutes(lastSum.trainingMs)} · {u.volume(lastSum.volumeKg)} · {lastSum.setsDone} set{lastSum.setsDone === 1 ? '' : 's'}{lastSum.prs.length ? ` · 🏆 ${lastSum.prs.length} PR` : ''}</Text>
-          </Card>
+          <SectionHeader title="To do" />
+          <ListGroup>{todo}</ListGroup>
         </>
       ) : null}
+
+      <SectionHeader title="Training" />
+      <ListGroup>
+        <ListRow title="Workouts" value={`${sessions.length} total`} />
+        <ListRow title="Lifted this week" value={u.volume(stats.volume)} />
+        {last && lastSum ? (
+          <ListRow title={`Last workout · ${shortDate(last.finishedAt ?? last.openedAt)}`}
+            detail={`${minutes(lastSum.trainingMs)} · ${u.volume(lastSum.volumeKg)} · ${lastSum.setsDone} set${lastSum.setsDone === 1 ? '' : 's'}${lastSum.prs.length ? ` · ${lastSum.prs.length} new best${lastSum.prs.length === 1 ? '' : 's'}` : ''}`}
+            onPress={() => router.push('/history')} accessibilityLabel="Open history" />
+        ) : null}
+      </ListGroup>
+
+      <View style={{ gap: t.space(1), paddingTop: t.space(2) }}>
+        <Text variant="label" muted>Did you know</Text>
+        <Text>{fact.text}</Text>
+      </View>
     </Screen>
   );
 }

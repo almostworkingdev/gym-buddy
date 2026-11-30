@@ -37,7 +37,7 @@ export const expoRestDeps: RestDeps = {
       if (!granted) return null;
       await ensureChannel();
       return await Notifications.scheduleNotificationAsync({
-        content: { title: "Rest's up — next set 💪", data: { kind: REST_KIND } },
+        content: { title: 'Rest over. Next set.', data: { kind: REST_KIND } },
         trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at, channelId: REST_CHANNEL },
       });
     } catch {

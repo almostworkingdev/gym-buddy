@@ -29,7 +29,7 @@ export function RoutineScreen() {
   if (!routine) {
     return (
       <Screen title="Your routine" right={<Button label="Close" variant="ghost" onPress={() => router.back()} />}>
-        <EmptyState emoji="🗓️" title="No routine yet" body="Build one from your profile and gym."
+        <EmptyState icon="calendar-outline" title="No routine yet" body="Build one from your profile and gym."
           action={<Button label="Build my routine" onPress={() => generate(preferredGymId(useAppStore.getState()))} />} />
       </Screen>
     );

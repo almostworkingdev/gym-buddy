@@ -11,7 +11,7 @@ import { Button, Card, Screen, Text, TextField, useTheme } from '@/ui';
 
 const MESSAGES = {
   partial: 'Open Food Facts has this product but not all the numbers. Fill in the rest from the label.',
-  'not-found': 'This product isn’t in Open Food Facts yet. Add it from the label — next time it’s instant.',
+  'not-found': 'This product isn’t in Open Food Facts yet. Add it from the label and it’ll be instant next time.',
   offline: 'Couldn’t reach Open Food Facts (no internet?). Add it from the label.',
 };
 

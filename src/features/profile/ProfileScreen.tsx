@@ -59,7 +59,7 @@ export function ProfileScreen() {
     if (!r.ok) { notify('Couldn’t restore', BACKUP_MESSAGES[r.reason]); return; }
     // Older backups have no fact history: keep this phone's so facts don't start repeating.
     const data = r.data.facts.seen.length ? r.data : { ...r.data, facts: state.facts };
-    const apply = () => { replaceAll(data); notify('Restored', 'All your training data is back. 💪'); };
+    const apply = () => { replaceAll(data); notify('Restored', 'All your training data is back.'); };
     if (Platform.OS === 'web') { if (globalThis.confirm?.('Restore this backup? It replaces everything on this device.') ?? true) apply(); return; }
     Alert.alert('Restore this backup?', 'This replaces everything on this phone with the backup.', [
       { text: 'Cancel', style: 'cancel' }, { text: 'Restore', style: 'destructive', onPress: apply },
@@ -116,7 +116,7 @@ export function ProfileScreen() {
       <SectionHeader title="Training" />
       <Button label="Your week" variant="secondary" onPress={() => router.push('/schedule')} />
       <Button label="Your routine" variant="secondary" onPress={() => router.push('/routine')} />
-      <Field label="Easing back in" hint={comebackWeek(state.training.comeback, today.getTime()) ? `On: week ${comebackWeek(state.training.comeback, today.getTime())} of 2 — lighter weights, then back to normal.` : 'Coming back after a break? Two lighter weeks so the first sessions don’t flatten you. Starts by itself after 14 days off.'}>
+      <Field label="Easing back in" hint={comebackWeek(state.training.comeback, today.getTime()) ? `On: week ${comebackWeek(state.training.comeback, today.getTime())} of 2: lighter weights, then back to normal.` : 'Coming back after a break? Two lighter weeks so the first sessions don’t flatten you. Starts by itself after 14 days off.'}>
         <ChipRow>
           <Chip label="Ease me back in" selected={!!comebackWeek(state.training.comeback, today.getTime())} onPress={() => state.setComeback(!comebackWeek(state.training.comeback, today.getTime()), Date.now())} />
         </ChipRow>
@@ -161,7 +161,7 @@ export function ProfileScreen() {
       </Card>
       <SectionHeader title="About" />
       {SUPPORT_URL ? (
-        <Button label="Support Gym Buddy ❤️" variant="secondary" onPress={() => void Linking.openURL(SUPPORT_URL)}
+        <Button label="Support Gym Buddy" variant="secondary" onPress={() => void Linking.openURL(SUPPORT_URL)}
           accessibilityHint="Opens the developer's donation page. Gym Buddy stays free either way." />
       ) : null}
       <Button label="Privacy policy" variant="ghost" onPress={() => router.push('/privacy')} />

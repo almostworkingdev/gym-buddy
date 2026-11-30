@@ -6,11 +6,13 @@ import { dayTotals, entryFor, findFood } from '@/domain/food';
 import { foodTargets } from '@/domain/nutrition';
 import type { Food, FoodEntry } from '@/domain/types';
 import { parseDecimal } from '@/domain/units';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useAppStore } from '@/state/useAppStore';
+import { FoodRings } from '@/features/home/FoodRings';
 import { useToday } from '@/ui/useToday';
 import { FoodSearch, num } from './FoodSearch';
 import { useBurnedToday } from './useBurnedToday';
-import { Button, Card, Chip, ChipRow, NumberField, ProgressRing, Screen, SectionHeader, Text, TextField, useTheme } from '@/ui';
+import { Button, Card, Chip, ChipRow, ListGroup, ListRow, NumberField, Screen, SectionHeader, Text, TextField, useTheme } from '@/ui';
 
 
 export function FoodScreen() {
@@ -24,6 +26,7 @@ export function FoodScreen() {
   const [picked, setPicked] = useState<Food | null>(null);
   const [grams, setGrams] = useState<number | null>(null);
   const [quick, setQuick] = useState({ protein: '', kcal: '' });
+  const [quickOpen, setQuickOpen] = useState(false);
   const [custom, setCustom] = useState<{ name: string; protein: string; kcal: string; serving: string } | null>(null);
   const [editing, setEditing] = useState<{ id: string; grams: number | null } | null>(null);
   const { pick: pickId, at: pickAt } = useLocalSearchParams<{ pick?: string; at?: string }>();
@@ -69,30 +72,8 @@ export function FoodScreen() {
 
   return (
     <Screen title="Food" subtitle="Today">
-      <Card>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: t.space(4) }}>
-          <ProgressRing progress={today.protein / target.protein} size={112} label={num(today.protein)} sub={`/ ${target.protein} g`}
-            accessibilityLabel={`${num(today.protein)} of ${target.protein} g protein today`} />
-          <View style={{ flex: 1, gap: t.space(1) }}>
-            <Text variant="h2">Protein</Text>
-            <Text muted>{today.protein >= target.protein ? 'Target hit 💪' : `${num(target.protein - today.protein)} g to go`}</Text>
-            <Text variant="caption" muted accessibilityLabel={`${today.kcal} of about ${target.kcal} calories`}>
-              {today.kcal} / ~{target.kcal} kcal (estimate)
-            </Text>
-            <Text variant="caption" muted>
-              {today.kcal} eaten · {burned.kcal} burned ({burned.source === 'health' ? 'Health Connect' : 'workouts'}) · {Math.max(0, target.kcal - today.kcal)} left
-            </Text>
-            <View style={{ height: 6, borderRadius: 3, backgroundColor: t.color.surfaceRaised }}>
-              <View style={{ height: 6, borderRadius: 3, width: `${Math.min(100, (today.kcal / target.kcal) * 100)}%`, backgroundColor: t.color.textMuted }} />
-            </View>
-          </View>
-        </View>
-      </Card>
-
-      <View style={{ flexDirection: 'row', gap: t.space(2) }}>
-        {Platform.OS !== 'web' ? <View style={{ flex: 1 }}><Button label="Scan barcode" variant="secondary" onPress={() => router.push('/scan')} /></View> : null}
-        <View style={{ flex: 1 }}><Button label="Recipes" variant="secondary" onPress={() => router.push('/recipes')} /></View>
-      </View>
+      <FoodRings today={now} link={false} />
+      <Text variant="caption" muted>{today.protein >= target.protein ? 'Protein target reached.' : `${num(target.protein - today.protein)} g protein to go.`} Calories burned come from {burned.source === 'health' ? 'Health Connect' : 'your logged workouts'}.</Text>
 
       <SectionHeader title="Add food" />
       {picked ? (
@@ -130,37 +111,46 @@ export function FoodScreen() {
           {query.trim() ? (
             <Button variant="ghost" label={`Save “${query.trim()}” as your own food`} onPress={() => setCustom({ name: query.trim(), protein: '', kcal: '', serving: '' })} />
           ) : null}
-          <Card>
-            <Text variant="label" muted>Quick add</Text>
+          <ListGroup>
+            {Platform.OS !== 'web' ? <ListRow title="Scan a barcode" onPress={() => router.push('/scan')} /> : null}
+            <ListRow title="Recipes" detail="Log a portion of something you cook" onPress={() => router.push('/recipes')} />
+            <ListRow title="Quick add" detail="Just the protein and calories" onPress={() => setQuickOpen(!quickOpen)} accessibilityLabel="Open quick add" />
+          </ListGroup>
+          {quickOpen ? <Card>
             <View style={{ flexDirection: 'row', gap: t.space(2), alignItems: 'flex-end' }}>
               <View style={{ flex: 1 }}><TextField label="Quick add protein (g)" value={quick.protein} onChangeText={(protein) => setQuick({ ...quick, protein })} keyboardType="decimal-pad" placeholder="g" /></View>
               <View style={{ flex: 1 }}><TextField label="Quick add calories" value={quick.kcal} onChangeText={(kcal) => setQuick({ ...quick, kcal })} keyboardType="decimal-pad" placeholder="kcal" /></View>
             </View>
             <Button label="Quick add" variant="secondary" onPress={quickAdd} disabled={!parseDecimal(quick.protein) && !parseDecimal(quick.kcal)} />
-          </Card>
+          </Card> : null}
         </>
       )}
 
       <SectionHeader title="Today" />
-      {todays.length === 0 ? <Text muted>Nothing logged yet.</Text> : todays.map((e: FoodEntry) => (
-        <Card key={e.id}>
-          <Pressable accessibilityRole="button" accessibilityLabel={`Edit ${e.name}`} disabled={!e.grams}
-            onPress={() => setEditing(editing?.id === e.id ? null : { id: e.id, grams: e.grams ?? null })}>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-              <Text style={{ flex: 1 }}>{e.name}{e.grams ? ` · ${num(e.grams)} g` : ''}</Text>
-              <Text variant="caption" muted>{new Date(e.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</Text>
+      {todays.length === 0 ? <Text muted>Nothing logged yet.</Text> : (
+        <ListGroup>
+          {todays.map((e: FoodEntry) => (
+            <View key={e.id} style={{ paddingHorizontal: t.space(4), paddingVertical: t.space(3), gap: t.space(2) }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: t.space(3) }}>
+                <Pressable style={{ flex: 1, gap: 2 }} accessibilityRole="button" accessibilityLabel={`Edit ${e.name}`} disabled={!e.grams}
+                  onPress={() => setEditing(editing?.id === e.id ? null : { id: e.id, grams: e.grams ?? null })}>
+                  <Text variant="label">{e.name}{e.grams ? ` · ${num(e.grams)} g` : ''}</Text>
+                  <Text variant="caption" muted>{num(e.protein)} g protein · {e.kcal} kcal · {new Date(e.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</Text>
+                </Pressable>
+                <Pressable accessibilityRole="button" accessibilityLabel={`Delete ${e.name}`} hitSlop={8} onPress={() => deleteEntry(e.id)}>
+                  <Ionicons name="trash-outline" size={20} color={t.color.textMuted} />
+                </Pressable>
+              </View>
+              {editing?.id === e.id ? (
+                <>
+                  <NumberField value={editing.grams} onChange={(g) => setEditing({ id: e.id, grams: g })} step={10} unit="g" accessibilityLabel={`Grams of ${e.name}`} />
+                  <Button label="Save" onPress={() => { if (editing.grams) editEntry(e.id, editing.grams); setEditing(null); }} disabled={!editing.grams} />
+                </>
+              ) : null}
             </View>
-            <Text variant="caption" muted>{num(e.protein)} g protein · {e.kcal} kcal</Text>
-          </Pressable>
-          {editing?.id === e.id ? (
-            <>
-              <NumberField value={editing.grams} onChange={(g) => setEditing({ id: e.id, grams: g })} step={10} unit="g" accessibilityLabel={`Grams of ${e.name}`} />
-              <Button label="Save" onPress={() => { if (editing.grams) editEntry(e.id, editing.grams); setEditing(null); }} disabled={!editing.grams} />
-            </>
-          ) : null}
-          <Button label="Delete" variant="danger" accessibilityLabel={`Delete ${e.name}`} onPress={() => deleteEntry(e.id)} />
-        </Card>
-      ))}
+          ))}
+        </ListGroup>
+      )}
     </Screen>
   );
 }

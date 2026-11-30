@@ -35,7 +35,7 @@ export async function syncGymReminders(schedule: Schedule, deps: ReminderDeps = 
   let n = 0;
   for (const day of schedule.gymDays) {
     const end = schedule.days[day]?.end ?? '17:00';
-    const body = schedule.trainPref === 'after' ? `Gym today — after ${end}?` : 'Gym day today 💪';
+    const body = schedule.trainPref === 'after' ? `Gym today, after ${end}` : 'Gym day today';
     // Expo weekdays: 1 = Sunday … 7 = Saturday; ours: 0 = Monday … 6 = Sunday.
     await deps.scheduleWeekly({ weekday: ((day + 1) % 7) + 1, hour, minute, body });
     n += 1;

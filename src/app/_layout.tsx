@@ -1,5 +1,5 @@
-import { Inter_400Regular, Inter_600SemiBold } from '@expo-google-fonts/inter';
-import { SpaceGrotesk_600SemiBold, SpaceGrotesk_700Bold } from '@expo-google-fonts/space-grotesk';
+import { Barlow_400Regular, Barlow_600SemiBold } from '@expo-google-fonts/barlow';
+import { BarlowCondensed_600SemiBold, BarlowCondensed_700Bold } from '@expo-google-fonts/barlow-condensed';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -30,7 +30,7 @@ function Navigator() {
 }
 
 export default function RootLayout() {
-  const [fontsLoaded] = useFonts({ SpaceGrotesk_700Bold, SpaceGrotesk_600SemiBold, Inter_400Regular, Inter_600SemiBold });
+  const [fontsLoaded] = useFonts({ BarlowCondensed_700Bold, BarlowCondensed_600SemiBold, Barlow_400Regular, Barlow_600SemiBold });
   const hydrated = useAppStore((s) => s.loaded);
   const theme = useAppStore((s) => s.settings.theme);
   const ready = fontsLoaded && hydrated;

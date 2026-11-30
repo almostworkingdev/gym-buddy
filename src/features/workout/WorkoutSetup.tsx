@@ -57,7 +57,7 @@ export function WorkoutSetup() {
       <Screen title="Where are you training?" subtitle="New workout">
         {nearby ? (
           <Card highlight onPress={() => setGymId(nearby.id)} accessibilityLabel={`Looks like you're at ${nearby.name}`}>
-            <Text variant="label" color={t.color.primary}>📍 Looks like you’re at</Text>
+            <Text variant="label" color={t.color.primary}>Looks like you’re at</Text>
             <Text variant="h2">{nearby.name}</Text>
           </Card>
         ) : null}
@@ -99,7 +99,7 @@ export function WorkoutSetup() {
       right={<Button label="Change" variant="ghost" onPress={() => dispatch({ type: 'removeExercise', logId: first.id })} />}
       footer={<Button label="Start first set" size="lg" onPress={start} accessibilityHint="Starts the workout clock" />}
     >
-      <Text muted>Take your time — grab your gear, the clock starts when you tap the button.</Text>
+      <Text muted>Get your gear ready. The clock starts when you tap the button.</Text>
       {active.plan?.comeback ? (
         <Card highlight>
           <Text variant="h2">Easing back in · week {active.plan.comeback} of 2</Text>
@@ -113,12 +113,12 @@ export function WorkoutSetup() {
       {swaps.map((s) => (
         <Card key={s.from}>
           <Text variant="caption" muted>
-            {getExercise(s.to, custom)?.name} instead of {getExercise(s.from, custom)?.name} — this gym doesn’t have what that needs.
+            {getExercise(s.to, custom)?.name} instead of {getExercise(s.from, custom)?.name}: this gym doesn’t have the equipment.
           </Text>
         </Card>
       ))}
       {skipped.length ? (
-        <Card><Text variant="caption" muted>Skipped today — this gym can’t do: {skipped.map((id) => getExercise(id, custom)?.name ?? id).join(', ')}.</Text></Card>
+        <Card><Text variant="caption" muted>Skipped, this gym can’t do: {skipped.map((id) => getExercise(id, custom)?.name ?? id).join(', ')}.</Text></Card>
       ) : null}
       {active.plan ? <Text variant="caption" muted>{active.exercises.length} exercises · {active.plan.plannedSets} sets planned</Text> : null}
       <Card raised>

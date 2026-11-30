@@ -25,14 +25,14 @@ export function SummaryScreen() {
   if (!s || !sum) return <Screen title="Workout saved"><Button label="Home" onPress={() => router.replace('/')} /></Screen>;
   const prText = (p: (typeof sum.prs)[number]) => {
     const ex = getExercise(p.exerciseId, custom)?.name ?? 'Exercise';
-    if (p.kind === 'weight') return `${ex}: heaviest ever — ${u.weightText(p.value)}`;
+    if (p.kind === 'weight') return `${ex}: heaviest ever, ${u.weightText(p.value)}`;
     if (p.kind === 'e1rm') return `${ex}: strongest set ever (est. 1-rep max ${u.weightText(p.value)})`;
-    if (p.kind === 'distance') return `${ex}: furthest ever — ${u.toDistance(p.value)?.toFixed(1)} ${u.distance}`;
-    return `${ex}: longest ever — ${Math.round(p.value / 60)} min`;
+    if (p.kind === 'distance') return `${ex}: furthest ever, ${u.toDistance(p.value)?.toFixed(1)} ${u.distance}`;
+    return `${ex}: longest ever, ${Math.round(p.value / 60)} min`;
   };
   return (
     <Screen
-      title={`Done${name ? `, ${name}` : ''}! 💪`}
+      title={`Workout done${name ? `, ${name}` : ''}`}
       subtitle="Workout complete"
       footer={<Button label="Back to home" size="lg" onPress={() => router.replace('/')} />}
     >
@@ -52,7 +52,7 @@ export function SummaryScreen() {
       ) : null}
       {hasPr ? (
         <Card highlight>
-          <Text variant="label" color={t.color.primary}>🏆 New personal records</Text>
+          <Text variant="label" color={t.color.primary}>New personal bests</Text>
           {sum.prs.map((p, i) => <Text key={i}>{prText(p)}</Text>)}
         </Card>
       ) : (

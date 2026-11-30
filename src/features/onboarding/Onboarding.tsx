@@ -108,7 +108,7 @@ export function Onboarding({ initialStep = 'welcome', initialDraft }: { initialS
         <TextField label="Your name" value={d.name} onChangeText={(name) => patch({ name })} placeholder="What should we call you?" autoCapitalize="words" />
         <TextField label="Date of birth" value={d.dob} onChangeText={(s) => patch({ dob: formatDob(s) })} placeholder="YYYY-MM-DD" keyboardType="number-pad" maxLength={10} />
         {tooYoung ? (
-          <Card highlight><Text>Gym Buddy is for people aged 18 or older — training advice for teens needs a coach who can see you in person. Come back when you’re 18! 💪</Text></Card>
+          <Card highlight><Text>Gym Buddy is for people aged 18 or older. Training advice for teens needs a coach who can see you in person. Come back when you’re 18! 💪</Text></Card>
         ) : null}
       </Screen>
     );
@@ -153,7 +153,7 @@ export function Onboarding({ initialStep = 'welcome', initialDraft }: { initialS
         {progress}
         <Text muted>Tick anything that’s injured or that you need to go easy on. We’ll skip exercises that load it.</Text>
         <ChipRow>
-          <Chip label="Nothing — all good" selected={d.injuries.length === 0} onPress={() => patch({ injuries: [] })} />
+          <Chip label="Nothing" selected={d.injuries.length === 0} onPress={() => patch({ injuries: [] })} />
           {(Object.keys(INJURIES) as InjuryId[]).map((i) => <Chip key={i} label={INJURIES[i]} selected={d.injuries.includes(i)} onPress={() => toggle(i)} />)}
         </ChipRow>
         <Field label="How active have you been lately?" hint="If it’s been a while, your first two weeks start lighter and build up.">
@@ -177,7 +177,7 @@ export function Onboarding({ initialStep = 'welcome', initialDraft }: { initialS
     return (
       <Screen title="Your week" subtitle={`Step ${idx + 1}`} footer={footer('Next', next, !scheduleValid(week))}>
         {progress}
-        <Text muted>How does a normal week look? We’ll pick gym days around it — tap “Suggest for me” or choose your own.</Text>
+        <Text muted>How does a normal week look? Gym days are picked around it. Tap “Suggest for me” or choose your own.</Text>
         <ScheduleEditor value={week} onChange={setWeek} suggestCount={count} />
       </Screen>
     );
@@ -187,7 +187,7 @@ export function Onboarding({ initialStep = 'welcome', initialDraft }: { initialS
     return (
       <Screen title="Body check" subtitle={`Step ${idx + 1} · optional`} footer={footer(measured ? 'Choose my build' : 'Skip for now', next)}>
         {progress}
-        <Text muted>Grab a tape measure. Two quick measurements tell muscle from fat far better than BMI — a lean lifter and an out-of-shape person can have the same BMI.</Text>
+        <Text muted>Grab a tape measure. Two quick measurements tell muscle from fat far better than BMI: a lean lifter and an out-of-shape person can have the same BMI.</Text>
         <BodyCheckForm profile={asProfile()} units={units} tape={tape} onChange={setTape} />
       </Screen>
     );

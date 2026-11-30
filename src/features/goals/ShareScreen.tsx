@@ -43,7 +43,7 @@ export function ShareScreen() {
   return (
     <Screen title="Share">
       <ShareCard cardRef={ref} headline={headline} stats={stats} />
-      <Text variant="caption" muted>Only what’s on the card is shared — you pick the app.</Text>
+      <Text variant="caption" muted>Only what’s on the card is shared. You pick the app.</Text>
       <ChipRow>
         <Chip label="Show body weight" selected={showWeight} onPress={() => setShowWeight(!showWeight)} />
         {fat !== null ? <Chip label="Show body fat" selected={showFat} onPress={() => setShowFat(!showFat)} /> : null}

@@ -46,7 +46,7 @@ export function WarmupScreen() {
           <Text muted style={{ textAlign: 'center' }}>{step.howTo}</Text>
         </View>
       </Card>
-      {left === 0 ? <Text style={{ textAlign: 'center' }}>Done ✓</Text> : null}
+      {left === 0 ? <Text style={{ textAlign: 'center' }}>Done. Tap Next.</Text> : null}
       <Button label={running ? 'Pause' : left === step.seconds ? 'Start' : 'Resume'} variant="secondary" onPress={() => setRunning(!running)} />
       <Button label={last ? 'Finish warm-up' : 'Next'} size="lg" onPress={next} />
       <Card>

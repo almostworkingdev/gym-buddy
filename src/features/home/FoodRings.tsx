@@ -8,7 +8,7 @@ import { useAppStore } from '@/state/useAppStore';
 import { Card, ProgressRing, Text, useTheme } from '@/ui';
 
 /** Home: protein and calorie rings for today. Calories: eaten · burned · left (estimates). */
-export function FoodRings({ today }: { today: Date }) {
+export function FoodRings({ today, link = true }: { today: Date; link?: boolean }) {
   const t = useTheme();
   const profile = useAppStore((s) => s.profile);
   const food = useAppStore((s) => s.food);
@@ -18,10 +18,10 @@ export function FoodRings({ today }: { today: Date }) {
   const got = dayTotals(food.entries, today);
   const left = Math.max(0, target.kcal - got.kcal);
   return (
-    <Card onPress={() => router.push('/food')} accessibilityLabel={`Protein today: ${got.protein} of ${target.protein} grams. Open food`}>
+    <Card onPress={link ? () => router.push('/food') : undefined} accessibilityLabel={`Protein today: ${got.protein} of ${target.protein} grams. Open food`}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-around' }}>
         <View style={{ alignItems: 'center', gap: t.space(1) }}>
-          <ProgressRing progress={got.protein / target.protein} size={96} label={String(got.protein)} sub={`/ ${target.protein} g`} accessibilityLabel={`Protein ${got.protein} of ${target.protein} grams`} />
+          <ProgressRing progress={got.protein / target.protein} size={96} label={String(got.protein)} sub={`/ ${target.protein} g`} accessibilityLabel={`${got.protein} of ${target.protein} g protein today`} />
           <Text variant="label" muted>Protein</Text>
         </View>
         <View style={{ alignItems: 'center', gap: t.space(1) }}>

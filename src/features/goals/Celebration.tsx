@@ -18,7 +18,7 @@ export function Celebration() {
   if (!headline) return null;
   return (
     <Card highlight>
-      <Text variant="h2">🎉 {headline}</Text>
+      <Text variant="h2">{headline}</Text>
       <View style={{ flexDirection: 'row', gap: t.space(2) }}>
         <View style={{ flex: 1 }}><Button label="Nice" variant="ghost" onPress={() => useAppStore.getState().dismissCelebrate()} /></View>
         <View style={{ flex: 1 }}><Button label="Share" onPress={() => {

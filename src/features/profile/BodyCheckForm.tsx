@@ -15,7 +15,7 @@ const MUSCLE_WORD = { low: 'Light build', trained: 'Trained', high: 'Very muscul
 export const checkWith = (p: Profile, tape: Tape): BodyCheck => bodyCheck(p, [{ id: 'draft', at: Number.MAX_SAFE_INTEGER, cm: tape as Partial<Record<MeasureKey, number>> }]);
 
 const HOW: Record<keyof Tape, string> = {
-  waist: 'Level with your belly button, relaxed — don’t suck in.',
+  waist: 'Level with your belly button, relaxed. Don’t suck in.',
   neck: 'Just below the Adam’s apple, tape sloping slightly down at the front.',
   hips: 'Around the widest point of your hips and bum.',
 };

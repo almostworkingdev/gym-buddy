@@ -33,7 +33,7 @@ export function GymEditScreen() {
     setLocating(true);
     const pos = await currentPosition();
     setLocating(false);
-    if (pos) { setLocation(pos); setLocMsg('Location saved ✓ — we’ll suggest this gym when you’re here.'); }
+    if (pos) { setLocation(pos); setLocMsg('Location saved. Gym Buddy will suggest this gym when you’re here.'); }
     else setLocMsg('Couldn’t get your location. Check location is on and allowed for Gym Buddy, then try again.');
   };
   const all = equipment.length === FULL_GYM_EQUIPMENT.length;
@@ -51,10 +51,10 @@ export function GymEditScreen() {
       footer={<Button label="Save gym" size="lg" onPress={save} disabled={!name.trim()} />}
     >
       <TextField label="Gym name" value={name} onChangeText={setName} placeholder="e.g. Zone Fitness Blue Route" />
-      <Button label={location ? 'Update location — I’m here now' : 'I’m here now'} variant="secondary" loading={locating} onPress={() => void hereNow()}
+      <Button label={location ? 'Update location: I’m here now' : 'I’m here now'} variant="secondary" loading={locating} onPress={() => void hereNow()}
         accessibilityHint="Saves where this gym is so it can be suggested when you arrive" />
       {locMsg ? <Text variant="caption" muted>{locMsg}</Text> : !location ? <Text variant="caption" muted>Tap this while you’re at the gym and we’ll recognise it next time.</Text> : null}
-      <Button label={all ? 'Untick everything' : 'Full gym — tick everything'} variant="secondary" onPress={() => setEquipment(all ? [] : FULL_GYM_EQUIPMENT)} />
+      <Button label={all ? 'Untick everything' : 'Full gym: tick everything'} variant="secondary" onPress={() => setEquipment(all ? [] : FULL_GYM_EQUIPMENT)} />
       <Text variant="caption" muted>Tap ⓘ if you’re not sure what something is.</Text>
       {GROUPS.map((group) => (
         <View key={group} style={{ gap: t.space(2) }}>

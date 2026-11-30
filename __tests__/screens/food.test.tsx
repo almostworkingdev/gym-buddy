@@ -30,6 +30,7 @@ it('shows the protein target and logs a food from search', async () => {
 
 it('quick add and delete', async () => {
   await renderScreen(<FoodScreen />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Open quick add' }));
   await fireEvent.changeText(screen.getByLabelText('Quick add protein (g)'), '40');
   await fireEvent.changeText(screen.getByLabelText('Quick add calories'), '200');
   await fireEvent.press(screen.getByRole('button', { name: 'Quick add' }));

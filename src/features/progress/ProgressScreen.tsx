@@ -95,7 +95,7 @@ export function ProgressScreen() {
       ) : null}
 
       <SectionHeader title="Photos" />
-      {Platform.OS === 'web' ? <Card><Text muted>Progress photos are in the Android app for now — browsers can’t keep them safely.</Text></Card> : (
+      {Platform.OS === 'web' ? <Card><Text muted>Progress photos are in the Android app for now. Browsers can’t keep them safely.</Text></Card> : (
       <Card>
         {photos.length > 0 ? (
           <View style={{ flexDirection: 'row', gap: t.space(2) }}>
@@ -111,7 +111,7 @@ export function ProgressScreen() {
           <View style={{ flex: 1 }}><Button label="Take photo" variant="secondary" onPress={() => void addPhoto('camera')} /></View>
           <View style={{ flex: 1 }}><Button label="Choose photo" variant="secondary" onPress={() => void addPhoto('library')} /></View>
         </View>
-        <Text variant="caption" muted>Photos stay on this phone — they’re not in backups.</Text>
+        <Text variant="caption" muted>Photos stay on this phone and aren’t in backups.</Text>
       </Card>)}
 
       {recent.length ? (

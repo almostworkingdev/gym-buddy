@@ -49,13 +49,13 @@ export function RecipeEditScreen() {
       <TextField label="Video link (optional)" value={draft.link} onChangeText={(link) => set({ link })} autoCapitalize="none" keyboardType="url" />
 
       <SectionHeader title="Ingredients" />
-      {p.ingredients || unmatched.length ? <Text muted>Check each match and amount — tap ✕ to drop one, search to swap it.</Text> : null}
+      {p.ingredients || unmatched.length ? <Text muted>Check each match and amount. Tap ✕ to drop one, or search to swap it.</Text> : null}
       {draft.caption !== undefined && !draft.ingredients.length && !unmatched.length ? (
-        <Card><Text muted>No amounts found in the caption — add the ingredients below (maybe they’re said in the video).</Text></Card>
+        <Card><Text muted>No amounts in the caption. Add the ingredients below; they may be said in the video.</Text></Card>
       ) : null}
       {unmatched.length ? (
         <Card>
-          <Text variant="label" muted>Couldn’t match — add these yourself</Text>
+          <Text variant="label" muted>Couldn’t match these. Add them yourself</Text>
           {unmatched.map((l) => <Text key={l}>• {l}</Text>)}
         </Card>
       ) : null}

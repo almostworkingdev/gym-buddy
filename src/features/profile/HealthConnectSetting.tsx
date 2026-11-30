@@ -25,7 +25,7 @@ export function HealthConnectSetting() {
         <Button label="Connect Health Connect" variant="secondary" onPress={async () => {
           const ok = await connectHealth();
           useAppStore.getState().setHealthConnect(ok);
-          setMsg(ok ? 'Connected ✓' : 'Not connected — permission wasn’t given.');
+          setMsg(ok ? 'Connected.' : 'Not connected: permission wasn’t given.');
         }} />
       )}
     </Field>

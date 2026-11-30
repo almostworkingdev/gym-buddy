@@ -26,10 +26,10 @@ export function RecipeScreen() {
       <Card raised>
         <Text variant="h2">{num(t.perPortion.protein)} g protein · {t.perPortion.kcal} kcal</Text>
         <Text variant="caption" muted>per portion (estimate) · whole recipe {num(t.total.protein)} g · {t.total.kcal} kcal</Text>
-        {t.missing.length ? <Text variant="caption" muted>{t.missing.length} ingredient(s) no longer found — not counted.</Text> : null}
+        {t.missing.length ? <Text variant="caption" muted>{t.missing.length} ingredient(s) no longer found, so not counted.</Text> : null}
       </Card>
       <Button label="Ate a portion" size="lg" onPress={() => { useAppStore.getState().logRecipePortion(r.id, 1); setLogged(logged + 1); }} />
-      {logged ? <Text muted>Logged {logged} portion{logged === 1 ? '' : 's'} to today ✓</Text> : null}
+      {logged ? <Text muted>Logged {logged} portion{logged === 1 ? '' : 's'} to today.</Text> : null}
       {r.link ? <Button label="Open video" variant="secondary" onPress={() => Linking.openURL(r.link!)} /> : null}
 
       <SectionHeader title="Ingredients" />

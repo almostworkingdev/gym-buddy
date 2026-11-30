@@ -97,7 +97,7 @@ describe('review fixes', () => {
 
 it('Home shows a fact of the day', async () => {
   await renderScreen(<HomeScreen />);
-  expect(screen.getByText('Did you know?')).toBeTruthy();
+  expect(screen.getByText('Did you know')).toBeTruthy();
 });
 
 it('charts read out their values for screen readers', async () => {

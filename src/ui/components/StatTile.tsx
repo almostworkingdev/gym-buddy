@@ -8,7 +8,7 @@ export function StatTile({ label, value, delta, tone = 'accent' }: { label: stri
     <View
       accessible
       accessibilityLabel={`${label}: ${value}${delta ? `, ${delta}` : ''}`}
-      style={{ flex: 1, backgroundColor: t.color.surface, borderRadius: t.radius.md, padding: t.space(3), gap: t.space(1), borderWidth: 1, borderColor: t.color.border }}
+      style={{ flex: 1, backgroundColor: t.color.surface, borderRadius: t.radius.lg, padding: t.space(4), gap: t.space(1) }}
     >
       <Text variant="label" muted numberOfLines={1}>{label}</Text>
       <Text variant="number" color={t.color[tone]} numberOfLines={1} adjustsFontSizeToFit>{value}</Text>

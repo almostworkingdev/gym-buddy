@@ -1,6 +1,6 @@
 # Gym Buddy — app overview
 
-Free Android gym app (v1.6.1). No ads, no paywalls, no account, no server — all data stays on the phone. Also builds as an installable web app for iPhone (Add to Home Screen, works offline).
+Free Android gym app (v1.7.0). No ads, no paywalls, no account, no server — all data stays on the phone. Also builds as an installable web app for iPhone (Add to Home Screen, works offline).
 
 ## What it does
 - **Onboarding (18+):** name, body stats, experience, injuries, your work week → suggests a build (Cut, Lean & toned, Build muscle, Get stronger, General fitness).

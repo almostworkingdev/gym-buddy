@@ -10,40 +10,42 @@ export interface Theme {
   dark: boolean;
   color: Record<ColorKey, string>;
   space: (n: number) => number;
-  radius: { sm: 8; md: 14; lg: 22; pill: 999 };
+  radius: { sm: 6; md: 8; lg: 10; pill: 999 };
   font: { display: string; heading: string; body: string; bodyBold: string };
   type: Record<'display' | 'h1' | 'h2' | 'body' | 'label' | 'number' | 'caption', TextStyle>;
 }
 
+/** Barlow Condensed for titles and numbers (gym-signage feel), Barlow for reading. */
 export const fonts = {
-  display: 'SpaceGrotesk_700Bold',
-  heading: 'SpaceGrotesk_600SemiBold',
-  body: 'Inter_400Regular',
-  bodyBold: 'Inter_600SemiBold',
+  display: 'BarlowCondensed_700Bold',
+  heading: 'BarlowCondensed_600SemiBold',
+  body: 'Barlow_400Regular',
+  bodyBold: 'Barlow_600SemiBold',
 };
 
 const space = (n: number) => n * 4;
-const radius = { sm: 8, md: 14, lg: 22, pill: 999 } as const;
+const radius = { sm: 6, md: 8, lg: 10, pill: 999 } as const;
 
 function typeScale(): Theme['type'] {
   return {
-    display: { fontFamily: fonts.display, fontSize: 34, lineHeight: 40, letterSpacing: -0.5 },
-    h1: { fontFamily: fonts.display, fontSize: 26, lineHeight: 32, letterSpacing: -0.3 },
-    h2: { fontFamily: fonts.heading, fontSize: 19, lineHeight: 24 },
-    body: { fontFamily: fonts.body, fontSize: 16, lineHeight: 23 },
-    label: { fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 16, letterSpacing: 0.4, textTransform: 'uppercase' },
-    number: { fontFamily: fonts.display, fontSize: 28, lineHeight: 32, fontVariant: ['tabular-nums'] },
-    caption: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18 },
+    display: { fontFamily: fonts.display, fontSize: 44, lineHeight: 46 },
+    h1: { fontFamily: fonts.display, fontSize: 32, lineHeight: 36 },
+    h2: { fontFamily: fonts.heading, fontSize: 21, lineHeight: 25 },
+    body: { fontFamily: fonts.body, fontSize: 16, lineHeight: 22 },
+    label: { fontFamily: fonts.bodyBold, fontSize: 14, lineHeight: 18 },
+    number: { fontFamily: fonts.display, fontSize: 36, lineHeight: 38, fontVariant: ['tabular-nums'] },
+    caption: { fontFamily: fonts.body, fontSize: 13, lineHeight: 17 },
   };
 }
 
 export const darkTheme: Theme = {
   dark: true,
   color: {
-    bg: '#0E0F12', surface: '#17191E', surfaceRaised: '#21242B', border: '#2D313A',
-    text: '#F3F4F6', textMuted: '#A3A9B5',
-    primary: '#FF6B35', onPrimary: '#16100C', primarySoft: '#3A2219',
-    accent: '#4CC9F0', success: '#34D399', warning: '#FBBF24', danger: '#F87171',
+    bg: '#0F0F0E', surface: '#1A1A18', surfaceRaised: '#262623', border: '#2F2F2B',
+    text: '#F2F1EC', textMuted: '#A3A197',
+    primary: '#FF6B35', onPrimary: '#16100C', primarySoft: '#33221A',
+    // One accent: the brand orange. "accent" is kept as a token but maps to it.
+    accent: '#FF8A5C', success: '#5FCB8A', warning: '#E8B04A', danger: '#F07A6E',
   },
   space, radius, font: fonts, type: typeScale(),
 };
@@ -51,10 +53,10 @@ export const darkTheme: Theme = {
 export const lightTheme: Theme = {
   dark: false,
   color: {
-    bg: '#FAF7F2', surface: '#FFFFFF', surfaceRaised: '#F3EEE7', border: '#E4DDD3',
-    text: '#1A1B1F', textMuted: '#5B6170',
-    primary: '#F26A30', onPrimary: '#16100C', primarySoft: '#FDE5D9',
-    accent: '#0B7FA0', success: '#0E8F61', warning: '#B7791F', danger: '#C53030',
+    bg: '#F4F2ED', surface: '#FFFFFF', surfaceRaised: '#ECE9E2', border: '#DDD9D0',
+    text: '#181816', textMuted: '#5C5A53',
+    primary: '#F26A30', onPrimary: '#16100C', primarySoft: '#FBE3D6',
+    accent: '#B8481B', success: '#1B7F4B', warning: '#9A6A12', danger: '#B4302A',
   },
   space, radius, font: fonts, type: typeScale(),
 };

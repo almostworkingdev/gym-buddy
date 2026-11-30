@@ -51,7 +51,7 @@ export function CheckInScreen() {
       </>) : null}
       {s.profile?.measuringEnabled ? (
         <Card>
-          <Text variant="label" muted>Measurements ({u.length}) — optional</Text>
+          <Text variant="label" muted>Measurements ({u.length}), optional</Text>
           {MEASURES.map((m) => (
             <TextField key={m.key} label={m.label} value={cm[m.key] ?? ''} onChangeText={(v) => setCm({ ...cm, [m.key]: v })} keyboardType="decimal-pad" />
           ))}

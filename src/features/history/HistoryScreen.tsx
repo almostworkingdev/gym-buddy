@@ -22,7 +22,7 @@ export function HistoryScreen() {
   if (sessions.length === 0) {
     return (
       <Screen title="History">
-        <EmptyState emoji="📈" title="No workouts yet" body="Every workout you finish lands here, with your sets, volume and PRs." action={<Button label="Start a workout" onPress={() => router.push('/workout/setup')} />} />
+        <EmptyState icon="stats-chart-outline" title="No workouts yet" body="Every workout you finish lands here, with your sets, volume and PRs." action={<Button label="Start a workout" onPress={() => router.push('/workout/setup')} />} />
       </Screen>
     );
   }
@@ -46,7 +46,7 @@ export function HistoryScreen() {
                 <Text variant="h2">{date}</Text>
                 <Text variant="caption" muted>{gyms.find((g) => g.id === s.gymId)?.name ?? 'Gym'}</Text>
               </View>
-              {sum.prs.length > 0 ? <Text variant="label" color={t.color.primary}>🏆 {sum.prs.length} PR</Text> : null}
+              {sum.prs.length > 0 ? <Text variant="label" color={t.color.primary}>{sum.prs.length} new best{sum.prs.length === 1 ? '' : 's'}</Text> : null}
             </View>
             <View style={{ flexDirection: 'row', gap: t.space(5) }}>
               <Stat label="Time" value={minutes(sum.trainingMs)} />

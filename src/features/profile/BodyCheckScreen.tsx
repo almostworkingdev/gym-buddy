@@ -33,7 +33,7 @@ export function BodyCheckScreen() {
           <Button label={`Switch to ${BUILDS[c.suggested].name}`} onPress={() => { useAppStore.getState().updateProfile({ build: c.suggested }); confirmRebuild(); router.back(); }} />
         </Card>
       ) : null}
-      {saved ? <Text muted>Saved ✓</Text> : <Button label="Save measurements" size="lg" onPress={save} disabled={c.rough} />}
+      {saved ? <Text muted>Saved.</Text> : <Button label="Save measurements" size="lg" onPress={save} disabled={c.rough} />}
     </Screen>
   );
 }

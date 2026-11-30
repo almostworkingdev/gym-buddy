@@ -12,7 +12,7 @@ import type { SharedFile } from './shareRoute';
 const LABEL: Record<ReadProgress['step'], string> = {
   image: 'Reading the screenshot', frames: 'Reading text on screen', speech: 'Listening to the video',
 };
-const SUPPORT_TEXT = { ok: 'Your phone should handle this well.', slow: 'Your phone may be slow at this — a minute or more per video.', unsupported: '' };
+const SUPPORT_TEXT = { ok: 'Your phone should handle this well.', slow: 'Your phone may be slow at this: a minute or more per video.', unsupported: '' };
 
 type Phase = { kind: 'ask' } | { kind: 'download'; pct: number; error?: string } | { kind: 'read'; listen: boolean };
 
@@ -67,7 +67,7 @@ export function ReadMediaScreen() {
       <Screen title="Listen to the video too?">
         <Card>
           <Text>Gym Buddy can turn what’s said in the video into text, so spoken amounts are found too.</Text>
-          <Text muted>One-time {MODEL.mb} MB download (Wi-Fi recommended). Runs on your phone — nothing is uploaded. {SUPPORT_TEXT[support]}</Text>
+          <Text muted>One-time {MODEL.mb} MB download (Wi-Fi recommended). Runs on your phone. Nothing is uploaded. {SUPPORT_TEXT[support]}</Text>
         </Card>
         {phase.kind === 'download' && !phase.error ? <Text accessibilityLabel={`Downloading ${phase.pct} percent`}>Downloading… {phase.pct}%</Text> : null}
         {phase.kind === 'download' && phase.error ? <Card><Text>{phase.error}</Text></Card> : null}
@@ -80,7 +80,7 @@ export function ReadMediaScreen() {
 
   const pct = progress && progress.total ? Math.round((progress.done / progress.total) * 100) : 0;
   return (
-    <Screen title="Reading recipe" subtitle="On your phone — nothing is uploaded">
+    <Screen title="Reading recipe" subtitle="On your phone, nothing uploaded">
       {error ? <Card><Text>{error}</Text></Card> : (
         <Card>
           <Text variant="h2">{progress ? LABEL[progress.step] : 'Starting…'}</Text>

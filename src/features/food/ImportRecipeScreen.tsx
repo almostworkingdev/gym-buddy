@@ -50,7 +50,7 @@ export function ImportRecipeScreen() {
     <Screen title="Import recipe" subtitle="From TikTok">
       <Text muted>
         {web ? 'Paste the video’s caption' : 'Paste the video link (Share → Copy link)'} and Gym Buddy pulls out the ingredients and amounts.
-        You check them before saving. Only the caption text and link are kept — never the video.
+        You check them before saving. Only the caption text and link are kept, never the video.
       </Text>
       {!web ? <TextField label="TikTok link" value={link} onChangeText={setLink} autoCapitalize="none" autoCorrect={false} keyboardType="url" placeholder="https://www.tiktok.com/…" /> : null}
       <TextField label={web ? 'Caption' : 'Or paste the caption'} value={caption} onChangeText={setCaption} multiline placeholder="200g chicken breast, 1 cup rice…" />
