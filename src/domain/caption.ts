@@ -9,6 +9,7 @@ const QTY = String.raw`(\d+\s+\d+\/\d+|\d+\/\d+|\d*[½¼¾⅓⅔]|\d+(?:\.\d+)?)
 const UNITS: Record<string, number> = {
   g: 1, gr: 1, gram: 1, grams: 1, kg: 1000, ml: 1, l: 1000, litre: 1000, liter: 1000, litres: 1000, liters: 1000,
   cup: 240, cups: 240, tbsp: 15, tbs: 15, tablespoon: 15, tablespoons: 15, tsp: 5, teaspoon: 5, teaspoons: 5,
+  kilo: 1000, kilos: 1000, kilogram: 1000, kilograms: 1000, mil: 1, mils: 1, millilitre: 1, millilitres: 1, milliliter: 1, milliliters: 1,
   oz: 28.35, lb: 453.6, lbs: 453.6, pound: 453.6, pounds: 453.6, scoop: 30, scoops: 30,
 };
 const COUNT_UNITS = 'slices?|cloves?|cans?|pieces?|pcs';
@@ -130,4 +131,56 @@ export async function fetchTikTokCaption(link: string, fetchFn: Fetch): Promise<
   if (!res?.ok) throw new Error('fetch-failed');
   const j = (await res.json().catch(() => ({}))) as { title?: string; author_name?: string };
   return { caption: j.title ?? '', ...(j.author_name ? { author: j.author_name } : {}) };
+}
+
+const SMALL: Record<string, number> = {
+  zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12,
+  thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19,
+  twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90,
+};
+const NUM_WORD = `(?:${Object.keys(SMALL).join('|')}|hundred|thousand)`;
+const NUM_RUN = new RegExp(`\\b${NUM_WORD}(?:[\\s-]+(?:and\\s+)?${NUM_WORD})*\\b`, 'gi');
+
+function wordsToNumber(run: string): number {
+  let total = 0, cur = 0;
+  for (const w of run.toLowerCase().split(/[\s-]+/)) {
+    if (w === 'and') continue;
+    if (w === 'hundred') cur = (cur || 1) * 100;
+    else if (w === 'thousand') { total += (cur || 1) * 1000; cur = 0; }
+    else cur += SMALL[w] ?? 0;
+  }
+  return total + cur;
+}
+
+/** "two hundred grams", "one and a half kilos", "half a cup", "a tablespoon" → digits. */
+export function spokenToDigits(text: string): string {
+  const unitWords = Object.keys(UNITS).sort((a, b) => b.length - a.length).join('|');
+  return text
+    .replace(new RegExp(`\\b(${NUM_WORD}(?:[\\s-]+${NUM_WORD})*) and a half\\b`, 'gi'), (_, n: string) => `${wordsToNumber(n) + 0.5}`)
+    .replace(/\b(?:a )?half (?:of )?an? /gi, '1/2 ')
+    .replace(/\ba quarter (?:of )?an? /gi, '1/4 ')
+    .replace(/\ba couple (?:of )?/gi, '2 ')
+    .replace(NUM_RUN, (run) => String(wordsToNumber(run)))
+    .replace(new RegExp(`\\b(?:an?)\\s+(?=(?:${unitWords})\\b)`, 'gi'), '1 ');
+}
+
+const NOT_FOOD = /^\S+\s*(?:minutes?|mins?|seconds?|secs?|hours?|hrs?|degrees?|°|percent|%|calories|cals|kcal|days?|times?|reps?|sets?)\b|\bprotein\b(?!\s*(?:powder|bar|shake))/i;
+
+/** Spoken recipe → one candidate ingredient line per amount ("then add 2 eggs" → "2 eggs"). */
+export function transcriptToLines(text: string): string[] {
+  return spokenToDigits(text.replace(/\s+/g, ' '))
+    .split(/[.,](?!\d)|[!?;]|\band\b|\bthen\b|\bplus\b|\bwith\b/i)
+    .map((p) => { const i = p.search(/\d/); return i < 0 ? '' : p.slice(i).trim().replace(/[.,]+$/, ''); })
+    .filter((p) => p && !NOT_FOOD.test(p));
+}
+
+/** Drop repeats (e.g. the same on-screen text in several video frames). */
+export function dedupeLines(lines: string[]): string[] {
+  const seen = new Set<string>();
+  return lines.map((l) => l.replace(/\s+/g, ' ').trim()).filter((l) => {
+    const k = l.toLowerCase();
+    if (!l || seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
 }
