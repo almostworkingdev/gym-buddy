@@ -7,14 +7,15 @@ jest.mock('@/state/useAppStore', () => {
   const mem = new Map<string, string>();
   return { useAppStore: createAppStore({ getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v), removeItem: (k: string) => void mem.delete(k) }) };
 });
-jest.mock('expo-router', () => ({ router: { push: jest.fn(), replace: jest.fn(), back: jest.fn() }, useLocalSearchParams: () => ({}) }));
+let mockParams: Record<string, string> = {};
+jest.mock('expo-router', () => ({ router: { push: jest.fn(), replace: jest.fn(), back: jest.fn() }, useLocalSearchParams: () => mockParams }));
 
 import { useAppStore } from '@/state/useAppStore';
 import { emptyAppData } from '@/domain/types';
 import { FoodScreen } from '@/features/food/FoodScreen';
 
 const profile = { name: 'J', dob: '1999-01-01', sex: 'male' as const, heightCm: 178, weightKg: 84, experience: 'beginner' as const, injuries: [], build: 'muscle' as const, measuringEnabled: false };
-beforeEach(() => { useAppStore.getState().replaceAll({ ...emptyAppData }); useAppStore.getState().completeOnboarding(profile); });
+beforeEach(() => { mockParams = {}; useAppStore.getState().replaceAll({ ...emptyAppData }); useAppStore.getState().completeOnboarding(profile); });
 
 it('shows the protein target and logs a food from search', async () => {
   await renderScreen(<FoodScreen />);
@@ -62,4 +63,12 @@ it('home shows protein progress', async () => {
   useAppStore.getState().logFood({ name: 'Shake', protein: 40, kcal: 200 });
   await renderScreen(<HomeScreen />);
   expect(screen.getByLabelText('Protein today: 40 of 150 grams. Open food')).toBeTruthy();
+});
+
+it('opens a food handed over by the scanner', async () => {
+  const f = useAppStore.getState().saveFood({ name: 'Scanned bar', per100: { protein: 30, kcal: 380 }, servingG: 45, servingName: '1 bar', barcode: '1', source: 'off' });
+  mockParams = { pick: f.id };
+  await renderScreen(<FoodScreen />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Add to today' }));
+  expect(useAppStore.getState().food.entries[0]).toMatchObject({ name: 'Scanned bar', grams: 45, protein: 13.5 });
 });

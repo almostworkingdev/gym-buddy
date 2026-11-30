@@ -1,8 +1,8 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
 
-import { dayTotals, entryFor } from '@/domain/food';
+import { dayTotals, entryFor, findFood } from '@/domain/food';
 import { foodTargets } from '@/domain/nutrition';
 import type { Food, FoodEntry } from '@/domain/types';
 import { parseDecimal } from '@/domain/units';
@@ -24,6 +24,14 @@ export function FoodScreen() {
   const [quick, setQuick] = useState({ protein: '', kcal: '' });
   const [custom, setCustom] = useState<{ name: string; protein: string; kcal: string; serving: string } | null>(null);
   const [editing, setEditing] = useState<{ id: string; grams: number | null } | null>(null);
+  const { pick: pickId } = useLocalSearchParams<{ pick?: string }>();
+  const [seenPick, setSeenPick] = useState<string | undefined>(undefined);
+  if (pickId !== seenPick) {
+    // Arrived from the barcode scanner: open the scanned food.
+    setSeenPick(pickId);
+    const f = pickId ? findFood(pickId, food.foods) : undefined;
+    if (f) { setPicked(f); setGrams(f.servingG ?? 100); setCustom(null); }
+  }
   if (!profile) return null;
 
   const target = foodTargets(profile, gymDays, food.targets, now);
@@ -75,7 +83,10 @@ export function FoodScreen() {
         </View>
       </Card>
 
-      <Button label="Recipes" variant="secondary" onPress={() => router.push('/recipes')} />
+      <View style={{ flexDirection: 'row', gap: t.space(2) }}>
+        {Platform.OS !== 'web' ? <View style={{ flex: 1 }}><Button label="Scan barcode" variant="secondary" onPress={() => router.push('/scan')} /></View> : null}
+        <View style={{ flex: 1 }}><Button label="Recipes" variant="secondary" onPress={() => router.push('/recipes')} /></View>
+      </View>
 
       <SectionHeader title="Add food" />
       {picked ? (

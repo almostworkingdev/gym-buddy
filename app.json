@@ -38,9 +38,17 @@
       [
         "expo-image-picker",
         {
-          "cameraPermission": "Gym Buddy uses the camera only when you take a progress photo.",
+          "cameraPermission": "Gym Buddy uses the camera only for progress photos and scanning food barcodes.",
           "photosPermission": "Gym Buddy opens your photos only when you choose a progress photo.",
           "microphonePermission": false
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Gym Buddy uses the camera only for progress photos and scanning food barcodes.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
         }
       ],
       [
