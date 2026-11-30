@@ -149,6 +149,9 @@ export function ProfileScreen() {
       <Text variant="caption" muted style={{ textAlign: 'center', marginTop: t.space(2) }}>
         Version {Constants.expoConfig?.version ?? ''} · free forever · general fitness guidance, not medical advice.
       </Text>
+      <Text variant="caption" muted style={{ textAlign: 'center' }}>
+        Barcode food data from Open Food Facts (openfoodfacts.org), available under the Open Database License. Built-in food values are estimates.
+      </Text>
     </Screen>
   );
 }

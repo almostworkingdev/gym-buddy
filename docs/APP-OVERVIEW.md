@@ -1,6 +1,6 @@
 # Gym Buddy — app overview
 
-Free Android gym app (v1.4.0). No ads, no paywalls, no account, no server — all data stays on the phone. Also builds as an installable web app for iPhone (Add to Home Screen, works offline).
+Free Android gym app (v1.5.0). No ads, no paywalls, no account, no server — all data stays on the phone. Also builds as an installable web app for iPhone (Add to Home Screen, works offline).
 
 ## What it does
 - **Onboarding (18+):** name, body stats, experience, injuries, your work week → suggests a build (Cut, Lean & toned, Build muscle, Get stronger, General fitness).
@@ -13,13 +13,15 @@ Free Android gym app (v1.4.0). No ads, no paywalls, no account, no server — al
 - **Progress tab:** weight chart, measurements, US Navy body-fat estimate, progress photos (Android), strength (est. 1RM) charts, weekly streak.
 - **Weekly check-in:** weight, how training felt (too easy / right / too hard adjusts targets), energy & sleep.
 - **Facts:** 257 training/nutrition/legend facts — fact of the day on Home, one per exercise during rests, no repeats.
+- **Food:** protein-first daily target (from weight × goal) and calorie estimate, both editable. Log by search (366 built-in foods incl. SA staples), quick add, barcode scan (Open Food Facts; not found → add it once, saved to that barcode) and your own foods. Home shows protein today.
+- **Recipes:** recipe box with a builder (ingredients by search + grams, steps, portions → protein/kcal per portion, "Ate a portion", "Open video"). Import from a TikTok link: reads the caption, pulls out amounts, you review the matches. Only caption + link stored.
 - **Backup:** export/restore a file; Android auto-backup.
 - **Profile:** units (kg/lb), theme, privacy policy, Ko-fi support link (ko-fi.com/awlabs).
 
 ## Tech
-React Native + Expo SDK 58, TypeScript, Expo Router, Zustand (persisted on-device). ~270 Jest tests. Signed APK via Gradle; `npm run aab` for Play Store, `npm run web:build` for the iPhone web app.
+React Native + Expo SDK 58, TypeScript, Expo Router, Zustand (persisted on-device). ~310 Jest tests. Signed APK via Gradle; `npm run aab` for Play Store, `npm run web:build` for the iPhone web app.
 
 ## Not done yet / planned
 - Exercise pictures (parked — current look rejected; tools in `tools/art/`).
-- Food tracker (in design): protein-first, barcode scan (Open Food Facts), ingredient search, recipe box from TikTok links (reads captions), photo scan later.
+- Food: Android share-sheet import, photo food scan (later).
 - Public download page + hosted privacy policy (waiting on a GitHub org), Play Store release (12 testers × 14 days first), more facts (~1,000 goal).

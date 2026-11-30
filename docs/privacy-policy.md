@@ -1,18 +1,20 @@
 # Gym Buddy — Privacy Policy
 
-Effective 26 November 2026.
+Effective 30 November 2026.
 
-Gym Buddy is a free fitness app with no accounts, no ads and no servers. Everything you put in it stays on your phone.
+Gym Buddy is a free fitness app with no accounts, no ads and no servers. Everything you put in it stays on your phone, except the two lookups you choose to make, described below.
 
 ## What the app stores
-Your profile (name, date of birth, sex, height, weight, experience, injuries, goal), your gyms, their equipment and (if you tap "I'm here now") their saved location, your week and routine, workouts and sets, body weight and measurements, check-ins, and progress photos. All of it is stored only on your device.
+Your profile (name, date of birth, sex, height, weight, experience, injuries, goal), your gyms, their equipment and (if you tap "I'm here now") their saved location, your week and routine, workouts and sets, body weight and measurements, check-ins, progress photos, and your food log, own foods, scanned products and saved recipes (including any video caption and link you import). All of it is stored only on your device.
 
 ## What the app sends
-Nothing. Gym Buddy has no server, no analytics, no tracking and no advertising. Your data is never sold or shared by the app.
+Gym Buddy has no server, no analytics, no tracking and no advertising. Your data is never sold or shared by the app. Only two things ever leave your phone, and only when you ask:
+- **Barcode lookup** — when you scan a barcode, the barcode number is sent to Open Food Facts (openfoodfacts.org) to find the product's nutrition. Nothing about you is sent with it. The product is then saved on your phone.
+- **TikTok recipe import** — when you paste a TikTok link and tap "Read recipe", the link is sent to TikTok's public embed service to get the video's caption. TikTok handles that request under its own privacy policy. Only the caption text and link are saved, never the video.
 
 ## Permissions
 - **Location** — only when you start a workout or tap "I'm here now", to recognise which of your gyms you're at. Read in the foreground only and never in the background. Only the saved gym location is kept, on your phone; the app never sends it anywhere.
-- **Camera and photos** — only when you take or choose a progress photo. Photos are copied into the app's own storage on your phone.
+- **Camera and photos** — only when you take or choose a progress photo, or scan a food barcode. Photos are copied into the app's own storage on your phone. Barcode scanning reads the code on your phone; no image is saved or sent.
 - **Notifications** — for the rest timer and optional gym-day reminders, scheduled on your phone.
 
 ## Backups
