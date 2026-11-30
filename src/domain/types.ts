@@ -131,6 +131,23 @@ export interface SessionSummary {
   prs: PR[];
   buildUp?: { startFactor: number; endFactor: number };
 }
+export type GoalPartKey = 'bodyFat' | 'ffmi' | 'bench' | 'squat' | 'deadlift' | 'weeks' | 'waistToHeight';
+export interface GoalPart { key: GoalPartKey; start: number | null; target: number; lowerIsBetter: boolean }
+export interface Goal {
+  build: BuildId;
+  sex: Sex;
+  startedAt: number;
+  parts: GoalPart[];
+  guard?: { key: 'bodyFat'; max: number };
+  stage: number;
+  mode: 'goal' | 'stay';
+  reachedAt?: number;
+  /** Milestones (25/50/75/100) already celebrated in this stage. */
+  milestones: number[];
+  /** Stay fit: consecutive weeks in range, and the last week counted (local Monday, YYYY-MM-DD). */
+  stayWeeks?: number;
+  stayWeek?: string;
+}
 export interface AppData {
   version: 1;
   profile: Profile | null;
