@@ -1,11 +1,11 @@
 # Gym Buddy — Privacy Policy
 
-Effective 30 November 2026 (updated for version 1.5.1).
+Effective 30 November 2026 (updated for version 1.6.0).
 
 Gym Buddy is a free fitness app with no accounts, no ads and no servers. Everything you put in it stays on your phone, except the lookups and download you choose to make, described below.
 
 ## What the app stores
-Your profile (name, date of birth, sex, height, weight, experience, injuries, goal), your gyms, their equipment and (if you tap "I'm here now") their saved location, your week and routine, workouts and sets, body weight and measurements, check-ins, progress photos, and your food log, own foods, scanned products and saved recipes (including any video caption and link you import). All of it is stored only on your device.
+Your profile (name, date of birth, sex, height, weight, experience, injuries, goal), your gyms, their equipment and (if you tap "I'm here now") their saved location, your week and routine, workouts and sets, body weight and measurements, check-ins, progress photos, your goal and weekly challenges, and your food log, own foods, scanned products and saved recipes (including any video caption and link you import). All of it is stored only on your device.
 
 ## What the app sends
 Gym Buddy has no server, no analytics, no tracking and no advertising. Your data is never sold or shared by the app. Only these things ever leave your phone, and only when you ask:
@@ -21,6 +21,7 @@ To tell you whether your phone can run the speech model, the app looks at its to
 ## Permissions
 - **Location** — only when you start a workout or tap "I'm here now", to recognise which of your gyms you're at. Read in the foreground only and never in the background. Only the saved gym location is kept, on your phone; the app never sends it anywhere.
 - **Camera and photos** — only when you take or choose a progress photo, or scan a food barcode. Photos are copied into the app's own storage on your phone. Barcode scanning reads the code on your phone; no image is saved or sent.
+- **Health Connect (optional, Android)** — only if you turn it on in Profile. Gym Buddy reads today's steps and active calories burned, read-only, to show calories burned and step challenges. It never writes to Health Connect. The numbers are used on your phone and aren't saved or put in backups — the app only remembers which days you passed 7,000 steps. Turn it off in Profile, and remove access any time in the Health Connect app.
 - **No microphone.** Gym Buddy never records audio.
 - **Notifications** — for the rest timer and optional gym-day reminders, scheduled on your phone.
 

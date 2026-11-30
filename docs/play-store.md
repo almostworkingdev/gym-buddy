@@ -51,3 +51,7 @@ Google generally doesn't allow linking to outside payment pages from apps on Pla
 
 ## 6. GitHub APK users moving to Play
 Play-installed and GitHub-installed copies are signed differently and can't update each other. Tell users: Profile → Export backup → uninstall → install from Play → Restore from backup.
+
+
+## Health Connect (from 1.6.0)
+The app reads Steps and Active calories burned from Health Connect. Before a Play Store release, complete the Health Connect declaration in Play Console (App content → Health apps / Health Connect permissions), explaining each permission: steps for weekly step challenges, active calories for the daily calorie target. The privacy policy already describes this.

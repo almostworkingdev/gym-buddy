@@ -12,12 +12,14 @@ It also builds as an installable web app for iPhone (Add to Home Screen, works o
 - **Progress:** body weight, measurements, body-fat estimate, progress photos, strength charts, streaks, weekly check-ins.
 - **Food:** protein-first daily target and calorie estimate; search 366 built-in foods (including South African staples), quick add, barcode scan (Open Food Facts) and your own foods.
 - **Recipes:** recipe box with protein/calories per portion. Import from a TikTok link (reads the caption), or share a link, screenshot or saved video into the app — on-screen text and (optionally) speech are read on the phone.
+- **Body check & goals:** tape-measure body fat and muscle (not BMI), a goal per build with progress, weekly challenges, milestones, share cards and a Stay-fit mode once you get there.
+- **Calories burned:** from logged workouts or Health Connect (optional); protein and calorie rings on Home.
 - **Backup:** export/restore a file; Android auto-backup.
 
 See [docs/APP-OVERVIEW.md](docs/APP-OVERVIEW.md) for a fuller tour.
 
 ## Privacy
-Nothing is sent anywhere except lookups you trigger yourself: a barcode number to Open Food Facts, a TikTok link to TikTok's public embed service, and the optional one-time speech-model download. Full policy: [docs/privacy-policy.md](docs/privacy-policy.md) (also shown in the app).
+Nothing is sent anywhere except lookups you trigger yourself: a barcode number to Open Food Facts, a TikTok link to TikTok's public embed service, and the optional one-time speech-model download. Health Connect (optional) is read on the phone only. Full policy: [docs/privacy-policy.md](docs/privacy-policy.md) (also shown in the app).
 
 ## Tech
 React Native + Expo SDK 58 (Expo Router, Continuous Native Generation), TypeScript, Zustand persisted on-device (expo-sqlite), Jest + React Native Testing Library.

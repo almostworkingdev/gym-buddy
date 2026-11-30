@@ -1,6 +1,6 @@
 # Gym Buddy — app overview
 
-Free Android gym app (v1.5.0). No ads, no paywalls, no account, no server — all data stays on the phone. Also builds as an installable web app for iPhone (Add to Home Screen, works offline).
+Free Android gym app (v1.6.0). No ads, no paywalls, no account, no server — all data stays on the phone. Also builds as an installable web app for iPhone (Add to Home Screen, works offline).
 
 ## What it does
 - **Onboarding (18+):** name, body stats, experience, injuries, your work week → suggests a build (Cut, Lean & toned, Build muscle, Get stronger, General fitness).
@@ -15,6 +15,9 @@ Free Android gym app (v1.5.0). No ads, no paywalls, no account, no server — al
 - **Facts:** 257 training/nutrition/legend facts — fact of the day on Home, one per exercise during rests, no repeats.
 - **Food:** protein-first daily target (from weight × goal) and calorie estimate, both editable. Log by search (366 built-in foods incl. SA staples), quick add, barcode scan (Open Food Facts; not found → add it once, saved to that barcode) and your own foods. Home shows protein today.
 - **Recipes:** recipe box with a builder (ingredients by search + grams, steps, portions → protein/kcal per portion, "Ate a portion", "Open video"). Import from a TikTok link: reads the caption, pulls out amounts, you review the matches. Only caption + link stored.
+- **Body check:** tape-measure body fat (US Navy), muscle (FFMI) and waist-to-height instead of BMI; suggests a build (never switches it for you).
+- **Goals:** a measurable target per build (body fat for Cut/Lean, FFMI for muscle, lifts × bodyweight for strength, consistent weeks + waist for general), progress %, staged cuts, 25/50/75/100 % milestones, then **Stay fit** mode. Three weekly challenges picked by the app, ticked off automatically. Share cards for wins (weight/body fat hidden unless switched on).
+- **Calories burned:** estimated from workouts, or real steps/active calories via Health Connect (optional). Calorie target = base + burned. Protein and calorie rings on Home.
 - **Backup:** export/restore a file; Android auto-backup.
 - **Profile:** units (kg/lb), theme, privacy policy, Ko-fi support link (ko-fi.com/awlabs).
 
