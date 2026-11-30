@@ -1,6 +1,6 @@
 # Gym Buddy — Body check, goal tracker and calories burned (1.6.0)
 
-Date: 2026-11-30 · Status: Draft for owner approval.
+Date: 2026-11-30 · Status: Approved by owner (2026-11-30), including "base + burned" calorie target.
 Items marked *(Claude's call)* were proposed by Claude, not decided by the owner.
 
 ## 1. Intent and why
