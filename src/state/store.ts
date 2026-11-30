@@ -60,6 +60,9 @@ export interface AppActions {
   refreshGoals(now: number, health?: { steps: number }): { milestones: number[]; completed: ChallengeId[] };
   /** "Set a new goal": start over from today's numbers. */
   resetGoal(now: number): void;
+  /** Last refresh's wins, waiting to be celebrated (not saved). */
+  celebrate: { milestones: number[]; completed: ChallengeId[] } | null;
+  dismissCelebrate(): void;
   markBackedUp(at: number): void;
   takeFact(tags: FactTag[]): Fact | null;
   todayFact(day: string): Fact;
@@ -287,9 +290,12 @@ export function createAppStore(storage: StateStorage, effects: StoreEffects = {}
           const data = { ...appData(st), goal, challenges: ch };
           const completed = ch.ids.filter((id) => !ch.done[id] && challengeDone(id, data, week, ch.stepDays));
           if (completed.length) ch = { ...ch, done: { ...ch.done, ...Object.fromEntries(completed.map((id) => [id, now])) }, total: ch.total + completed.length };
-          set({ goal, challenges: ch });
+          const wins = newMilestones.length || completed.length ? { milestones: newMilestones, completed } : st.celebrate;
+          set({ goal, challenges: ch, celebrate: wins });
           return { milestones: newMilestones, completed };
         },
+        celebrate: null,
+        dismissCelebrate: () => set({ celebrate: null }),
         resetGoal: (now) => {
           const st = get();
           if (st.profile) set({ goal: createGoal(st.profile, st.bodyLogs, st.sessions, now) });

@@ -79,6 +79,9 @@ export function FoodScreen() {
             <Text variant="caption" muted accessibilityLabel={`${today.kcal} of about ${target.kcal} calories`}>
               {today.kcal} / ~{target.kcal} kcal (estimate)
             </Text>
+            <Text variant="caption" muted>
+              {today.kcal} eaten · {burned.kcal} burned ({burned.source === 'health' ? 'Health Connect' : 'workouts'}) · {Math.max(0, target.kcal - today.kcal)} left
+            </Text>
             <View style={{ height: 6, borderRadius: 3, backgroundColor: t.color.surfaceRaised }}>
               <View style={{ height: 6, borderRadius: 3, width: `${Math.min(100, (today.kcal / target.kcal) * 100)}%`, backgroundColor: t.color.textMuted }} />
             </View>

@@ -7,9 +7,11 @@ import { BUILDS } from '@/domain/body';
 import { prescribeSession } from '@/domain/prescription';
 import { backupDue, checkInDue, lowEnergy } from '@/domain/progress';
 import { factOfDay } from '@/domain/facts/engine';
-import { dayTotals } from '@/domain/food';
-import { foodTargets } from '@/domain/nutrition';
 import { useToday } from '@/ui/useToday';
+import { FoodRings } from './FoodRings';
+import { GoalCard } from '@/features/goals/GoalCard';
+import { Celebration } from '@/features/goals/Celebration';
+import { useGoalRefresh } from '@/features/goals/useGoalRefresh';
 import { nextRoutineDay, weekdayIndex } from '@/domain/schedule';
 import { HOME_GYM } from '@/domain/catalog';
 import { preferredGymId } from '../schedule/preferredGym';
@@ -44,8 +46,8 @@ export function HomeScreen() {
   const facts = useAppStore((s) => s.facts);
   const lastBackupAt = useAppStore((s) => s.settings.lastBackupAt);
   const todayFact = useAppStore((s) => s.todayFact);
-  const food = useAppStore((s) => s.food);
   const today = useToday();
+  useGoalRefresh();
   const u = unitsFor(units);
   const [nowMs] = useState(() => Date.now());
   const now = new Date(nowMs);
@@ -128,19 +130,9 @@ export function HomeScreen() {
         <StatTile label="This week" value={u.volume(stats.volume)} delta="lifted" tone="primary" />
       </View>
 
-      {profile ? (() => {
-        const goal = foodTargets(profile, 0, food.targets, today).protein;
-        const got = dayTotals(food.entries, today).protein;
-        return (
-          <Card onPress={() => router.push('/food')} accessibilityLabel={`Protein today: ${got} of ${goal} grams. Open food`}>
-            <Text variant="label" muted>Protein today</Text>
-            <Text variant="h2">{got} / {goal} g</Text>
-            <View style={{ height: 6, borderRadius: 3, backgroundColor: t.color.surfaceRaised }}>
-              <View style={{ height: 6, borderRadius: 3, width: `${Math.min(100, (got / goal) * 100)}%`, backgroundColor: t.color.primary }} />
-            </View>
-          </Card>
-        );
-      })() : null}
+      <Celebration />
+      <FoodRings today={today} />
+      <GoalCard now={today.getTime()} />
 
       <Card>
         <Text variant="label" color={t.color.accent}>Did you know?</Text>
