@@ -33,11 +33,14 @@ function qty(s: string): number {
 }
 
 function ingredient(line: string): Ingredient | null {
+  if (line.length > 200) return null;
   const make = (name: string, q: string, unit?: string): Ingredient | null => {
     const n = name.trim().replace(/[.,;]+$/, '');
     if (!/\p{L}/u.test(n)) return null;
     const amount = qty(q);
+    if (!Number.isFinite(amount) || amount <= 0) return null;
     const u = unit?.toLowerCase();
+    if (!u && amount > 20) return { line, name: n, grams: Math.round(amount) }; // "200 chicken" means grams, not 200 chickens
     return u && UNITS[u] ? { line, name: n, grams: Math.round(amount * UNITS[u]) } : { line, name: n, count: amount };
   };
   const a = line.match(AMOUNT_FIRST);
@@ -56,7 +59,7 @@ function splitLead(part: string): string[] {
   return ingredient(rest) ? [part.slice(0, m.index).trim(), rest] : [part];
 }
 
-const clean = (s: string) => s.replace(/#[\p{L}\p{N}_]+/gu, '').replace(/@[\w.]+/g, '').replace(/^[^\p{L}\p{N}½¼¾⅓⅔]+/u, '').trim();
+const clean = (s: string) => s.replace(/\s+/g, ' ').replace(/(\d),(\d)/g, '$1.$2').replace(/#[\p{L}\p{N}_]+/gu, '').replace(/@[\w.]+/g, '').replace(/^[^\p{L}\p{N}½¼¾⅓⅔]+/u, '').trim();
 
 export function parseCaption(text: string): ParsedCaption {
   const lines = text.split(/\r?\n/).map(clean).filter(Boolean);

@@ -1,6 +1,6 @@
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Linking, View } from 'react-native';
 
 import { lookupBarcode, type Draft } from '@/domain/off';
@@ -21,9 +21,11 @@ export function ScanScreen() {
   const [code, setCode] = useState<string | null>(null);
   const [form, setForm] = useState<{ why: keyof typeof MESSAGES; name: string; protein: string; kcal: string; serving: string } | null>(null);
 
-  const go = (f: Food) => router.navigate({ pathname: '/food', params: { pick: f.id } });
+  const busy = useRef(false); // camera can fire several events before a re-render
+  const go = (f: Food) => router.dismissTo({ pathname: '/food', params: { pick: f.id, at: String(Date.now()) } });
   const onScan = async (data: string) => {
-    if (code) return;
+    if (busy.current) return;
+    busy.current = true;
     setCode(data);
     const st = useAppStore.getState();
     const cached = st.food.foods.find((f) => f.barcode === data);
@@ -54,7 +56,7 @@ export function ScanScreen() {
         <TextField label="Calories per 100 g" value={form.kcal} onChangeText={(kcal) => setForm({ ...form, kcal })} keyboardType="decimal-pad" hint="kcal, not kJ (kJ ÷ 4.2)" />
         <TextField label="Serving size in grams (optional)" value={form.serving} onChangeText={(serving) => setForm({ ...form, serving })} keyboardType="decimal-pad" />
         <Button label="Save food" size="lg" onPress={save} disabled={!form.name.trim() || parseDecimal(form.protein) === null || parseDecimal(form.kcal) === null} />
-        <Button label="Scan again" variant="ghost" onPress={() => { setForm(null); setCode(null); }} />
+        <Button label="Scan again" variant="ghost" onPress={() => { setForm(null); setCode(null); busy.current = false; }} />
       </Screen>
     );
   }

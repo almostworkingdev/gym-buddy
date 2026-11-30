@@ -7,6 +7,7 @@ import { foodTargets } from '@/domain/nutrition';
 import type { Food, FoodEntry } from '@/domain/types';
 import { parseDecimal } from '@/domain/units';
 import { useAppStore } from '@/state/useAppStore';
+import { useToday } from '@/ui/useToday';
 import { FoodSearch, num } from './FoodSearch';
 import { Button, Card, Chip, ChipRow, NumberField, ProgressRing, Screen, SectionHeader, Text, TextField, useTheme } from '@/ui';
 
@@ -17,18 +18,19 @@ export function FoodScreen() {
   const gymDays = useAppStore((s) => s.schedule?.gymDays.length ?? 3);
   const food = useAppStore((s) => s.food);
   const { logFood, saveFood, deleteEntry, editEntry } = useAppStore.getState();
-  const [now] = useState(() => new Date());
+  const now = useToday();
   const [query, setQuery] = useState('');
   const [picked, setPicked] = useState<Food | null>(null);
   const [grams, setGrams] = useState<number | null>(null);
   const [quick, setQuick] = useState({ protein: '', kcal: '' });
   const [custom, setCustom] = useState<{ name: string; protein: string; kcal: string; serving: string } | null>(null);
   const [editing, setEditing] = useState<{ id: string; grams: number | null } | null>(null);
-  const { pick: pickId } = useLocalSearchParams<{ pick?: string }>();
+  const { pick: pickId, at: pickAt } = useLocalSearchParams<{ pick?: string; at?: string }>();
+  const pickKey = pickId ? `${pickId}@${pickAt ?? ''}` : undefined;
   const [seenPick, setSeenPick] = useState<string | undefined>(undefined);
-  if (pickId !== seenPick) {
-    // Arrived from the barcode scanner: open the scanned food.
-    setSeenPick(pickId);
+  if (pickKey !== seenPick) {
+    // Arrived from the barcode scanner (each scan has a fresh `at`, so re-scanning reopens it).
+    setSeenPick(pickKey);
     const f = pickId ? findFood(pickId, food.foods) : undefined;
     if (f) { setPicked(f); setGrams(f.servingG ?? 100); setCustom(null); }
   }

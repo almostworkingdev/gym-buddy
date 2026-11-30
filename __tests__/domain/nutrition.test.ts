@@ -22,3 +22,7 @@ it('foodTargets: overrides win, otherwise computed from profile and gym days', (
   expect(foodTargets(p, 3, undefined, NOW)).toEqual({ protein: 150, kcal: 3105 });
   expect(foodTargets(p, 3, { protein: 180 }, NOW)).toEqual({ protein: 180, kcal: 3105 });
 });
+
+it('a zero override (bad backup) falls back to automatic', () => {
+  expect(foodTargets(p, 3, { protein: 0, kcal: 0 }, NOW)).toEqual({ protein: 150, kcal: 3105 });
+});

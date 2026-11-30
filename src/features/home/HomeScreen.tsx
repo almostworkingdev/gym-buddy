@@ -9,6 +9,7 @@ import { backupDue, checkInDue, lowEnergy } from '@/domain/progress';
 import { factOfDay } from '@/domain/facts/engine';
 import { dayTotals } from '@/domain/food';
 import { foodTargets } from '@/domain/nutrition';
+import { useToday } from '@/ui/useToday';
 import { nextRoutineDay, weekdayIndex } from '@/domain/schedule';
 import { HOME_GYM } from '@/domain/catalog';
 import { preferredGymId } from '../schedule/preferredGym';
@@ -44,6 +45,7 @@ export function HomeScreen() {
   const lastBackupAt = useAppStore((s) => s.settings.lastBackupAt);
   const todayFact = useAppStore((s) => s.todayFact);
   const food = useAppStore((s) => s.food);
+  const today = useToday();
   const u = unitsFor(units);
   const [nowMs] = useState(() => Date.now());
   const now = new Date(nowMs);
@@ -127,8 +129,8 @@ export function HomeScreen() {
       </View>
 
       {profile ? (() => {
-        const goal = foodTargets(profile, schedule?.gymDays.length ?? 3, food.targets, now).protein;
-        const got = dayTotals(food.entries, now).protein;
+        const goal = foodTargets(profile, schedule?.gymDays.length ?? 3, food.targets, today).protein;
+        const got = dayTotals(food.entries, today).protein;
         return (
           <Card onPress={() => router.push('/food')} accessibilityLabel={`Protein today: ${got} of ${goal} grams. Open food`}>
             <Text variant="label" muted>Protein today</Text>

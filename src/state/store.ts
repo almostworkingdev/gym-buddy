@@ -10,7 +10,7 @@ import { prescribeSession, roundLoad } from '@/domain/prescription';
 import { daysPerWeek, generateRoutine } from '@/domain/program';
 import { adjustTraining, applyProgression, intensityReached, lowerTarget, raiseTarget } from '@/domain/progression';
 import { newId } from '@/domain/units';
-import { entryFor, recipeTotals } from '@/domain/food';
+import { entryFor, findFood, recipeTotals } from '@/domain/food';
 import { nextRoutineDay, suggestGymDays } from '@/domain/schedule';
 import {
   emptyAppData, type AppData, type Exercise, type Gym, type Intensity, type Profile, type RoutineDay, type Schedule,
@@ -211,8 +211,12 @@ export function createAppStore(storage: StateStorage, effects: StoreEffects = {}
         },
         editEntry: (id, grams) => {
           const f = get().food;
-          set({ food: { ...f, entries: f.entries.map((e) => e.id !== id || !e.grams ? e : {
-            ...e, grams, protein: Math.round(e.protein * grams / e.grams * 10) / 10, kcal: Math.round(e.kcal * grams / e.grams),
+          set({ food: { ...f, entries: f.entries.map((e) => {
+            if (e.id !== id || !e.grams) return e;
+            const food = e.foodId ? findFood(e.foodId, f.foods) : undefined;
+            // Recompute from the food when we still have it; scaling rounded numbers drifts.
+            if (food) return { ...entryFor(food, grams, e.at), id: e.id, name: e.name };
+            return { ...e, grams, protein: Math.round(e.protein * grams / e.grams * 10) / 10, kcal: Math.round(e.kcal * grams / e.grams) };
           }) } });
         },
         deleteEntry: (id) => { const f = get().food; set({ food: { ...f, entries: f.entries.filter((e) => e.id !== id) } }); },

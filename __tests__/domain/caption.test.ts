@@ -60,3 +60,12 @@ it('fetchTikTokCaption uses oEmbed and refuses non-TikTok links', async () => {
   await expect(fetchTikTokCaption('https://evil.com/x', f as never)).rejects.toThrow('not-tiktok');
   await expect(fetchTikTokCaption('https://vm.tiktok.com/ZM123/', (async () => ({ ok: false, json: async () => ({}) })) as never)).rejects.toThrow('fetch-failed');
 });
+
+it('review fixes: bare grams, decimal commas, zero/odd amounts, long whitespace', () => {
+  expect(parseCaption('200 chicken breast').ingredients[0]).toMatchObject({ grams: 200 });
+  expect(parseCaption('1,5kg chicken').ingredients[0]).toMatchObject({ name: 'chicken', grams: 1500 });
+  expect(parseCaption('1/0 cup rice\n0 eggs').ingredients).toEqual([]);
+  const t = Date.now();
+  parseCaption(`chicken${' '.repeat(5000)}x\n${'a'.repeat(5000)} 2 g`);
+  expect(Date.now() - t).toBeLessThan(500);
+});

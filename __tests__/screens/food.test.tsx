@@ -72,3 +72,13 @@ it('opens a food handed over by the scanner', async () => {
   await fireEvent.press(screen.getByRole('button', { name: 'Add to today' }));
   expect(useAppStore.getState().food.entries[0]).toMatchObject({ name: 'Scanned bar', grams: 45, protein: 13.5 });
 });
+
+it('re-scanning the same food opens it again', async () => {
+  const f = useAppStore.getState().saveFood({ name: 'Scanned bar', per100: { protein: 30, kcal: 380 }, barcode: '1', source: 'off' });
+  mockParams = { pick: f.id, at: '1' };
+  const r = await renderScreen(<FoodScreen />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Cancel' }));
+  mockParams = { pick: f.id, at: '2' };
+  await r.rerender(<FoodScreen />);
+  expect(screen.getByRole('button', { name: 'Add to today' })).toBeTruthy();
+});

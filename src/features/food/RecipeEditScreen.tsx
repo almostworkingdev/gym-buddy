@@ -50,7 +50,7 @@ export function RecipeEditScreen() {
 
       <SectionHeader title="Ingredients" />
       {p.ingredients || unmatched.length ? <Text muted>Check each match and amount — tap ✕ to drop one, search to swap it.</Text> : null}
-      {draft.caption && !draft.ingredients.length && !unmatched.length ? (
+      {draft.caption !== undefined && !draft.ingredients.length && !unmatched.length ? (
         <Card><Text muted>No amounts found in the caption — add the ingredients below (maybe they’re said in the video).</Text></Card>
       ) : null}
       {unmatched.length ? (

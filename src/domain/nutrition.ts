@@ -20,5 +20,5 @@ export function calorieTarget(p: Profile, gymDays: number, today: Date): number 
 }
 
 export function foodTargets(p: Profile, gymDays: number, overrides: { protein?: number; kcal?: number } | undefined, today: Date) {
-  return { protein: overrides?.protein ?? proteinTarget(p), kcal: overrides?.kcal ?? calorieTarget(p, gymDays, today) };
+  return { protein: overrides?.protein || proteinTarget(p), kcal: overrides?.kcal || calorieTarget(p, gymDays, today) };
 }

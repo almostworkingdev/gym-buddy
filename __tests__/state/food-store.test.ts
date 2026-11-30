@@ -41,3 +41,11 @@ it('setFoodTargets stores overrides; clearing goes back to auto', () => {
   s.getState().setFoodTargets({});
   expect(s.getState().food.targets).toEqual({});
 });
+
+it('editing grams recomputes from the food, not from rounded numbers', () => {
+  const s = createAppStore(mem());
+  const chicken = FOODS.find((f) => f.id === 't-chicken-breast-raw')!;
+  s.getState().logFood(chicken, 1, 1);
+  s.getState().editEntry(s.getState().food.entries[0].id, 200);
+  expect(s.getState().food.entries[0]).toMatchObject({ grams: 200, protein: 46, kcal: 240 });
+});
