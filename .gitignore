@@ -41,7 +41,7 @@ example
 # generated native folders
 /ios
 /android
-android/
+/android/
 ios/
 *.keystore
 credentials/

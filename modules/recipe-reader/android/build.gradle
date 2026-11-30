@@ -1,0 +1,16 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'com.gymbuddy'
+version = '1.0.0'
+
+android {
+  namespace "com.gymbuddy.recipereader"
+}
+
+dependencies {
+  // Bundled Latin text model: works offline, nothing downloaded at runtime.
+  implementation 'com.google.mlkit:text-recognition:16.0.1'
+}
