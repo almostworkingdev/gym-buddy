@@ -11,11 +11,13 @@ import { daysPerWeek, generateRoutine } from '@/domain/program';
 import { adjustTraining, applyProgression, intensityReached, lowerTarget, raiseTarget } from '@/domain/progression';
 import { newId } from '@/domain/units';
 import { entryFor, findFood, recipeTotals } from '@/domain/food';
+import { advanceGoal, createGoal, currentValues, stayStatus } from '@/domain/goals';
+import { challengeDone, dayKey, pickWeek, weekKey } from '@/domain/challenges';
 import { nextRoutineDay, suggestGymDays } from '@/domain/schedule';
 import {
   emptyAppData, type AppData, type Exercise, type Gym, type Intensity, type Profile, type RoutineDay, type Schedule,
   type SessionSummary, type Settings, type Units, type BodyLog, type CheckIn,
-  type Food, type FoodData, type FoodEntry, type Recipe,
+  type Food, type FoodData, type FoodEntry, type Recipe, type ChallengeId,
 } from '@/domain/types';
 
 export interface AppActions {
@@ -54,6 +56,10 @@ export interface AppActions {
   setCheckInDays(d: 7 | 14): void;
   setListenVideos(v: Settings['listenVideos']): void;
   setHealthConnect(on: boolean): void;
+  /** Re-checks the goal and this week's challenges. Returns new milestones and newly completed challenges to celebrate. */
+  refreshGoals(now: number, health?: { steps: number }): { milestones: number[]; completed: ChallengeId[] };
+  /** "Set a new goal": start over from today's numbers. */
+  resetGoal(now: number): void;
   markBackedUp(at: number): void;
   takeFact(tags: FactTag[]): Fact | null;
   todayFact(day: string): Fact;
@@ -72,6 +78,7 @@ export const appData = (s: AppData): AppData => ({
   version: s.version, profile: s.profile, settings: s.settings, gyms: s.gyms, sessions: s.sessions,
   active: s.active, customExercises: s.customExercises, schedule: s.schedule, routine: s.routine,
   targets: s.targets, training: s.training, bodyLogs: s.bodyLogs, facts: s.facts, food: s.food,
+  goal: s.goal, challenges: s.challenges,
 });
 
 export const RECOVERY_PREFIX = `${'gym-buddy-v1'}-recovered-`;
@@ -105,7 +112,8 @@ export function createAppStore(storage: StateStorage, effects: StoreEffects = {}
         completeOnboarding: (p) => set({ profile: p }),
         updateProfile: (patch) => {
           const cur = get().profile;
-          if (cur) set({ profile: { ...cur, ...patch } });
+          // A new build means a new goal (recreated on the next refresh).
+          if (cur) set({ profile: { ...cur, ...patch }, ...(patch.build && patch.build !== cur.build ? { goal: null } : {}) });
         },
         setUnits: (units) => set({ settings: { ...get().settings, units } }),
         setTheme: (theme) => set({ settings: { ...get().settings, theme } }),
@@ -259,6 +267,33 @@ export function createAppStore(storage: StateStorage, effects: StoreEffects = {}
         setCheckInDays: (checkInDays) => set({ settings: { ...get().settings, checkInDays } }),
         setListenVideos: (listenVideos) => set({ settings: { ...get().settings, listenVideos } }),
         setHealthConnect: (healthConnect) => set({ settings: { ...get().settings, healthConnect } }),
+        refreshGoals: (now, health) => {
+          const st = get();
+          const p = st.profile;
+          if (!p) return { milestones: [], completed: [] };
+          const cur = currentValues(p, st.bodyLogs, st.sessions, now);
+          const base = st.goal && st.goal.build === p.build ? st.goal : createGoal(p, st.bodyLogs, st.sessions, now);
+          let { goal, newMilestones } = advanceGoal(base, cur, now);
+          const week = weekKey(new Date(now));
+          if (goal.mode === 'stay' && goal.stayWeek !== week) {
+            goal = { ...goal, stayWeek: week, stayWeeks: stayStatus(goal, cur).inRange ? (goal.stayWeeks ?? 0) + 1 : 0 };
+          }
+          let ch = st.challenges.week === week ? st.challenges
+            : { ...st.challenges, week, done: {}, ids: pickWeek(st.facts.seed, week, { build: p.build, measuring: p.measuringEnabled, health: !!st.settings.healthConnect }) };
+          if (health && health.steps >= 7000) {
+            const today = dayKey(new Date(now));
+            if (!ch.stepDays.includes(today)) ch = { ...ch, stepDays: [...ch.stepDays, today].slice(-60) };
+          }
+          const data = { ...appData(st), goal, challenges: ch };
+          const completed = ch.ids.filter((id) => !ch.done[id] && challengeDone(id, data, week, ch.stepDays));
+          if (completed.length) ch = { ...ch, done: { ...ch.done, ...Object.fromEntries(completed.map((id) => [id, now])) }, total: ch.total + completed.length };
+          set({ goal, challenges: ch });
+          return { milestones: newMilestones, completed };
+        },
+        resetGoal: (now) => {
+          const st = get();
+          if (st.profile) set({ goal: createGoal(st.profile, st.bodyLogs, st.sessions, now) });
+        },
         rebuildForProfile: () => {
           const st = get();
           if (!st.profile) return;

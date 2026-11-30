@@ -150,6 +150,15 @@ export interface Goal {
   stayWeeks?: number;
   stayWeek?: string;
 }
+export type ChallengeId = 'protein5' | 'workouts3' | 'liftPr' | 'measure' | 'kcal5' | 'steps4' | 'workouts4' | 'protein7';
+export interface ChallengeState {
+  week: string; // local Monday, YYYY-MM-DD
+  ids: ChallengeId[];
+  done: Partial<Record<ChallengeId, number>>;
+  total: number;
+  /** Days (YYYY-MM-DD) Health Connect showed 7,000+ steps — a yes/no per day, not the raw counts. */
+  stepDays: string[];
+}
 export interface AppData {
   version: 1;
   profile: Profile | null;
@@ -165,6 +174,8 @@ export interface AppData {
   bodyLogs: BodyLog[]; // newest first
   facts: { seed: number; seen: string[]; today?: { day: string; id: string } };
   food: FoodData;
+  goal: Goal | null;
+  challenges: ChallengeState;
 }
 
 export const emptyAppData: AppData = {
@@ -182,4 +193,6 @@ export const emptyAppData: AppData = {
   bodyLogs: [],
   facts: { seed: 0, seen: [] },
   food: { entries: [], foods: [], recipes: [] },
+  goal: null,
+  challenges: { week: '', ids: [], done: {}, total: 0, stepDays: [] },
 };

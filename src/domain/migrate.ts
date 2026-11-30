@@ -17,6 +17,8 @@ export function withDefaults(d: Saved): AppData {
     bodyLogs: d.bodyLogs ?? [],
     facts: d.facts ?? { seed: newSeed(), seen: [] },
     food: d.food ?? { entries: [], foods: [], recipes: [] },
+    goal: d.goal ?? null,
+    challenges: d.challenges ?? { week: '', ids: [], done: {}, total: 0, stepDays: [] },
     settings: { ...emptyAppData.settings, ...d.settings, checkInDays: d.settings?.checkInDays ?? 7 },
   };
 }
