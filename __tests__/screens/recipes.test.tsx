@@ -52,3 +52,30 @@ it('recipe page logs a portion, opens the video and lists in the box', async () 
   await renderScreen(<RecipesScreen />);
   expect(screen.getByRole('button', { name: /Eggs, 12.6 g protein per portion/ })).toBeTruthy();
 });
+
+it('imports a TikTok caption into the builder for review', async () => {
+  const { ImportRecipeScreen } = jest.requireActual('@/features/food/ImportRecipeScreen');
+  jest.spyOn(globalThis, 'fetch').mockResolvedValue({ ok: true, json: async () => ({ title: 'Protein oats 🔥 50g oats, 30g whey protein, 100g unicornium #gymtok' }) } as Response);
+  await renderScreen(<ImportRecipeScreen />);
+  await fireEvent.changeText(screen.getByLabelText('TikTok link'), 'https://www.tiktok.com/@chef/video/9');
+  await fireEvent.press(screen.getByRole('button', { name: 'Read recipe' }));
+  const call = (router.replace as jest.Mock).mock.calls[0][0];
+  expect(call.pathname).toBe('/recipes/edit');
+  expect(call.params).toMatchObject({ name: 'Protein oats 🔥', link: 'https://www.tiktok.com/@chef/video/9' });
+
+  mockParams = call.params;
+  await renderScreen(<RecipeEditScreen />);
+  expect(screen.getByText('• 100g unicornium')).toBeTruthy();
+  expect(screen.getByText('Caption: “50g oats”')).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: 'Save recipe' }));
+  expect(useAppStore.getState().food.recipes[0]).toMatchObject({ name: 'Protein oats 🔥', caption: expect.stringContaining('50g oats'), link: 'https://www.tiktok.com/@chef/video/9' });
+  expect(useAppStore.getState().food.recipes[0].ingredients).toHaveLength(2);
+});
+
+it('a bad link shows a friendly error', async () => {
+  const { ImportRecipeScreen } = jest.requireActual('@/features/food/ImportRecipeScreen');
+  await renderScreen(<ImportRecipeScreen />);
+  await fireEvent.changeText(screen.getByLabelText('TikTok link'), 'https://example.com/x');
+  await fireEvent.press(screen.getByRole('button', { name: 'Read recipe' }));
+  expect(screen.getByText(/doesn’t look like a TikTok link/)).toBeTruthy();
+});

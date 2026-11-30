@@ -9,12 +9,13 @@ import { useAppStore } from '@/state/useAppStore';
 import { Button, Card, Screen, SectionHeader, Text, TextField, useTheme } from '@/ui';
 import { FoodSearch, num } from './FoodSearch';
 
-type Draft = { name: string; link: string; portions: string; steps: string; ingredients: { foodId: string; grams: string }[]; caption?: string };
+type Draft = { name: string; link: string; portions: string; steps: string; ingredients: { foodId: string; grams: string; line?: string }[]; caption?: string };
 
 /** Params: id (edit), or a prefilled draft from import (name, link, caption, ingredients/steps as JSON). */
 export function RecipeEditScreen() {
   const t = useTheme();
-  const p = useLocalSearchParams<{ id?: string; name?: string; link?: string; caption?: string; ingredients?: string; steps?: string; portions?: string }>();
+  const p = useLocalSearchParams<{ id?: string; name?: string; link?: string; caption?: string; ingredients?: string; steps?: string; portions?: string; unmatched?: string }>();
+  const [unmatched] = useState<string[]>(() => (p.unmatched ? JSON.parse(p.unmatched) : []));
   const foods = useAppStore((s) => s.food.foods);
   const existing = useAppStore((s) => s.food.recipes.find((r) => r.id === p.id));
   const [draft, setDraft] = useState<Draft>(() => existing ? {
@@ -23,7 +24,7 @@ export function RecipeEditScreen() {
   } : {
     name: p.name ?? '', link: p.link ?? '', portions: p.portions ?? '1', caption: p.caption,
     steps: p.steps ? (JSON.parse(p.steps) as string[]).join('\n') : '',
-    ingredients: p.ingredients ? (JSON.parse(p.ingredients) as { foodId: string; grams: number }[]).map((i) => ({ foodId: i.foodId, grams: String(i.grams) })) : [],
+    ingredients: p.ingredients ? (JSON.parse(p.ingredients) as { foodId: string; grams: number; line?: string }[]).map((i) => ({ foodId: i.foodId, grams: String(i.grams), line: i.line })) : [],
   });
   const [query, setQuery] = useState('');
   const set = (patch: Partial<Draft>) => setDraft({ ...draft, ...patch });
@@ -48,13 +49,26 @@ export function RecipeEditScreen() {
       <TextField label="Video link (optional)" value={draft.link} onChangeText={(link) => set({ link })} autoCapitalize="none" keyboardType="url" />
 
       <SectionHeader title="Ingredients" />
+      {p.ingredients || unmatched.length ? <Text muted>Check each match and amount — tap ✕ to drop one, search to swap it.</Text> : null}
+      {draft.caption && !draft.ingredients.length && !unmatched.length ? (
+        <Card><Text muted>No amounts found in the caption — add the ingredients below (maybe they’re said in the video).</Text></Card>
+      ) : null}
+      {unmatched.length ? (
+        <Card>
+          <Text variant="label" muted>Couldn’t match — add these yourself</Text>
+          {unmatched.map((l) => <Text key={l}>• {l}</Text>)}
+        </Card>
+      ) : null}
       {draft.ingredients.map((i, n) => {
         const f = findFood(i.foodId, foods);
         const name = f?.name ?? 'Unknown food';
         return (
           <Card key={`${i.foodId}-${n}`}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: t.space(2) }}>
-              <Text style={{ flex: 1 }}>{name}</Text>
+              <View style={{ flex: 1 }}>
+                <Text>{name}</Text>
+                {i.line ? <Text variant="caption" muted>Caption: “{i.line}”</Text> : null}
+              </View>
               <View style={{ width: 110 }}>
                 <TextField label={`Grams of ${name}`} value={i.grams} keyboardType="decimal-pad"
                   onChangeText={(grams) => set({ ingredients: draft.ingredients.map((x, k) => (k === n ? { ...x, grams } : x)) })} />
