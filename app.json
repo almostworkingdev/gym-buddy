@@ -59,6 +59,11 @@
         }
       ],
       [
+        "expo-build-properties",
+        { "android": { "minSdkVersion": 26 } }
+      ],
+      "react-native-health-connect",
+      [
         "expo-splash-screen",
         {
           "backgroundColor": "#0E0F12",

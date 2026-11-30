@@ -9,16 +9,17 @@ import { parseDecimal } from '@/domain/units';
 import { useAppStore } from '@/state/useAppStore';
 import { useToday } from '@/ui/useToday';
 import { FoodSearch, num } from './FoodSearch';
+import { useBurnedToday } from './useBurnedToday';
 import { Button, Card, Chip, ChipRow, NumberField, ProgressRing, Screen, SectionHeader, Text, TextField, useTheme } from '@/ui';
 
 
 export function FoodScreen() {
   const t = useTheme();
   const profile = useAppStore((s) => s.profile);
-  const gymDays = useAppStore((s) => s.schedule?.gymDays.length ?? 3);
   const food = useAppStore((s) => s.food);
   const { logFood, saveFood, deleteEntry, editEntry } = useAppStore.getState();
   const now = useToday();
+  const burned = useBurnedToday(now);
   const [query, setQuery] = useState('');
   const [picked, setPicked] = useState<Food | null>(null);
   const [grams, setGrams] = useState<number | null>(null);
@@ -36,7 +37,7 @@ export function FoodScreen() {
   }
   if (!profile) return null;
 
-  const target = foodTargets(profile, gymDays, food.targets, now);
+  const target = foodTargets(profile, burned.kcal, food.targets, now);
   const today = dayTotals(food.entries, now);
   const start = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
   const todays = food.entries.filter((e) => e.at >= start && e.at < start + 864e5);

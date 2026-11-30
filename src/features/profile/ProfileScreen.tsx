@@ -14,6 +14,7 @@ import { exportBackupFile, pickBackupText } from '@/services/backupIO';
 import { appData } from '@/state/store';
 import { useAppStore } from '@/state/useAppStore';
 import { SpeechModelSetting } from './SpeechModelSetting';
+import { HealthConnectSetting } from './HealthConnectSetting';
 import { confirmRebuild } from './confirmRebuild';
 import { bodyCheck } from '@/domain/bodycheck';
 import { unitsFor } from '@/ui/format';
@@ -32,7 +33,7 @@ export function ProfileScreen() {
   const u = unitsFor(settings.units);
   const [busy, setBusy] = useState(false);
   if (!profile) return null;
-  const targets = foodTargets(profile, state.schedule?.gymDays.length ?? 3, state.food.targets, today);
+  const targets = foodTargets(profile, 0, state.food.targets, today);
 
   const changePlan = (patch: Partial<Pick<Profile, 'build' | 'experience'>>) => { updateProfile(patch); confirmRebuild(); };
   const toggleInjury = (i: InjuryId) =>
@@ -124,10 +125,11 @@ export function ProfileScreen() {
       <Field label="Daily protein target (g)" hint={state.food.targets?.protein ? 'Your own number' : 'Automatic: from your weight and goal'}>
         <NumberField value={targets.protein} onChange={(v) => v !== null && v > 0 && state.setFoodTargets({ ...state.food.targets, protein: Math.round(v) })} step={5} unit="g" accessibilityLabel="Daily protein target" />
       </Field>
-      <Field label="Daily calories (estimate)" hint={state.food.targets?.kcal ? 'Your own number' : 'Automatic: from your body, goal and gym days'}>
+      <Field label="Daily calories before exercise (estimate)" hint={state.food.targets?.kcal ? 'Your own number (exercise isn’t added on top)' : 'Automatic: from your body and goal. Calories you burn are added each day.'}>
         <NumberField value={targets.kcal} onChange={(v) => v !== null && v > 0 && state.setFoodTargets({ ...state.food.targets, kcal: Math.round(v) })} step={50} unit="kcal" accessibilityLabel="Daily calorie target" />
       </Field>
       {state.food.targets?.protein || state.food.targets?.kcal ? <Button label="Use automatic targets" variant="ghost" onPress={() => state.setFoodTargets({})} /> : null}
+      <HealthConnectSetting />
       <SpeechModelSetting />
       <SectionHeader title="Gyms" />
       <Button label={`Manage gyms (${state.gyms.length})`} variant="secondary" onPress={() => router.push('/gyms')} />

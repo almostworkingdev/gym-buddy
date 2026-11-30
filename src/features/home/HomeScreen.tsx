@@ -129,7 +129,7 @@ export function HomeScreen() {
       </View>
 
       {profile ? (() => {
-        const goal = foodTargets(profile, schedule?.gymDays.length ?? 3, food.targets, today).protein;
+        const goal = foodTargets(profile, 0, food.targets, today).protein;
         const got = dayTotals(food.entries, today).protein;
         return (
           <Card onPress={() => router.push('/food')} accessibilityLabel={`Protein today: ${got} of ${goal} grams. Open food`}>

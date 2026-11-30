@@ -10,15 +10,15 @@ export function proteinTarget(p: Profile): number {
   return to5(p.weightKg * PROTEIN_PER_KG[p.build]);
 }
 
-/** Mifflin–St Jeor BMR × activity from gym days, adjusted for build. An estimate. */
-export function calorieTarget(p: Profile, gymDays: number, today: Date): number {
+/** Mifflin–St Jeor BMR × 1.2 (a sitting-still day), adjusted for the goal. Calories burned are added per day. */
+export function baseCalories(p: Profile, today: Date): number {
   const age = ageOn(p.dob, today);
   const years = Number.isFinite(age) ? age : 30;
   const bmr = 10 * p.weightKg + 6.25 * p.heightCm - 5 * years + (p.sex === 'female' ? -161 : 5);
-  const activity = gymDays <= 2 ? 1.375 : gymDays <= 4 ? 1.55 : 1.725;
-  return to5(bmr * activity * KCAL_ADJUST[p.build]);
+  return to5(bmr * 1.2 * KCAL_ADJUST[p.build]);
 }
 
-export function foodTargets(p: Profile, gymDays: number, overrides: { protein?: number; kcal?: number } | undefined, today: Date) {
-  return { protein: overrides?.protein || proteinTarget(p), kcal: overrides?.kcal || calorieTarget(p, gymDays, today) };
+/** Daily targets. Calories = base + what you burned today; your own numbers win. */
+export function foodTargets(p: Profile, burned: number, overrides: { protein?: number; kcal?: number } | undefined, today: Date) {
+  return { protein: overrides?.protein || proteinTarget(p), kcal: overrides?.kcal || to5(baseCalories(p, today) + burned) };
 }

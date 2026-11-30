@@ -53,6 +53,7 @@ export interface AppActions {
   setFoodTargets(t: FoodData['targets']): void;
   setCheckInDays(d: 7 | 14): void;
   setListenVideos(v: Settings['listenVideos']): void;
+  setHealthConnect(on: boolean): void;
   markBackedUp(at: number): void;
   takeFact(tags: FactTag[]): Fact | null;
   todayFact(day: string): Fact;
@@ -257,6 +258,7 @@ export function createAppStore(storage: StateStorage, effects: StoreEffects = {}
         markBackedUp: (lastBackupAt) => set({ settings: { ...get().settings, lastBackupAt } }),
         setCheckInDays: (checkInDays) => set({ settings: { ...get().settings, checkInDays } }),
         setListenVideos: (listenVideos) => set({ settings: { ...get().settings, listenVideos } }),
+        setHealthConnect: (healthConnect) => set({ settings: { ...get().settings, healthConnect } }),
         rebuildForProfile: () => {
           const st = get();
           if (!st.profile) return;
