@@ -1,0 +1,9 @@
+com.gymbuddy.recipereader.recipe-reader-pngs-0 /home/user/gym-buddy/modules/recipe-reader/android/build/generated/res/pngs/release
+com.gymbuddy.recipereader.recipe-reader-updated_navigation_xml-1 /home/user/gym-buddy/modules/recipe-reader/android/build/generated/updated_navigation_xml/release
+com.gymbuddy.recipereader.recipe-reader-mergeReleaseResources-2 /home/user/gym-buddy/modules/recipe-reader/android/build/intermediates/incremental/release/mergeReleaseResources/merged.dir
+com.gymbuddy.recipereader.recipe-reader-mergeReleaseResources-3 /home/user/gym-buddy/modules/recipe-reader/android/build/intermediates/incremental/release/mergeReleaseResources/stripped.dir
+com.gymbuddy.recipereader.recipe-reader-release-4 /home/user/gym-buddy/modules/recipe-reader/android/build/intermediates/merged_res/release/mergeReleaseResources
+com.gymbuddy.recipereader.recipe-reader-release-5 /home/user/gym-buddy/modules/recipe-reader/android/build/intermediates/packaged_res/release/packageReleaseResources
+com.gymbuddy.recipereader.recipe-reader-main-6 /home/user/gym-buddy/modules/recipe-reader/android/src/main/res
+com.gymbuddy.recipereader.recipe-reader-release-7 /home/user/gym-buddy/modules/recipe-reader/android/src/release/res
+gradleHome-0 /root/.gradle
