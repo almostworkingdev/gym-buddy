@@ -14,6 +14,8 @@ import { exportBackupFile, pickBackupText } from '@/services/backupIO';
 import { appData } from '@/state/store';
 import { useAppStore } from '@/state/useAppStore';
 import { SpeechModelSetting } from './SpeechModelSetting';
+import { confirmRebuild } from './confirmRebuild';
+import { bodyCheck } from '@/domain/bodycheck';
 import { unitsFor } from '@/ui/format';
 import { Button, Card, Chip, ChipRow, Field, NumberField, Screen, SectionHeader, Text, TextField, useTheme } from '@/ui';
 
@@ -32,13 +34,7 @@ export function ProfileScreen() {
   if (!profile) return null;
   const targets = foodTargets(profile, state.schedule?.gymDays.length ?? 3, state.food.targets, today);
 
-  const changePlan = (patch: Partial<Pick<Profile, 'build' | 'experience'>>) => {
-    updateProfile(patch);
-    if (!state.routine) return;
-    const body = 'Your routine was built for your old goal. Rebuild it to match? Your history and weights stay.';
-    if (Platform.OS === 'web') { if (globalThis.confirm?.(body) ?? true) state.rebuildForProfile(); return; }
-    Alert.alert('Rebuild your routine?', body, [{ text: 'Keep current', style: 'cancel' }, { text: 'Rebuild', onPress: () => state.rebuildForProfile() }]);
-  };
+  const changePlan = (patch: Partial<Pick<Profile, 'build' | 'experience'>>) => { updateProfile(patch); confirmRebuild(); };
   const toggleInjury = (i: InjuryId) =>
     updateProfile({ injuries: profile.injuries.includes(i) ? profile.injuries.filter((x) => x !== i) : [...profile.injuries, i] });
 
@@ -77,6 +73,19 @@ export function ProfileScreen() {
           <View style={{ flex: 1 }}><Text variant="caption" muted>Build</Text><Text variant="h2" numberOfLines={1}>{BUILDS[profile.build].name}</Text></View>
         </View>
       </Card>
+
+      {(() => {
+        const c = bodyCheck(profile, state.bodyLogs);
+        return (
+          <Card onPress={() => router.push('/body-check')} accessibilityLabel="Body check">
+            <Text variant="label" muted>Your build (estimate)</Text>
+            {c.rough
+              ? <Text>Rough read from BMI only. Tap to add a waist and neck measurement for a real read.</Text>
+              : <Text>Body fat ~{c.bodyFat}% · muscle (FFMI) {c.ffmi}{c.waistToHeight !== null ? ` · waist/height ${c.waistToHeight}` : ''}</Text>}
+            <Text variant="caption" muted>Body check →</Text>
+          </Card>
+        );
+      })()}
 
       <SectionHeader title="You" />
       <TextField label="Name" value={profile.name} onChangeText={(name) => updateProfile({ name })} />

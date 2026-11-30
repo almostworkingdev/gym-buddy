@@ -2,7 +2,8 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { BUILDS, EXPERIENCE, bmi, bmiCategory, isAdult, suggestBuild } from '@/domain/body';
+import { BUILDS, EXPERIENCE, isAdult } from '@/domain/body';
+import { BodyCheckForm, checkWith, type Tape } from '@/features/profile/BodyCheckForm';
 import { daysPerWeek } from '@/domain/program';
 import { defaultSchedule, suggestGymDays } from '@/domain/schedule';
 import { ScheduleEditor, scheduleValid } from '../schedule/ScheduleEditor';
@@ -12,13 +13,12 @@ import { useAppStore } from '@/state/useAppStore';
 import { unitsFor } from '@/ui/format';
 import { Button, Card, Chip, ChipRow, Field, NumberField, Screen, Text, TextField, useTheme } from '@/ui';
 
-export type Step = 'welcome' | 'you' | 'body' | 'health' | 'week' | 'bmi' | 'build';
-const ORDER: Step[] = ['welcome', 'you', 'body', 'health', 'week', 'bmi', 'build'];
+export type Step = 'welcome' | 'you' | 'body' | 'health' | 'week' | 'check' | 'build';
+const ORDER: Step[] = ['welcome', 'you', 'body', 'health', 'week', 'check', 'build'];
 
 type Draft = Omit<Profile, 'heightCm' | 'weightKg' | 'build'> & { heightCm: number | null; weightKg: number | null; build: BuildId | null };
 const blank: Draft = { name: '', dob: '', sex: 'male', heightCm: null, weightKg: null, experience: 'beginner', injuries: [], build: null, measuringEnabled: false };
 
-const BMI_TEXT = { under: 'Below the healthy range', healthy: 'In the healthy range', over: 'Above the healthy range', obese: 'Well above the healthy range' };
 
 /** Turns "19990615" or "1999-6-15" into "1999-06-15" as the user types. */
 function formatDob(s: string): string {
@@ -36,6 +36,8 @@ export function Onboarding({ initialStep = 'welcome', initialDraft }: { initialS
   const [step, setStep] = useState<Step>(initialStep);
   const [d, setD] = useState<Draft>({ ...blank, ...initialDraft });
   const [week, setWeek] = useState(defaultSchedule);
+  const [tape, setTape] = useState<Tape>({});
+  const addBodyLog = useAppStore((s) => s.addBodyLog);
   const setSchedule = useAppStore((s) => s.setSchedule);
   const generateRoutineFor = useAppStore((s) => s.generateRoutineFor);
   const patch = (p: Partial<Draft>) => setD((x) => ({ ...x, ...p }));
@@ -46,11 +48,15 @@ export function Onboarding({ initialStep = 'welcome', initialDraft }: { initialS
   const dobComplete = /^\d{4}-\d{2}-\d{2}$/.test(d.dob);
   const tooYoung = dobComplete && !isAdult(d.dob, new Date());
   const bodyOk = d.heightCm !== null && d.weightKg !== null && d.heightCm > 100 && d.heightCm < 250 && d.weightKg > 30 && d.weightKg < 300;
-  const suggested = bodyOk ? suggestBuild({ weightKg: d.weightKg!, heightCm: d.heightCm!, experience: d.experience }) : 'general';
+  const asProfile = (): Profile => ({ ...d, heightCm: d.heightCm!, weightKg: d.weightKg!, build: d.build ?? 'general', name: d.name.trim() });
+  const check = bodyOk ? checkWith(asProfile(), tape) : null;
+  const suggested = check?.suggested ?? 'general';
+  const measured = Object.values(tape).some(Boolean);
 
   const finish = () => {
     const build = d.build ?? suggested;
-    complete({ ...d, heightCm: d.heightCm!, weightKg: d.weightKg!, build, name: d.name.trim() });
+    complete({ ...asProfile(), build, measuringEnabled: d.measuringEnabled || measured });
+    if (measured) addBodyLog({ cm: tape });
     const count = daysPerWeek(build, d.experience);
     setSchedule(week.gymDays.length ? week : { ...week, gymDays: suggestGymDays(week.days, count) });
     generateRoutineFor('home');
@@ -169,17 +175,12 @@ export function Onboarding({ initialStep = 'welcome', initialDraft }: { initialS
     );
   }
 
-  if (step === 'bmi') {
-    const value = bmi(d.weightKg!, d.heightCm!);
+  if (step === 'check') {
     return (
-      <Screen title="Your starting point" subtitle={`Step ${idx + 1}`} footer={footer('Choose my build', next)}>
+      <Screen title="Body check" subtitle={`Step ${idx + 1} · optional`} footer={footer(measured ? 'Choose my build' : 'Skip for now', next)}>
         {progress}
-        <Card raised>
-          <Text variant="label" muted>BMI</Text>
-          <Text variant="display" color={t.color.accent}>{value}</Text>
-          <Text>{BMI_TEXT[bmiCategory(value)]}</Text>
-          <Text variant="caption" muted>A rough starting hint only — BMI can’t tell muscle from fat, so a muscular person can read “above”. We combine it with your experience to suggest a build.</Text>
-        </Card>
+        <Text muted>Grab a tape measure. Two quick measurements tell muscle from fat far better than BMI — a lean lifter and an out-of-shape person can have the same BMI.</Text>
+        <BodyCheckForm profile={asProfile()} units={units} tape={tape} onChange={setTape} />
       </Screen>
     );
   }

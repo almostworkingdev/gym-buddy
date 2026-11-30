@@ -4,7 +4,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const file = path.join(__dirname, '..', 'node_modules', 'whisper.rn', 'android', 'build.gradle');
+const file = path.join(process.cwd(), 'node_modules', 'whisper.rn', 'android', 'build.gradle');
 if (fs.existsSync(file)) {
   const src = fs.readFileSync(file, 'utf8');
   const out = src.replace(/^buildscript \{[\s\S]*?\n\}\n/m, '');
