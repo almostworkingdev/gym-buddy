@@ -152,7 +152,7 @@ export function ProfileScreen() {
         Version {Constants.expoConfig?.version ?? ''} · free forever · general fitness guidance, not medical advice.
       </Text>
       <Text variant="caption" muted style={{ textAlign: 'center' }}>
-        Barcode food data from Open Food Facts (openfoodfacts.org), available under the Open Database License. Built-in food values are estimates.
+        Barcode food data from Open Food Facts (openfoodfacts.org), available under the Open Database License. Built-in food values are estimates. Text in screenshots and videos is read with Google ML Kit on your phone. Optional speech model: Whisper by OpenAI via whisper.cpp (MIT licence).
       </Text>
     </Screen>
   );
