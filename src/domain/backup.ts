@@ -64,6 +64,12 @@ const appData = shape({
     cm: optional((x) => isObj(x) && Object.values(x).every(num)),
     checkIn: optional((x) => shape({ skipped: (v) => v === true })(x) || shape({ feel: oneOf('easy', 'right', 'hard'), energy: num, sleep: num })(x)),
   }))),
+  food: optional(shape({
+    entries: arr(shape({ id: str, at: num, foodId: optional(str), recipeId: optional(str), name: str, grams: optional(num), protein: num, kcal: num })),
+    foods: arr(shape({ id: str, name: str, per100: shape({ protein: num, kcal: num, carbs: optional(num), fat: optional(num) }), servingG: optional(num), servingName: optional(str), barcode: optional(str), source: oneOf('table', 'custom', 'off') })),
+    recipes: arr(shape({ id: str, name: str, ingredients: arr(shape({ foodId: str, grams: num })), steps: arr(str), portions: num, link: optional(str), caption: optional(str), createdAt: num })),
+    targets: optional(shape({ protein: optional(num), kcal: optional(num) })),
+  })),
   facts: optional(shape({ seed: num, seen: arr(str), today: optional(shape({ day: str, id: str })) })),
   training: optional(shape({ targetMinutes: num, recent: arr(shape({ ratio: num, wantedMore: bool })) })),
 });

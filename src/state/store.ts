@@ -56,7 +56,7 @@ export const PERSIST_KEY = 'gym-buddy-v1';
 export const appData = (s: AppData): AppData => ({
   version: s.version, profile: s.profile, settings: s.settings, gyms: s.gyms, sessions: s.sessions,
   active: s.active, customExercises: s.customExercises, schedule: s.schedule, routine: s.routine,
-  targets: s.targets, training: s.training, bodyLogs: s.bodyLogs, facts: s.facts,
+  targets: s.targets, training: s.training, bodyLogs: s.bodyLogs, facts: s.facts, food: s.food,
 });
 
 export const RECOVERY_PREFIX = `${'gym-buddy-v1'}-recovered-`;

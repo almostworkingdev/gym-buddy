@@ -105,6 +105,21 @@ export interface BodyLog {
   checkIn?: CheckIn;
 }
 
+/** Nutrients per 100 g. */
+export interface Per100 { protein: number; kcal: number; carbs?: number; fat?: number }
+export interface Food {
+  id: string; name: string; per100: Per100;
+  servingG?: number; servingName?: string; barcode?: string;
+  source: 'table' | 'custom' | 'off';
+}
+/** A logged item. Protein/kcal are a snapshot so later edits to a food don't rewrite history. */
+export interface FoodEntry { id: string; at: number; foodId?: string; recipeId?: string; name: string; grams?: number; protein: number; kcal: number }
+export interface Recipe {
+  id: string; name: string; ingredients: { foodId: string; grams: number }[]; steps: string[];
+  portions: number; link?: string; caption?: string; createdAt: number;
+}
+export interface FoodData { entries: FoodEntry[]; foods: Food[] /* custom + scanned */; recipes: Recipe[]; targets?: { protein?: number; kcal?: number } }
+
 export interface PR { exerciseId: string; kind: 'weight' | 'e1rm' | 'duration' | 'distance'; value: number; }
 export interface SessionSummary {
   trainingMs: number;
@@ -128,6 +143,7 @@ export interface AppData {
   training: Training;
   bodyLogs: BodyLog[]; // newest first
   facts: { seed: number; seen: string[]; today?: { day: string; id: string } };
+  food: FoodData;
 }
 
 export const emptyAppData: AppData = {
@@ -144,4 +160,5 @@ export const emptyAppData: AppData = {
   training: { targetMinutes: 60, recent: [] },
   bodyLogs: [],
   facts: { seed: 0, seen: [] },
+  food: { entries: [], foods: [], recipes: [] },
 };
