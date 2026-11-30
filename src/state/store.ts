@@ -10,10 +10,12 @@ import { prescribeSession, roundLoad } from '@/domain/prescription';
 import { daysPerWeek, generateRoutine } from '@/domain/program';
 import { adjustTraining, applyProgression, intensityReached, lowerTarget, raiseTarget } from '@/domain/progression';
 import { newId } from '@/domain/units';
+import { entryFor, recipeTotals } from '@/domain/food';
 import { nextRoutineDay, suggestGymDays } from '@/domain/schedule';
 import {
   emptyAppData, type AppData, type Exercise, type Gym, type Intensity, type Profile, type RoutineDay, type Schedule,
   type SessionSummary, type Settings, type Units, type BodyLog, type CheckIn,
+  type Food, type FoodData, type FoodEntry, type Recipe,
 } from '@/domain/types';
 
 export interface AppActions {
@@ -38,6 +40,17 @@ export interface AppActions {
   addBodyLog(log: Omit<BodyLog, 'id' | 'at'> & { at?: number }): void;
   submitCheckIn(answer: Exclude<CheckIn, { skipped: true }> | 'skip', body: Pick<BodyLog, 'weightKg' | 'cm'>, now: number): void;
   deleteBodyLog(id: string): void;
+  /** Log a food by grams, or a quick add ({ name, protein, kcal }). */
+  logFood(food: Food | Pick<FoodEntry, 'name' | 'protein' | 'kcal'>, grams?: number, at?: number): void;
+  /** Change the grams of an entry; protein/kcal scale with it. */
+  editEntry(id: string, grams: number): void;
+  deleteEntry(id: string): void;
+  /** Add or update a custom/scanned food; a food with the same barcode is replaced. */
+  saveFood(food: Omit<Food, 'id'> & { id?: string }): Food;
+  saveRecipe(r: Omit<Recipe, 'id' | 'createdAt'> & { id?: string }, now: number): Recipe;
+  deleteRecipe(id: string): void;
+  logRecipePortion(id: string, portions: number, at?: number): void;
+  setFoodTargets(t: FoodData['targets']): void;
   setCheckInDays(d: 7 | 14): void;
   markBackedUp(at: number): void;
   takeFact(tags: FactTag[]): Fact | null;
@@ -191,6 +204,41 @@ export function createAppStore(storage: StateStorage, effects: StoreEffects = {}
           get().addBodyLog({ at: now, ...body, checkIn: answer === 'skip' ? { skipped: true } : answer });
         },
         deleteBodyLog: (id) => set({ bodyLogs: get().bodyLogs.filter((l) => l.id !== id) }),
+        logFood: (food, grams, at = Date.now()) => {
+          const e = 'per100' in food ? entryFor(food, grams ?? food.servingG ?? 100, at) : { ...food, at };
+          const food_ = get().food;
+          set({ food: { ...food_, entries: [{ ...e, id: newId() }, ...food_.entries].sort((a, b) => b.at - a.at) } });
+        },
+        editEntry: (id, grams) => {
+          const f = get().food;
+          set({ food: { ...f, entries: f.entries.map((e) => e.id !== id || !e.grams ? e : {
+            ...e, grams, protein: Math.round(e.protein * grams / e.grams * 10) / 10, kcal: Math.round(e.kcal * grams / e.grams),
+          }) } });
+        },
+        deleteEntry: (id) => { const f = get().food; set({ food: { ...f, entries: f.entries.filter((e) => e.id !== id) } }); },
+        saveFood: (food) => {
+          const f = get().food;
+          const old = f.foods.find((x) => x.id === food.id || (food.barcode && x.barcode === food.barcode));
+          const saved: Food = { ...food, id: old?.id ?? food.id ?? `c-${newId()}` };
+          set({ food: { ...f, foods: old ? f.foods.map((x) => (x === old ? saved : x)) : [...f.foods, saved] } });
+          return saved;
+        },
+        saveRecipe: (r, now) => {
+          const f = get().food;
+          const old = f.recipes.find((x) => x.id === r.id);
+          const saved: Recipe = { ...r, id: old?.id ?? `r-${newId()}`, createdAt: old?.createdAt ?? now };
+          set({ food: { ...f, recipes: old ? f.recipes.map((x) => (x === old ? saved : x)) : [saved, ...f.recipes] } });
+          return saved;
+        },
+        deleteRecipe: (id) => { const f = get().food; set({ food: { ...f, recipes: f.recipes.filter((r) => r.id !== id) } }); },
+        logRecipePortion: (id, portions, at = Date.now()) => {
+          const f = get().food;
+          const r = f.recipes.find((x) => x.id === id);
+          if (!r) return;
+          const p = recipeTotals(r, f.foods).perPortion;
+          set({ food: { ...f, entries: [{ id: newId(), at, recipeId: id, name: r.name, protein: Math.round(p.protein * portions * 10) / 10, kcal: Math.round(p.kcal * portions) }, ...f.entries].sort((a, b) => b.at - a.at) } });
+        },
+        setFoodTargets: (targets) => set({ food: { ...get().food, targets } }),
         takeFact: (tags) => {
           const r = nextFact(get().facts, tags);
           if (r) set({ facts: r.state });
