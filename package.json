@@ -67,7 +67,7 @@
     "apk": "scripts/build-apk.sh",
     "aab": "scripts/build-aab.sh",
     "web:build": "scripts/build-web.sh",
-    "postinstall": "node scripts/patch-whisper.js"
+    "postinstall": "node scripts/patch-native-builds.js"
   },
   "private": true,
   "jest": {
