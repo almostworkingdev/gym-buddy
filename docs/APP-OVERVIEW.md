@@ -1,0 +1,25 @@
+# Gym Buddy — app overview
+
+Free Android gym app (v1.4.0). No ads, no paywalls, no account, no server — all data stays on the phone. Also builds as an installable web app for iPhone (Add to Home Screen, works offline).
+
+## What it does
+- **Onboarding (18+):** name, body stats, experience, injuries, your work week → suggests a build (Cut, Lean & toned, Build muscle, Get stronger, General fitness).
+- **Your week:** office/home/off days → suggests gym days (e.g. office days = rest). Optional gym-day reminders.
+- **Routine:** weekly plan built from build, experience, injuries and gym equipment (full body / upper-lower / push-pull-legs). Editable. Rebuilds when goal/experience changes.
+- **Gyms:** multiple gyms with equipment checklists (with "what is this?" notes). GPS suggests which saved gym you're at.
+- **Workouts:** pick Easy / Medium / Hard / Build-up (starts easy, ramps up, reveals how far you went). Sets prefilled with targets; rest timer vibrates with screen off; "Machine taken" (swap / do later / wait), "I've still got more", "I'm done". Freestyle workouts too.
+- **Progression:** hit all reps → weight goes up next time; miss twice → drops 10%; "Too heavy" button.
+- **How-to guides:** every exercise has setup, form tips, common mistakes, "stop if" warning.
+- **Progress tab:** weight chart, measurements, US Navy body-fat estimate, progress photos (Android), strength (est. 1RM) charts, weekly streak.
+- **Weekly check-in:** weight, how training felt (too easy / right / too hard adjusts targets), energy & sleep.
+- **Facts:** 257 training/nutrition/legend facts — fact of the day on Home, one per exercise during rests, no repeats.
+- **Backup:** export/restore a file; Android auto-backup.
+- **Profile:** units (kg/lb), theme, privacy policy, Ko-fi support link (ko-fi.com/awlabs).
+
+## Tech
+React Native + Expo SDK 58, TypeScript, Expo Router, Zustand (persisted on-device). ~270 Jest tests. Signed APK via Gradle; `npm run aab` for Play Store, `npm run web:build` for the iPhone web app.
+
+## Not done yet / planned
+- Exercise pictures (parked — current look rejected; tools in `tools/art/`).
+- Food tracker (in design): protein-first, barcode scan (Open Food Facts), ingredient search, recipe box from TikTok links (reads captions), photo scan later.
+- Public download page + hosted privacy policy (waiting on a GitHub org), Play Store release (12 testers × 14 days first), more facts (~1,000 goal).
