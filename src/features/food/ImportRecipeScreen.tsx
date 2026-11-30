@@ -1,5 +1,5 @@
-import { router } from 'expo-router';
-import { useState } from 'react';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
 import { Platform } from 'react-native';
 
 import { captionToDraft, fetchTikTokCaption, parseCaption } from '@/domain/caption';
@@ -12,8 +12,9 @@ const ERRORS: Record<string, string> = {
 };
 
 export function ImportRecipeScreen() {
-  const [link, setLink] = useState('');
-  const [caption, setCaption] = useState('');
+  const p = useLocalSearchParams<{ link?: string; caption?: string; auto?: string }>();
+  const [link, setLink] = useState(p.link ?? '');
+  const [caption, setCaption] = useState(p.caption ?? '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const web = Platform.OS === 'web';
@@ -38,6 +39,12 @@ export function ImportRecipeScreen() {
       setBusy(false);
     }
   };
+
+  // Shared from another app: read straight away, once.
+  const autoRan = useRef(false);
+  useEffect(() => {
+    if (p.auto && !autoRan.current) { autoRan.current = true; void read(); }
+  });
 
   return (
     <Screen title="Import recipe" subtitle="From TikTok">

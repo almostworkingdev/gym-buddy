@@ -52,6 +52,7 @@ export interface AppActions {
   logRecipePortion(id: string, portions: number, at?: number): void;
   setFoodTargets(t: FoodData['targets']): void;
   setCheckInDays(d: 7 | 14): void;
+  setListenVideos(v: Settings['listenVideos']): void;
   markBackedUp(at: number): void;
   takeFact(tags: FactTag[]): Fact | null;
   todayFact(day: string): Fact;
@@ -255,6 +256,7 @@ export function createAppStore(storage: StateStorage, effects: StoreEffects = {}
         },
         markBackedUp: (lastBackupAt) => set({ settings: { ...get().settings, lastBackupAt } }),
         setCheckInDays: (checkInDays) => set({ settings: { ...get().settings, checkInDays } }),
+        setListenVideos: (listenVideos) => set({ settings: { ...get().settings, listenVideos } }),
         rebuildForProfile: () => {
           const st = get();
           if (!st.profile) return;

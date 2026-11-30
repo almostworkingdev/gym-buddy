@@ -22,7 +22,9 @@ export interface Profile {
   build: BuildId;
   measuringEnabled: boolean;
 }
-export interface Settings { units: Units; theme: 'dark' | 'light' | 'system'; checkInDays?: 7 | 14; lastBackupAt?: number }
+export interface Settings { units: Units; theme: 'dark' | 'light' | 'system'; checkInDays?: 7 | 14; lastBackupAt?: number;
+  /** Listen to shared recipe videos with the optional speech model: undefined = ask, 'off' = don't ask. */
+  listenVideos?: 'on' | 'off' }
 export interface Gym {
   id: string;
   name: string;

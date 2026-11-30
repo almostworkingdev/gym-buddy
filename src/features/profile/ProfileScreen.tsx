@@ -13,6 +13,7 @@ import type { BuildId, Experience, InjuryId, Profile } from '@/domain/types';
 import { exportBackupFile, pickBackupText } from '@/services/backupIO';
 import { appData } from '@/state/store';
 import { useAppStore } from '@/state/useAppStore';
+import { SpeechModelSetting } from './SpeechModelSetting';
 import { unitsFor } from '@/ui/format';
 import { Button, Card, Chip, ChipRow, Field, NumberField, Screen, SectionHeader, Text, TextField, useTheme } from '@/ui';
 
@@ -118,6 +119,7 @@ export function ProfileScreen() {
         <NumberField value={targets.kcal} onChange={(v) => v !== null && v > 0 && state.setFoodTargets({ ...state.food.targets, kcal: Math.round(v) })} step={50} unit="kcal" accessibilityLabel="Daily calorie target" />
       </Field>
       {state.food.targets?.protein || state.food.targets?.kcal ? <Button label="Use automatic targets" variant="ghost" onPress={() => state.setFoodTargets({})} /> : null}
+      <SpeechModelSetting />
       <SectionHeader title="Gyms" />
       <Button label={`Manage gyms (${state.gyms.length})`} variant="secondary" onPress={() => router.push('/gyms')} />
 
