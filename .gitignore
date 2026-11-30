@@ -50,3 +50,4 @@ dist/
 dist-web/
 .superpowers/
 
+modules/*/android/build/
