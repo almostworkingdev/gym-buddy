@@ -3,14 +3,13 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { dayTotals, entryFor } from '@/domain/food';
-import { searchFoods } from '@/domain/foods';
 import { foodTargets } from '@/domain/nutrition';
 import type { Food, FoodEntry } from '@/domain/types';
 import { parseDecimal } from '@/domain/units';
 import { useAppStore } from '@/state/useAppStore';
+import { FoodSearch, num } from './FoodSearch';
 import { Button, Card, Chip, ChipRow, NumberField, ProgressRing, Screen, SectionHeader, Text, TextField, useTheme } from '@/ui';
 
-const num = (n: number) => String(Math.round(n * 10) / 10);
 
 export function FoodScreen() {
   const t = useTheme();
@@ -31,7 +30,6 @@ export function FoodScreen() {
   const today = dayTotals(food.entries, now);
   const start = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
   const todays = food.entries.filter((e) => e.at >= start && e.at < start + 864e5);
-  const results = picked || custom ? [] : searchFoods(query, food.foods, 12);
 
   const pick = (f: Food) => { setPicked(f); setGrams(f.servingG ?? 100); };
   const add = () => {
@@ -111,13 +109,7 @@ export function FoodScreen() {
         </Card>
       ) : (
         <>
-          <TextField label="Search foods" value={query} onChangeText={setQuery} placeholder="e.g. chicken, pap, biltong" autoCorrect={false} />
-          {results.map((f) => (
-            <Card key={f.id} onPress={() => pick(f)} accessibilityLabel={`${f.name}, ${num(f.per100.protein)} g protein per 100 g`}>
-              <Text>{f.name}</Text>
-              <Text variant="caption" muted>{num(f.per100.protein)} g protein · {f.per100.kcal} kcal per 100 g{f.source !== 'table' ? ' · yours' : ''}</Text>
-            </Card>
-          ))}
+          <FoodSearch label="Search foods" query={query} onQuery={setQuery} own={food.foods} onPick={pick} />
           {query.trim() ? (
             <Button variant="ghost" label={`Save “${query.trim()}” as your own food`} onPress={() => setCustom({ name: query.trim(), protein: '', kcal: '', serving: '' })} />
           ) : null}

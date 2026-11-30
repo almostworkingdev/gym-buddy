@@ -47,7 +47,7 @@ export interface AppActions {
   deleteEntry(id: string): void;
   /** Add or update a custom/scanned food; a food with the same barcode is replaced. */
   saveFood(food: Omit<Food, 'id'> & { id?: string }): Food;
-  saveRecipe(r: Omit<Recipe, 'id' | 'createdAt'> & { id?: string }, now: number): Recipe;
+  saveRecipe(r: Omit<Recipe, 'id' | 'createdAt'> & { id?: string }, now?: number): Recipe;
   deleteRecipe(id: string): void;
   logRecipePortion(id: string, portions: number, at?: number): void;
   setFoodTargets(t: FoodData['targets']): void;
@@ -223,7 +223,7 @@ export function createAppStore(storage: StateStorage, effects: StoreEffects = {}
           set({ food: { ...f, foods: old ? f.foods.map((x) => (x === old ? saved : x)) : [...f.foods, saved] } });
           return saved;
         },
-        saveRecipe: (r, now) => {
+        saveRecipe: (r, now = Date.now()) => {
           const f = get().food;
           const old = f.recipes.find((x) => x.id === r.id);
           const saved: Recipe = { ...r, id: old?.id ?? `r-${newId()}`, createdAt: old?.createdAt ?? now };
