@@ -24,6 +24,7 @@ export default function TabsLayout() {
       }}
     >
       <Tabs.Screen name="index" options={{ title: 'Home', tabBarIcon: icon('home') }} />
+      <Tabs.Screen name="food" options={{ title: 'Food', tabBarIcon: icon('restaurant') }} />
       <Tabs.Screen name="progress" options={{ title: 'Progress', tabBarIcon: icon('trending-up') }} />
       <Tabs.Screen name="history" options={{ title: 'History', tabBarIcon: icon('stats-chart') }} />
       <Tabs.Screen name="profile" options={{ title: 'Profile', tabBarIcon: icon('person-circle') }} />

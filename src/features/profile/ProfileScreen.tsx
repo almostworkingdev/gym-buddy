@@ -8,6 +8,7 @@ import { SUPPORT_URL } from '@/config';
 import { backupFileName, BACKUP_MESSAGES, parseBackup, serializeBackup } from '@/domain/backup';
 import { BUILDS, EXPERIENCE, bmi } from '@/domain/body';
 import { INJURIES } from '@/domain/catalog';
+import { foodTargets } from '@/domain/nutrition';
 import type { BuildId, Experience, InjuryId, Profile } from '@/domain/types';
 import { exportBackupFile, pickBackupText } from '@/services/backupIO';
 import { appData } from '@/state/store';
@@ -24,9 +25,11 @@ export function ProfileScreen() {
   const t = useTheme();
   const state = useAppStore();
   const { profile, settings, updateProfile, setUnits, setTheme, replaceAll } = state;
+  const [today] = useState(() => new Date());
   const u = unitsFor(settings.units);
   const [busy, setBusy] = useState(false);
   if (!profile) return null;
+  const targets = foodTargets(profile, state.schedule?.gymDays.length ?? 3, state.food.targets, today);
 
   const changePlan = (patch: Partial<Pick<Profile, 'build' | 'experience'>>) => {
     updateProfile(patch);
@@ -107,6 +110,14 @@ export function ProfileScreen() {
           <Chip label="Every 2 weeks" selected={settings.checkInDays === 14} onPress={() => state.setCheckInDays(14)} />
         </ChipRow>
       </Field>
+      <SectionHeader title="Food" />
+      <Field label="Daily protein target (g)" hint={state.food.targets?.protein ? 'Your own number' : 'Automatic: from your weight and goal'}>
+        <NumberField value={targets.protein} onChange={(v) => v !== null && v > 0 && state.setFoodTargets({ ...state.food.targets, protein: Math.round(v) })} step={5} unit="g" accessibilityLabel="Daily protein target" />
+      </Field>
+      <Field label="Daily calories (estimate)" hint={state.food.targets?.kcal ? 'Your own number' : 'Automatic: from your body, goal and gym days'}>
+        <NumberField value={targets.kcal} onChange={(v) => v !== null && v > 0 && state.setFoodTargets({ ...state.food.targets, kcal: Math.round(v) })} step={50} unit="kcal" accessibilityLabel="Daily calorie target" />
+      </Field>
+      {state.food.targets?.protein || state.food.targets?.kcal ? <Button label="Use automatic targets" variant="ghost" onPress={() => state.setFoodTargets({})} /> : null}
       <SectionHeader title="Gyms" />
       <Button label={`Manage gyms (${state.gyms.length})`} variant="secondary" onPress={() => router.push('/gyms')} />
 

@@ -18,3 +18,7 @@ export function calorieTarget(p: Profile, gymDays: number, today: Date): number 
   const activity = gymDays <= 2 ? 1.375 : gymDays <= 4 ? 1.55 : 1.725;
   return to5(bmr * activity * KCAL_ADJUST[p.build]);
 }
+
+export function foodTargets(p: Profile, gymDays: number, overrides: { protein?: number; kcal?: number } | undefined, today: Date) {
+  return { protein: overrides?.protein ?? proteinTarget(p), kcal: overrides?.kcal ?? calorieTarget(p, gymDays, today) };
+}
