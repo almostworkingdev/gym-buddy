@@ -17,6 +17,7 @@ import { SpeechModelSetting } from './SpeechModelSetting';
 import { HealthConnectSetting } from './HealthConnectSetting';
 import { confirmRebuild } from './confirmRebuild';
 import { bodyCheck } from '@/domain/bodycheck';
+import { comebackWeek } from '@/domain/warmup';
 import { unitsFor } from '@/ui/format';
 import { Button, Card, Chip, ChipRow, Field, NumberField, Screen, SectionHeader, Text, TextField, useTheme } from '@/ui';
 
@@ -115,6 +116,11 @@ export function ProfileScreen() {
       <SectionHeader title="Training" />
       <Button label="Your week" variant="secondary" onPress={() => router.push('/schedule')} />
       <Button label="Your routine" variant="secondary" onPress={() => router.push('/routine')} />
+      <Field label="Easing back in" hint={comebackWeek(state.training.comeback, today.getTime()) ? `On: week ${comebackWeek(state.training.comeback, today.getTime())} of 2 — lighter weights, then back to normal.` : 'Coming back after a break? Two lighter weeks so the first sessions don’t flatten you. Starts by itself after 14 days off.'}>
+        <ChipRow>
+          <Chip label="Ease me back in" selected={!!comebackWeek(state.training.comeback, today.getTime())} onPress={() => state.setComeback(!comebackWeek(state.training.comeback, today.getTime()), Date.now())} />
+        </ChipRow>
+      </Field>
       <Field label="Check-in">
         <ChipRow>
           <Chip label="Every week" selected={(settings.checkInDays ?? 7) === 7} onPress={() => state.setCheckInDays(7)} />

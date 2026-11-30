@@ -73,7 +73,7 @@ const appData = shape({
   goal: optional((x) => x === null || shape({ build: str, sex: str, startedAt: num, parts: arr(shape({ key: str, start: nullable(num), target: num, lowerIsBetter: bool })), stage: num, mode: oneOf('goal', 'stay'), milestones: arr(num) })(x)),
   challenges: optional(shape({ week: str, ids: arr(str), done: (x) => isObj(x) && Object.values(x).every(num), total: num, stepDays: arr(str), kcalDays: optional(arr(str)) })),
   facts: optional(shape({ seed: num, seen: arr(str), today: optional(shape({ day: str, id: str })) })),
-  training: optional(shape({ targetMinutes: num, recent: arr(shape({ ratio: num, wantedMore: bool })) })),
+  training: optional(shape({ targetMinutes: num, recent: arr(shape({ ratio: num, wantedMore: bool })), comeback: optional(shape({ startedAt: num })) })),
 });
 
 export function parseBackup(text: string): ParseResult {

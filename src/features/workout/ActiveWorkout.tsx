@@ -13,6 +13,7 @@ import { restController, useRest } from '@/services/restController';
 import { DEFAULT_REST_SEC } from '@/services/restTimer';
 import type { Exercise } from '@/domain/types';
 import { GuideCard } from './GuideCard';
+import { WarmupSets } from './WarmupSets';
 import { MachineTakenSheet } from './MachineTakenSheet';
 import { clock, unitsFor } from '@/ui/format';
 import { Button, Card, EmptyState, Screen, Text, useTheme } from '@/ui';
@@ -72,6 +73,7 @@ export function ActiveWorkout() {
   const gym = gyms.find((g) => g.id === active.gymId) ?? HOME_GYM;
   const injuries = profile?.injuries ?? [];
   const inSession = new Set(active.exercises.map((l) => l.exerciseId));
+  const firstLiftId = active.exercises.find((l) => getExercise(l.exerciseId, custom)?.kind === 'strength' && (l.sets[0]?.weightKg ?? 0) > 0)?.id;
 
   const swapOptions = (ex: Exercise): Exercise[] => {
     const here = new Set(availableExercises(gym, injuries, custom).map((e) => e.id));
@@ -179,6 +181,7 @@ export function ActiveWorkout() {
               {targets[ex.id] && ex.kind !== 'cardio' ? <Button label="Too heavy" variant="ghost" accessibilityLabel={`Too heavy: lower ${ex.name}`} onPress={() => lowerTarget(ex.id)} /> : null}
               <Button label="Remove" variant="ghost" accessibilityLabel={`Remove ${ex.name}`} onPress={() => confirm(`Remove ${ex.name}?`, 'Its sets will be dropped from this workout.', 'Remove', () => dispatch({ type: 'removeExercise', logId: log.id }))} />
             </View>
+            {log.id === firstLiftId && !log.sets.some((x) => x.done) ? <WarmupSets workingKg={log.sets[0]?.target?.weightKg ?? log.sets[0]?.weightKg ?? null} units={units} /> : null}
             {howTo === log.id ? <GuideCard exercise={ex} /> : null}
             {taken === log.id ? (
               <MachineTakenSheet

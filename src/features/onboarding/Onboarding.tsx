@@ -37,6 +37,7 @@ export function Onboarding({ initialStep = 'welcome', initialDraft }: { initialS
   const [d, setD] = useState<Draft>({ ...blank, ...initialDraft });
   const [week, setWeek] = useState(defaultSchedule);
   const [tape, setTape] = useState<Tape>({});
+  const [easeIn, setEaseIn] = useState(false);
   const addBodyLog = useAppStore((s) => s.addBodyLog);
   const setSchedule = useAppStore((s) => s.setSchedule);
   const generateRoutineFor = useAppStore((s) => s.generateRoutineFor);
@@ -57,6 +58,7 @@ export function Onboarding({ initialStep = 'welcome', initialDraft }: { initialS
     const build = d.build ?? suggested;
     complete({ ...asProfile(), build, measuringEnabled: d.measuringEnabled || measured });
     if (measured) addBodyLog({ cm: tape });
+    if (easeIn) useAppStore.getState().setComeback(true);
     const count = daysPerWeek(build, d.experience);
     setSchedule(week.gymDays.length ? week : { ...week, gymDays: suggestGymDays(week.days, count) });
     generateRoutineFor('home');
@@ -154,6 +156,12 @@ export function Onboarding({ initialStep = 'welcome', initialDraft }: { initialS
           <Chip label="Nothing — all good" selected={d.injuries.length === 0} onPress={() => patch({ injuries: [] })} />
           {(Object.keys(INJURIES) as InjuryId[]).map((i) => <Chip key={i} label={INJURIES[i]} selected={d.injuries.includes(i)} onPress={() => toggle(i)} />)}
         </ChipRow>
+        <Field label="How active have you been lately?" hint="If it’s been a while, your first two weeks start lighter and build up.">
+          <ChipRow>
+            <Chip label="Training regularly" selected={!easeIn} onPress={() => setEaseIn(false)} />
+            <Chip label="Haven’t trained in a while" selected={easeIn} onPress={() => setEaseIn(true)} />
+          </ChipRow>
+        </Field>
         <Field label="Track body measurements?" hint="Optional. Tape measurements show muscle growth better than the scale. You can change this later.">
           <ChipRow>
             <Chip label="Yes, I’ll measure" selected={d.measuringEnabled} onPress={() => patch({ measuringEnabled: true })} />

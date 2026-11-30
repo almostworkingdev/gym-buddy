@@ -43,12 +43,14 @@ export function estimateMinutes(logs: ExerciseLog[], restSec: number, custom: Ex
 type Args = {
   day: RoutineDay; gym: Gym; profile: Profile; intensity: Intensity;
   targets: Record<string, Target>; training: Training; custom: Exercise[];
+  /** Easing back in: lighter weights / fewer sets (see warmup.ts COMEBACK). */
+  comeback?: { load: number; setDelta: number };
 };
 
-export function prescribeSession({ day, gym, profile, intensity, targets, training, custom }: Args) {
+export function prescribeSession({ day, gym, profile, intensity, targets, training, custom, comeback }: Args) {
   const p = BUILD_PARAMS[profile.build];
   const base = setsFor(profile.build, profile.experience);
-  const setCount = intensity === 'easy' ? Math.max(2, base - 1) : intensity === 'medium' ? base : base + 1;
+  const setCount = Math.max(2, (intensity === 'easy' ? Math.max(2, base - 1) : intensity === 'medium' ? base : base + 1) + (comeback?.setDelta ?? 0));
   const swaps: { from: string; to: string }[] = [];
   const skipped: string[] = [];
   const used = new Set<string>();
@@ -69,7 +71,7 @@ export function prescribeSession({ day, gym, profile, intensity, targets, traini
     if (!ex) continue;
     used.add(id);
     const t = targets[id];
-    const working = ex.kind === 'strength' ? t?.weightKg ?? null : null;
+    const working = ex.kind === 'strength' && t?.weightKg != null ? roundLoad(t.weightKg * (comeback?.load ?? 1)) : null;
     const reps = intensity === 'easy' ? p.repLow : t?.reps ?? p.repTarget;
     const sets = Array.from({ length: setCount }, (_, i) => {
       const factor = intensityFactor(intensity, i, setCount);

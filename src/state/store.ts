@@ -11,6 +11,7 @@ import { daysPerWeek, generateRoutine } from '@/domain/program';
 import { adjustTraining, applyProgression, intensityReached, lowerTarget, raiseTarget } from '@/domain/progression';
 import { newId } from '@/domain/units';
 import { dayTotals, entryFor, findFood, recipeTotals } from '@/domain/food';
+import { COMEBACK, comebackWeek, needsComeback } from '@/domain/warmup';
 import { dayBurn } from '@/domain/burn';
 import { foodTargets } from '@/domain/nutrition';
 import { advanceGoal, createGoal, currentValues, stayStatus } from '@/domain/goals';
@@ -38,6 +39,8 @@ export interface AppActions {
   updateRoutineDay(day: RoutineDay): void;
   startPlannedSession(gymId: string, intensity: Intensity, now: number): { swaps: { from: string; to: string }[]; skipped: string[] };
   lowerExerciseTarget(exerciseId: string): void;
+  /** Easing back in after a break (2 lighter weeks), started by hand or stopped. */
+  setComeback(on: boolean, now?: number): void;
   markWantedMore(): void;
   /** After a goal/experience change: new routine for the same gym; re-suggest gym days unless the user picked them. */
   rebuildForProfile(): void;
@@ -142,7 +145,7 @@ export function createAppStore(storage: StateStorage, effects: StoreEffects = {}
           const done = { ...s, finishedAt: now, ...(plan ? { plan } : {}) };
           const summary = { ...summarizeSession(done, st.sessions, now), ...(reached ? { buildUp: reached } : {}) };
           const patch: Partial<AppData> = { active: null, sessions: [done, ...st.sessions] };
-          if (plan && st.profile) {
+          if (plan && st.profile && !plan.comeback) {
             patch.targets = applyProgression(done, st.targets, st.profile.build, st.customExercises);
             patch.training = adjustTraining(st.training, plan, summary.setsDone);
             const trained = st.routine?.days.findIndex((d) => d.id === plan.routineDayId) ?? -1;
@@ -173,14 +176,23 @@ export function createAppStore(storage: StateStorage, effects: StoreEffects = {}
           if (!st.profile || !st.routine) return { swaps: [], skipped: [] };
           const day = nextRoutineDay(st.routine);
           const gym = st.gyms.find((g) => g.id === gymId) ?? HOME_GYM;
-          const rx = prescribeSession({ day, gym, profile: st.profile, intensity, targets: st.targets, training: st.training, custom: st.customExercises });
+          // Back after 14+ days off: two lighter weeks so the first session doesn't flatten you.
+          const training = needsComeback(st.sessions, now) && !comebackWeek(st.training.comeback, now)
+            ? { ...st.training, comeback: { startedAt: now } } : st.training;
+          const week = comebackWeek(training.comeback, now);
+          const rx = prescribeSession({ day, gym, profile: st.profile, intensity, targets: st.targets, training, custom: st.customExercises, ...(week ? { comeback: COMEBACK[week] } : {}) });
           set({
+            training,
             active: {
               ...createSession(gymId, now), exercises: rx.exercises,
-              plan: { routineDayId: day.id, intensity, targetMinutes: st.training.targetMinutes, plannedSets: rx.plannedSets },
+              plan: { routineDayId: day.id, intensity, targetMinutes: training.targetMinutes, plannedSets: rx.plannedSets, ...(week ? { comeback: week } : {}) },
             },
           });
           return { swaps: rx.swaps, skipped: rx.skipped };
+        },
+        setComeback: (on, now = Date.now()) => {
+          const { comeback: _old, ...rest } = get().training;
+          set({ training: on ? { ...rest, comeback: { startedAt: now } } : rest });
         },
         lowerExerciseTarget: (exerciseId) => {
           const st = get();

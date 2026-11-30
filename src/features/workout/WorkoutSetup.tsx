@@ -100,6 +100,16 @@ export function WorkoutSetup() {
       footer={<Button label="Start first set" size="lg" onPress={start} accessibilityHint="Starts the workout clock" />}
     >
       <Text muted>Take your time — grab your gear, the clock starts when you tap the button.</Text>
+      {active.plan?.comeback ? (
+        <Card highlight>
+          <Text variant="h2">Easing back in · week {active.plan.comeback} of 2</Text>
+          <Text muted>{active.plan.comeback === 1 ? 'Lighter weights (about 60%) and one set fewer' : 'Weights at about 80%'} while your body gets used to training again. Normal from week 3.</Text>
+        </Card>
+      ) : null}
+      <Card onPress={() => router.push('/workout/warmup')} accessibilityLabel="Warm up first">
+        <Text variant="h2">Warm up first</Text>
+        <Text muted>5–8 minutes: easy cardio and moves for today’s muscles. Your first lift also gets warm-up sets.</Text>
+      </Card>
       {swaps.map((s) => (
         <Card key={s.from}>
           <Text variant="caption" muted>

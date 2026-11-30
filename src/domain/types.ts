@@ -87,10 +87,17 @@ export interface Routine {
   basis: { build: BuildId; experience: Experience; daysPerWeek: number; gymId?: string };
 }
 export interface Target { weightKg: number | null; reps: number; failStreak: number }
-export interface Training { targetMinutes: number; recent: { ratio: number; wantedMore: boolean }[] } // newest first, max 3
+export interface Training {
+  targetMinutes: number;
+  recent: { ratio: number; wantedMore: boolean }[]; // newest first, max 3
+  /** Easing back in after a break: 2 lighter weeks from this date. */
+  comeback?: { startedAt: number };
+}
 export interface SessionPlan {
   routineDayId: string | null;
   intensity: Intensity;
+  /** Easing-back-in week (1 or 2) when this session was planned. */
+  comeback?: 1 | 2;
   targetMinutes: number;
   plannedSets: number;
   endedEarly?: boolean;
