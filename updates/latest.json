@@ -1,0 +1,11 @@
+{
+  "version": "1.7.1",
+  "versionCode": 15,
+  "notes": "Updates now install from inside the app.",
+  "apk": {
+    "url": "https://raw.githubusercontent.com/almostworkingdev/gym-buddy/apk/gym-buddy.apk",
+    "sha256": "07cedd7ab7792ac44e45f85cc19d53847ae667caa65321eb5fac50eda2047e61",
+    "bytes": 65313239,
+    "abi": "arm64-v8a"
+  }
+}
