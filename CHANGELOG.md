@@ -2,6 +2,9 @@
 
 Each version's code is on a `release/vX.Y.Z` branch.
 
+## 1.7.1
+- Updates from GitHub: the app checks once a day, shows "Update to x.y.z", downloads and opens Android's installer. Profile → Check for updates.
+
 ## 1.7.0
 - Design refresh: condensed Barlow type, one accent colour, flatter surfaces and list rows instead of stacked cards, clearer Home and Food layouts, plain wording (no emoji or chirpy lines).
 

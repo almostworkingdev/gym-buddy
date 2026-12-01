@@ -26,7 +26,9 @@ export interface Settings { units: Units; theme: 'dark' | 'light' | 'system'; ch
   /** Listen to shared recipe videos with the optional speech model: undefined = ask, 'off' = don't ask. */
   listenVideos?: 'on' | 'off';
   /** Read today's steps/active calories from Health Connect (Android). */
-  healthConnect?: boolean }
+  healthConnect?: boolean;
+  /** Last time the app checked GitHub for a newer build. */
+  lastUpdateCheck?: number }
 export interface Gym {
   id: string;
   name: string;

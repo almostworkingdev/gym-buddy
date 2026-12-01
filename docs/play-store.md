@@ -55,3 +55,7 @@ Play-installed and GitHub-installed copies are signed differently and can't upda
 
 ## Health Connect (from 1.6.0)
 The app reads Steps and Active calories burned from Health Connect. Before a Play Store release, complete the Health Connect declaration in Play Console (App content → Health apps / Health Connect permissions), explaining each permission: steps for weekly step challenges, active calories for the daily calorie target. The privacy policy already describes this.
+
+
+## Self-updater (from 1.7.1)
+The sideloaded APK updates itself from GitHub (`UPDATE_MANIFEST_URL` in `src/config.ts`, `REQUEST_INSTALL_PACKAGES` in `app.json`). Google Play doesn't allow apps to update themselves: before `npm run aab`, set `UPDATE_MANIFEST_URL = ''` and remove `android.permission.REQUEST_INSTALL_PACKAGES` from `app.json` (the script refuses otherwise).

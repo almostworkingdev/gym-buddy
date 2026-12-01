@@ -1,6 +1,6 @@
 # Gym Buddy — Privacy Policy
 
-Effective 30 November 2026 (updated for version 1.6.0).
+Effective 1 December 2026 (updated for version 1.7.1).
 
 Gym Buddy is a free fitness app with no accounts, no ads and no servers. Everything you put in it stays on your phone, except the lookups and download you choose to make, described below.
 
@@ -8,9 +8,10 @@ Gym Buddy is a free fitness app with no accounts, no ads and no servers. Everyth
 Your profile (name, date of birth, sex, height, weight, experience, injuries, goal), your gyms, their equipment and (if you tap "I'm here now") their saved location, your week and routine, workouts and sets, body weight and measurements, check-ins, progress photos, your goal and weekly challenges, and your food log, own foods, scanned products and saved recipes (including any video caption and link you import). All of it is stored only on your device.
 
 ## What the app sends
-Gym Buddy has no server, no analytics, no tracking and no advertising. Your data is never sold or shared by the app. Only these things ever leave your phone, and only when you ask:
+Gym Buddy has no server, no analytics, no tracking and no advertising. Your data is never sold or shared by the app. Only these things ever leave your phone:
 - **Barcode lookup** — when you scan a barcode, the barcode number is sent to Open Food Facts (openfoodfacts.org) to find the product's nutrition. Nothing about you is sent with it. The product is then saved on your phone.
 - **TikTok recipe import** — when you paste a TikTok link and tap "Read recipe", the link is sent to TikTok's public embed service to get the video's caption. TikTok handles that request under its own privacy policy. Only the caption text and link are saved, never the video.
+- **Update check (Android app downloaded from GitHub)** — about once a day, and when you tap "Check for updates", the app downloads a small file from GitHub (raw.githubusercontent.com) that says what the newest version is. If you tap Update, it downloads the new version from GitHub and Android asks you to confirm the install. Nothing about you is sent; like any website, GitHub sees the request come from your internet connection.
 - **Speech model download (optional)** — if you choose to let Gym Buddy listen to recipe videos, it downloads a speech model (about 31 MB) once from Hugging Face (huggingface.co). Nothing about you is sent with the download.
 
 ## Sharing recipes into the app

@@ -61,6 +61,7 @@ export interface AppActions {
   setCheckInDays(d: 7 | 14): void;
   setListenVideos(v: Settings['listenVideos']): void;
   setHealthConnect(on: boolean): void;
+  setLastUpdateCheck(at: number): void;
   /** Re-checks the goal and this week's challenges. Returns new milestones and newly completed challenges to celebrate. */
   refreshGoals(now: number, health?: { activeKcal: number; stepDays: string[] }): { milestones: number[]; completed: ChallengeId[] };
   /** "Set a new goal": start over from today's numbers. */
@@ -284,6 +285,7 @@ export function createAppStore(storage: StateStorage, effects: StoreEffects = {}
         setCheckInDays: (checkInDays) => set({ settings: { ...get().settings, checkInDays } }),
         setListenVideos: (listenVideos) => set({ settings: { ...get().settings, listenVideos } }),
         setHealthConnect: (healthConnect) => set({ settings: { ...get().settings, healthConnect } }),
+        setLastUpdateCheck: (lastUpdateCheck) => set({ settings: { ...get().settings, lastUpdateCheck } }),
         refreshGoals: (now, health) => {
           const st = get();
           const p = st.profile;

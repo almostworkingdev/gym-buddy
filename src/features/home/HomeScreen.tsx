@@ -9,6 +9,7 @@ import { backupDue, checkInDue, lowEnergy } from '@/domain/progress';
 import { factOfDay } from '@/domain/facts/engine';
 import { useToday } from '@/ui/useToday';
 import { FoodRings } from './FoodRings';
+import { UpdateBanner } from './UpdateBanner';
 import { GoalCard } from '@/features/goals/GoalCard';
 import { Celebration } from '@/features/goals/Celebration';
 import { useGoalRefresh } from '@/features/goals/useGoalRefresh';
@@ -113,6 +114,7 @@ export function HomeScreen() {
         </View>
       )}
 
+      <UpdateBanner />
       <Celebration />
       <FoodRings today={today} />
       <GoalCard now={today.getTime()} />

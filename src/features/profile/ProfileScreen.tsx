@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import Constants from 'expo-constants';
 import { Alert, Linking, Platform, View } from 'react-native';
 
@@ -16,6 +16,7 @@ import { useAppStore } from '@/state/useAppStore';
 import { SpeechModelSetting } from './SpeechModelSetting';
 import { HealthConnectSetting } from './HealthConnectSetting';
 import { confirmRebuild } from './confirmRebuild';
+import { UpdateBanner } from '@/features/home/UpdateBanner';
 import { bodyCheck } from '@/domain/bodycheck';
 import { comebackWeek } from '@/domain/warmup';
 import { unitsFor } from '@/ui/format';
@@ -31,6 +32,9 @@ export function ProfileScreen() {
   const state = useAppStore();
   const { profile, settings, updateProfile, setUnits, setTheme, replaceAll } = state;
   const [today] = useState(() => new Date());
+  const [checking, setChecking] = useState(0);
+  const [noUpdate, setNoUpdate] = useState(false);
+  const upToDate = useCallback(() => setNoUpdate(true), []);
   const u = unitsFor(settings.units);
   const [busy, setBusy] = useState(false);
   if (!profile) return null;
@@ -168,6 +172,9 @@ export function ProfileScreen() {
       <Text variant="caption" muted style={{ textAlign: 'center', marginTop: t.space(2) }}>
         Version {Constants.expoConfig?.version ?? ''} · free forever · general fitness guidance, not medical advice.
       </Text>
+      {Platform.OS === 'android' ? (checking
+        ? <><UpdateBanner key={checking} force onNone={upToDate} />{noUpdate ? <Text muted style={{ textAlign: 'center' }}>You’re on the newest version.</Text> : null}</>
+        : <Button label="Check for updates" variant="ghost" onPress={() => setChecking(Date.now())} />) : null}
       <Text variant="caption" muted style={{ textAlign: 'center' }}>
         Barcode food data from Open Food Facts (openfoodfacts.org), available under the Open Database License. Built-in food values are estimates. Text in screenshots and videos is read with Google ML Kit on your phone. Optional speech model: Whisper by OpenAI via whisper.cpp (MIT licence).
       </Text>
