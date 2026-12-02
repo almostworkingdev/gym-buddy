@@ -1,5 +1,7 @@
 # Gym Buddy
 
+[![CI](https://github.com/almostworkingdev/gym-buddy/actions/workflows/ci.yml/badge.svg)](https://github.com/almostworkingdev/gym-buddy/actions/workflows/ci.yml)
+
 A free Android gym app. No ads, no paywalls, no account and no server — everything you log stays on your phone.
 It also builds as an installable web app for iPhone (Add to Home Screen, works offline).
 
