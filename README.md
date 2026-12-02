@@ -3,6 +3,19 @@
 A free Android gym app. No ads, no paywalls, no account and no server — everything you log stays on your phone.
 It also builds as an installable web app for iPhone (Add to Home Screen, works offline).
 
+<a href="docs/walkthrough/gym-buddy-walkthrough.pdf"><img src="docs/walkthrough/cover.webp" alt="Gym Buddy walkthrough: cover page with three app screens" width="100%"></a>
+
+**[Open the 9-page walkthrough (PDF)](docs/walkthrough/gym-buddy-walkthrough.pdf)**: setup, home, a full workout, food, progress, goals, and how the app is built.
+
+<p align="center">
+<img src="docs/walkthrough/08-home.webp" alt="Home screen with protein and calorie rings" width="22%">
+<img src="docs/walkthrough/43-workout-active.webp" alt="Active workout with prefilled sets" width="22%">
+<img src="docs/walkthrough/11-food.webp" alt="Food tab with daily protein target" width="22%">
+<img src="docs/walkthrough/22-progress-strength.webp" alt="Strength chart of estimated one-rep max" width="22%">
+</p>
+
+<sub>Screens from the web build with made-up data. Barcode scan and progress photos are Android-only.</sub>
+
 ## Features
 - **Onboarding (18+):** body stats, experience, injuries and your work week → a suggested build (Cut, Lean & toned, Build muscle, Get stronger, General fitness).
 - **Your week & routine:** suggested gym days around work, a weekly plan built from your goal, experience, injuries and gym equipment.
