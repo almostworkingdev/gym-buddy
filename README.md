@@ -3,6 +3,8 @@
 A free Android gym app. No ads, no paywalls, no account and no server — everything you log stays on your phone.
 It also builds as an installable web app for iPhone (Add to Home Screen, works offline).
 
+**[Download for Android (APK, v1.7.1)](https://raw.githubusercontent.com/almostworkingdev/gym-buddy/apk/gym-buddy.apk)**: install it, and the app updates itself from then on. Your phone will ask you to allow installs from this source.
+
 <a href="docs/walkthrough/gym-buddy-walkthrough.pdf"><img src="docs/walkthrough/cover.webp" alt="Gym Buddy walkthrough: cover page with three app screens" width="100%"></a>
 
 **[Open the 9-page walkthrough (PDF)](docs/walkthrough/gym-buddy-walkthrough.pdf)**: setup, home, a full workout, food, progress, goals, and how the app is built.
