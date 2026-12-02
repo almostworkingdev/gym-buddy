@@ -29,7 +29,7 @@ export function GoalCard({ now }: { now: number }) {
     <Card onPress={() => router.push('/goal')} accessibilityLabel="Open your goal">
       <Text variant="label" muted>Your goal</Text>
       {goal.mode === 'stay' ? (
-        <Text variant="h2">Staying fit · {goal.stayWeeks ?? 0} weeks in range</Text>
+        <Text variant="h2">Staying fit · {goal.stayWeeks ?? 0} week{goal.stayWeeks === 1 ? "" : "s"} in range</Text>
       ) : p.pct === null ? (
         <Text>{goalName(goal)}: Add a measurement to track this.</Text>
       ) : (

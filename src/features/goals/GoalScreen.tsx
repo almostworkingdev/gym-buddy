@@ -32,7 +32,7 @@ export function GoalScreen() {
       <Card raised>
         {stay ? (
           <>
-            <Text variant="h2">Staying fit · {goal.stayWeeks ?? 0} weeks in range</Text>
+            <Text variant="h2">Staying fit · {goal.stayWeeks ?? 0} week{goal.stayWeeks === 1 ? "" : "s"} in range</Text>
             <Text muted>{stayStatus(goal, cur).inRange ? 'You’re holding what you reached.' : 'Drifting a little from what you reached. This week’s challenges will help.'}</Text>
           </>
         ) : p.pct === null ? (
