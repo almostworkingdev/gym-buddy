@@ -18,7 +18,7 @@ export function baseCalories(p: Profile, today: Date): number {
   return to5(bmr * 1.2 * KCAL_ADJUST[p.build]);
 }
 
-/** Daily targets. Calories = base + what you burned today; your own numbers win. */
+/** Daily targets. Calories = base (yours if you set one) + what you burned today. */
 export function foodTargets(p: Profile, burned: number, overrides: { protein?: number; kcal?: number } | undefined, today: Date) {
-  return { protein: overrides?.protein || proteinTarget(p), kcal: overrides?.kcal || to5(baseCalories(p, today) + burned) };
+  return { protein: overrides?.protein || proteinTarget(p), kcal: to5((overrides?.kcal || baseCalories(p, today)) + burned) };
 }

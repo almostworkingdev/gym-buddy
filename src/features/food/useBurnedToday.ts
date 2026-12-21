@@ -11,16 +11,17 @@ export function useBurnedToday(today: Date) {
   const custom = useAppStore((s) => s.customExercises);
   const weightKg = useAppStore((s) => s.profile?.weightKg ?? 0);
   const enabled = useAppStore((s) => !!s.settings.healthConnect);
-  const [hc, setHc] = useState<{ activeKcal: number; steps: number; stepDays: string[] } | null>(null);
+  // Tagged with the day it was read, so yesterday's numbers never show after midnight.
+  const [hc, setHc] = useState<{ day: string; data: { activeKcal: number; steps: number; stepDays: string[] } | null } | null>(null);
   const dayKey = today.toDateString();
   useEffect(() => {
     if (!enabled) return;
     let live = true;
-    const load = () => { void todayHealth().then((h) => { if (live) setHc(h); }); };
+    const load = () => { void todayHealth().then((h) => { if (live) setHc({ day: new Date().toDateString(), data: h }); }); };
     load();
     const sub = AppState.addEventListener('change', (st) => { if (st === 'active') load(); });
     return () => { live = false; sub.remove(); };
   }, [enabled, dayKey]);
-  const health = enabled ? hc : null;
+  const health = enabled && hc?.day === dayKey ? hc.data : null;
   return { ...dayBurn(sessions, today, weightKg, custom, health), steps: health?.steps ?? null };
 }

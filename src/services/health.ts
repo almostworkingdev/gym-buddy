@@ -26,17 +26,20 @@ export async function todayHealth(): Promise<{ activeKcal: number; steps: number
   try {
     if (!(await initialize())) return null;
     const granted = await getGrantedPermissions();
-    if (!granted.some((g) => g.recordType === 'ActiveCaloriesBurned')) return null;
+    // Each permission counts on its own: someone may allow Steps but not calories, or the other way round.
+    const canKcal = granted.some((g) => g.recordType === 'ActiveCaloriesBurned');
+    const canSteps = granted.some((g) => g.recordType === 'Steps');
+    if (!canKcal && !canSteps) return null;
     const start = new Date(); start.setHours(0, 0, 0, 0);
     const timeRangeFilter = { operator: 'between' as const, startTime: start.toISOString(), endTime: new Date().toISOString() };
-    const kcal = await aggregateRecord({ recordType: 'ActiveCaloriesBurned', timeRangeFilter });
-    const steps = granted.some((g) => g.recordType === 'Steps') ? await aggregateRecord({ recordType: 'Steps', timeRangeFilter }) : null;
+    const kcal = canKcal ? await aggregateRecord({ recordType: 'ActiveCaloriesBurned', timeRangeFilter }) : null;
+    const steps = canSteps ? await aggregateRecord({ recordType: 'Steps', timeRangeFilter }) : null;
     let stepDays: string[] = [];
     if (steps) {
       const weekAgo = new Date(start); weekAgo.setDate(weekAgo.getDate() - 7);
       const days = await aggregateGroupByPeriod({ recordType: 'Steps', timeRangeFilter: { operator: 'between', startTime: weekAgo.toISOString(), endTime: new Date().toISOString() }, timeRangeSlicer: { period: 'DAYS', length: 1 } });
       stepDays = days.filter((d) => d.result.COUNT_TOTAL >= 7000).map((d) => localDay(new Date(d.startTime)));
     }
-    return { activeKcal: kcal.ACTIVE_CALORIES_TOTAL.inKilocalories ?? 0, steps: steps?.COUNT_TOTAL ?? 0, stepDays };
+    return { activeKcal: kcal?.ACTIVE_CALORIES_TOTAL.inKilocalories ?? 0, steps: steps?.COUNT_TOTAL ?? 0, stepDays };
   } catch { return null; }
 }

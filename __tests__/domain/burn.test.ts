@@ -22,6 +22,6 @@ it('day burn: Health Connect wins when it has data, otherwise workouts that day'
 it('calorie target = base (BMR × 1.2, goal-adjusted) + burned; overrides win', () => {
   expect(baseCalories(p, NOW)).toBe(2405);
   expect(foodTargets(p, 450, undefined, NOW).kcal).toBe(2855);
-  expect(foodTargets(p, 450, { kcal: 3000 }, NOW).kcal).toBe(3000);
+  expect(foodTargets(p, 450, { kcal: 3000 }, NOW).kcal).toBe(3450);
   expect(foodTargets(p, 450, { kcal: 0 }, NOW).kcal).toBe(2855);
 });

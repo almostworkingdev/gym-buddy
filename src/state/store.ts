@@ -294,7 +294,9 @@ export function createAppStore(storage: StateStorage, effects: StoreEffects = {}
           const base = st.goal && st.goal.build === p.build ? st.goal : createGoal(p, st.bodyLogs, st.sessions, now);
           let { goal, newMilestones } = advanceGoal(base, cur, now);
           const week = weekKey(new Date(now));
-          if (goal.mode === 'stay' && goal.stayWeek !== week) {
+          if (base.mode === 'goal' && goal.mode === 'stay') {
+            goal = { ...goal, stayWeek: week, stayWeeks: 0 }; // reached today: counting starts next week
+          } else if (goal.mode === 'stay' && goal.stayWeek !== week) {
             goal = { ...goal, stayWeek: week, stayWeeks: stayStatus(goal, cur).inRange ? (goal.stayWeeks ?? 0) + 1 : 0 };
           }
           let ch = st.challenges;
@@ -317,7 +319,7 @@ export function createAppStore(storage: StateStorage, effects: StoreEffects = {}
           if (ch.week !== week) {
             // Credit anything finished late last week before starting the new one.
             if (ch.week) ch = check(ch, ch.week);
-            ch = { ...ch, week, done: {}, ids: pickWeek(st.facts.seed, week, { build: p.build, measuring: p.measuringEnabled, health: !!st.settings.healthConnect }) };
+            ch = { ...ch, week, done: {}, ids: pickWeek(st.facts.seed, week, { build: p.build, measuring: p.measuringEnabled, health: !!health }) };
           }
           ch = check(ch, week);
           const wins = newMilestones.length || completed.length ? { milestones: newMilestones, completed } : st.celebrate;

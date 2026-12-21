@@ -71,7 +71,9 @@ function partPct(part: GoalPart, value: number | undefined): number | null {
 export function goalProgress(g: Goal, cur: Values) {
   const parts = g.parts.map((p) => ({ key: p.key, pct: partPct(p, cur[p.key]), value: cur[p.key] ?? null }));
   const known = parts.map((p) => p.pct).filter((x): x is number => x !== null);
-  const pct = known.length ? Math.round(known.reduce((a, b) => a + b, 0) / known.length) : null;
+  const avg = known.length ? Math.round(known.reduce((a, b) => a + b, 0) / known.length) : null;
+  // A goal is only reached when every part is known (e.g. General fitness also needs a waist measurement).
+  const pct = avg !== null && known.length < parts.length ? Math.min(avg, 99) : avg;
   const guardBroken = !!g.guard && cur.bodyFat !== undefined && cur.bodyFat > g.guard.max;
   return { pct, parts, guardBroken };
 }

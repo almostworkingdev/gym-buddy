@@ -141,7 +141,7 @@ export function ProfileScreen() {
       <Field label="Daily protein target (g)" hint={state.food.targets?.protein ? 'Your own number' : 'Automatic: from your weight and goal'}>
         <NumberField value={targets.protein} onChange={(v) => v !== null && v > 0 && state.setFoodTargets({ ...state.food.targets, protein: Math.round(v) })} step={5} unit="g" accessibilityLabel="Daily protein target" />
       </Field>
-      <Field label="Daily calories before exercise (estimate)" hint={state.food.targets?.kcal ? 'Your own number (exercise isn’t added on top)' : 'Automatic: from your body and goal. Calories you burn are added each day.'}>
+      <Field label="Daily calories before exercise (estimate)" hint={state.food.targets?.kcal ? 'Your own number. Calories you burn are still added each day.' : 'Automatic: from your body and goal. Calories you burn are added each day.'}>
         <NumberField value={targets.kcal} onChange={(v) => v !== null && v > 0 && state.setFoodTargets({ ...state.food.targets, kcal: Math.round(v) })} step={50} unit="kcal" accessibilityLabel="Daily calorie target" />
       </Field>
       {state.food.targets?.protein || state.food.targets?.kcal ? <Button label="Use automatic targets" variant="ghost" onPress={() => state.setFoodTargets({})} /> : null}
