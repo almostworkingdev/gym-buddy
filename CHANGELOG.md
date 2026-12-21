@@ -2,6 +2,15 @@
 
 Each version's code is on a `release/vX.Y.Z` branch.
 
+## 1.8.0
+- Android home screen widget: protein and calories left, today's workout, this week's count.
+- Plate calculator on barbell lifts.
+- Rest timer: keep a rest length per exercise; choose sound + vibrate, vibrate only or sound only.
+- 237 more facts (494 total).
+- Report a problem (opens your email app with app/phone details; turned on once there's a support address).
+- Short intro after setup; a one-time "What's new" card after updating.
+- Fixes: Stay fit week count, General fitness needs a waist measurement to finish, no stale Health Connect numbers after midnight, Steps work without calorie access, no steps challenge without access, your own calorie number is the base and burned calories still add on.
+
 ## 1.7.2
 - Updates: download links are pinned to the exact release (no more checksum failures right after a release), a failed check no longer waits a day, an already-downloaded update is reused, leftover update files are cleaned up, clearer messages.
 - Reading recipe videos no longer holds up saving and other phone features while it works.

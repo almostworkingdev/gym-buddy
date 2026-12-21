@@ -1,6 +1,6 @@
 # Gym Buddy — Privacy Policy
 
-Effective 1 December 2026 (updated for version 1.7.1).
+Effective 21 December 2026 (updated for version 1.8.0).
 
 Gym Buddy is a free fitness app with no accounts, no ads and no servers. Everything you put in it stays on your phone, except the lookups and download you choose to make, described below.
 
@@ -18,6 +18,12 @@ Gym Buddy has no server, no analytics, no tracking and no advertising. Your data
 You can share a TikTok link, a screenshot or a video you saved into Gym Buddy. Screenshots and videos are read on your phone: on-screen text with Google's ML Kit text recognition (runs on the device), and, if you downloaded the speech model, what is said in the video. Nothing is uploaded, and Gym Buddy doesn't keep the screenshot or video — only the recipe you save.
 
 To tell you whether your phone can run the speech model, the app looks at its total memory and processor type. This never leaves your phone and isn't used for anything else.
+
+## Reporting a problem
+If you tap "Report a problem", your email app opens with a message already filled in: the Gym Buddy version, your Android version, your phone model and, if the app crashed, the last error message. Nothing is sent unless you send that email yourself. The last error message is kept on your phone for this.
+
+## Home screen widget
+If you add the Gym Buddy widget, it shows today's protein and calories left and today's workout on your home screen, so anyone who can see your screen can see them. The widget reads from the app on your phone; nothing is sent anywhere.
 
 ## Permissions
 - **Location** — only when you start a workout or tap "I'm here now", to recognise which of your gyms you're at. Read in the foreground only and never in the background. Only the saved gym location is kept, on your phone; the app never sends it anywhere.

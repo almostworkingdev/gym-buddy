@@ -1,6 +1,6 @@
 # Gym Buddy — app overview
 
-Free Android gym app (v1.7.0). No ads, no paywalls, no account, no server — all data stays on the phone. Also builds as an installable web app for iPhone (Add to Home Screen, works offline).
+Free Android gym app (v1.8.0). No ads, no paywalls, no account, no server — all data stays on the phone. Also builds as an installable web app for iPhone (Add to Home Screen, works offline).
 
 ## What it does
 - **Onboarding (18+):** name, body stats, experience, injuries, your work week → suggests a build (Cut, Lean & toned, Build muscle, Get stronger, General fitness).
@@ -9,6 +9,7 @@ Free Android gym app (v1.7.0). No ads, no paywalls, no account, no server — al
 - **Gyms:** multiple gyms with equipment checklists (with "what is this?" notes). GPS suggests which saved gym you're at.
 - **Workouts:** pick Easy / Medium / Hard / Build-up (starts easy, ramps up, reveals how far you went). Sets prefilled with targets; rest timer vibrates with screen off; "Machine taken" (swap / do later / wait), "I've still got more", "I'm done". Freestyle workouts too.
 - **Warm-ups:** guided 5–8 min warm-up for the day's muscles, ramp-up warm-up sets on the first lift (not logged), and **easing back in** — two lighter weeks after 14+ days off or when you say you haven't trained in a while.
+- **Widget & gym-floor tools:** Android home screen widget (protein/calories left, today's workout), plate calculator, per-exercise rest times and alert style.
 - **Progression:** hit all reps → weight goes up next time; miss twice → drops 10%; "Too heavy" button.
 - **How-to guides:** every exercise has setup, form tips, common mistakes, "stop if" warning.
 - **Progress tab:** weight chart, measurements, US Navy body-fat estimate, progress photos (Android), strength (est. 1RM) charts, weekly streak.
