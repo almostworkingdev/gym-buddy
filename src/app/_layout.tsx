@@ -9,6 +9,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { installNotificationHandler } from '@/services/restTimer';
 import { installErrorLog } from '@/services/errorLog';
+import { WidgetSync } from '@/features/home/WidgetSync';
 import { useAppStore } from '@/state/useAppStore';
 import { ThemeProvider, useTheme } from '@/ui/ThemeProvider';
 
@@ -42,6 +43,7 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <ThemeProvider mode={theme}>
         <Navigator />
+        <WidgetSync />
       </ThemeProvider>
     </SafeAreaProvider>
   );
