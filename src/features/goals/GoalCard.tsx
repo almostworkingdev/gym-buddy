@@ -9,7 +9,7 @@ import { goalName } from './goalText';
 export function ProgressBar({ pct }: { pct: number }) {
   const t = useTheme();
   return (
-    <View style={{ height: 8, borderRadius: 4, backgroundColor: t.color.surfaceRaised }}>
+    <View style={{ height: 3, borderRadius: 2, backgroundColor: t.color.surfaceRaised }}>
       <View style={{ height: 8, borderRadius: 4, width: `${Math.max(0, Math.min(100, pct))}%`, backgroundColor: t.color.primary }} />
     </View>
   );
