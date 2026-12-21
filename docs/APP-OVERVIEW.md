@@ -13,7 +13,7 @@ Free Android gym app (v1.7.0). No ads, no paywalls, no account, no server — al
 - **How-to guides:** every exercise has setup, form tips, common mistakes, "stop if" warning.
 - **Progress tab:** weight chart, measurements, US Navy body-fat estimate, progress photos (Android), strength (est. 1RM) charts, weekly streak.
 - **Weekly check-in:** weight, how training felt (too easy / right / too hard adjusts targets), energy & sleep.
-- **Facts:** 257 training/nutrition/legend facts — fact of the day on Home, one per exercise during rests, no repeats.
+- **Facts:** 494 training/nutrition/gym facts — fact of the day on Home, one per exercise during rests, no repeats.
 - **Food:** protein-first daily target (from weight × goal) and calorie estimate, both editable. Log by search (366 built-in foods incl. SA staples), quick add, barcode scan (Open Food Facts; not found → add it once, saved to that barcode) and your own foods. Home shows protein today.
 - **Recipes:** recipe box with a builder (ingredients by search + grams, steps, portions → protein/kcal per portion, "Ate a portion", "Open video"). Import from a TikTok link: reads the caption, pulls out amounts, you review the matches. Only caption + link stored.
 - **Body check:** tape-measure body fat (US Navy), muscle (FFMI) and waist-to-height instead of BMI; suggests a build (never switches it for you).

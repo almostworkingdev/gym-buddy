@@ -26,7 +26,7 @@ It also builds as an installable web app for iPhone (Add to Home Screen, works o
 - **Gyms:** several gyms with equipment checklists; GPS suggests which one you're at.
 - **Workouts:** Easy / Medium / Hard / Build-up intensities, prefilled sets, rest timer that works with the screen off, "Machine taken", automatic progression.
 - **Warm-ups:** a guided warm-up before each workout, warm-up sets on the first lift, and two lighter "easing back in" weeks after a break.
-- **How-to guides** for every exercise, and 250+ facts shown on Home and during rests.
+- **How-to guides** for every exercise, and nearly 500 facts shown on Home and during rests.
 - **Progress:** body weight, measurements, body-fat estimate, progress photos, strength charts, streaks, weekly check-ins.
 - **Food:** protein-first daily target and calorie estimate; search 366 built-in foods (including South African staples), quick add, barcode scan (Open Food Facts) and your own foods.
 - **Recipes:** recipe box with protein/calories per portion. Import from a TikTok link (reads the caption), or share a link, screenshot or saved video into the app — on-screen text and (optionally) speech are read on the phone.

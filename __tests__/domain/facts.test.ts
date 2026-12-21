@@ -6,7 +6,7 @@ const fresh = (seed: number): FactState => ({ seed, seen: [] });
 
 describe('fact library', () => {
   it('has at least 250 facts with unique ids', () => {
-    expect(FACTS.length).toBeGreaterThanOrEqual(250);
+    expect(FACTS.length).toBeGreaterThanOrEqual(490);
     expect(new Set(FACTS.map((f) => f.id)).size).toBe(FACTS.length);
   });
   it('every muscle has at least 8 facts for rest-timer variety', () => {

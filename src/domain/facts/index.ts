@@ -1,4 +1,5 @@
 import { BATCH2 } from './batch2';
+import { BATCH3 } from './batch3';
 
 export type FactTag =
   | 'general' | 'legend' | 'science' | 'nutrition'
@@ -138,4 +139,4 @@ const BATCH1: Fact[] = [
 ];
 
 
-export const FACTS: Fact[] = [...BATCH1, ...BATCH2];
+export const FACTS: Fact[] = [...BATCH1, ...BATCH2, ...BATCH3];
