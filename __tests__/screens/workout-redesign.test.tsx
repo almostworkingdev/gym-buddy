@@ -9,7 +9,13 @@ jest.mock('@/state/useAppStore', () => {
   return { useAppStore: createAppStore({ getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v), removeItem: (k: string) => void mem.delete(k) }) };
 });
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), replace: jest.fn(), back: jest.fn() }, useLocalSearchParams: () => ({}) }));
-jest.mock('@/services/restTimer', () => ({ setRestAlert: jest.fn(), startRest: jest.fn(), cancelRest: jest.fn(), installNotificationHandler: jest.fn(), ensureNotificationPermission: jest.fn() }));
+jest.mock('@/services/restTimer', () => ({ setRestAlert: jest.fn(), DEFAULT_REST_SEC: 90, installNotificationHandler: jest.fn(),
+  ensureNotificationPermission: jest.fn(async () => true),
+  startRest: jest.fn(async (s: number, now: number) => ({ endsAt: now + s * 1000, notificationId: null })),
+  cancelRest: jest.fn(async () => {}),
+  restRemainingMs: (e: number, n: number) => Math.max(0, e - n),
+}));
+jest.mock('@/services/haptics', () => ({ buzz: jest.fn() }));
 jest.mock('expo-keep-awake', () => ({ useKeepAwake: jest.fn() }));
 
 import { useAppStore } from '@/state/useAppStore';
@@ -69,6 +75,26 @@ describe('workout screen', () => {
     expect(style('Mark set 1 done')).toMatchObject({ width: 56, backgroundColor: '#FF6B35' });
     expect(style('Mark set 2 done')).toMatchObject({ width: 48 });
     expect(style('Mark set 2 done').backgroundColor).not.toBe('#FF6B35');
+  });
+
+  it('finishing an exercise picked from Up next moves on to the next unfinished one', async () => {
+    await renderScreen(<ActiveWorkout />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Open Overhead Press' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Mark set 1 done' }));
+    expect(screen.getByRole('button', { name: 'More for Bench Press' })).toBeTruthy();
+  });
+
+  it('Do something else first skips past finished exercises and opens another', async () => {
+    const s = useAppStore.getState();
+    s.dispatchSession({ type: 'addExercise', exerciseId: 'push_up', now: 1 });
+    const a = useAppStore.getState().active!;
+    useAppStore.setState({ active: { ...a, exercises: a.exercises.map((l) => (l.exerciseId === 'overhead_press' ? { ...l, sets: l.sets.map((x) => ({ ...x, done: true })) } : l)) } });
+    await renderScreen(<ActiveWorkout />);
+    await fireEvent.press(screen.getByRole('button', { name: 'More for Bench Press' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Machine taken for Bench Press' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Do something else first' }));
+    expect(useAppStore.getState().active!.exercises.map((l) => l.exerciseId)).toEqual(['overhead_press', 'push_up', 'bench_press']);
+    expect(screen.getByRole('button', { name: 'More for Push-up' })).toBeTruthy();
   });
 
   it('still renders when every set is done', async () => {

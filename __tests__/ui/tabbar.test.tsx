@@ -1,15 +1,21 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { QuietTabBar } from '@/ui/components/QuietTabBar';
-import { nextHidden } from '@/ui/tabBarScroll';
+import { scrollStep } from '@/ui/tabBarScroll';
 import { ThemeProvider } from '@/ui/ThemeProvider';
 
-describe('nextHidden', () => {
-  it('hides after scrolling down past the top', () => expect(nextHidden(0, 100, false)).toBe(true));
-  it('ignores small moves', () => expect(nextHidden(100, 95, true)).toBe(true));
-  it('shows when scrolling up', () => expect(nextHidden(100, 60, true)).toBe(false));
-  it('stays visible near the top', () => expect(nextHidden(30, 50, false)).toBe(false));
-  it('shows at the very top', () => expect(nextHidden(200, 0, true)).toBe(false));
+describe('scrollStep', () => {
+  const run = (from: { anchor: number | null; hidden: boolean }, ys: number[]) => ys.reduce(scrollStep, from);
+  it('hides after scrolling down past the top', () => expect(run({ anchor: 0, hidden: false }, [100]).hidden).toBe(true));
+  it('ignores small moves', () => expect(run({ anchor: 100, hidden: true }, [95]).hidden).toBe(true));
+  it('shows when scrolling up', () => expect(run({ anchor: 100, hidden: true }, [60]).hidden).toBe(false));
+  it('stays visible near the top', () => expect(run({ anchor: 30, hidden: false }, [50]).hidden).toBe(false));
+  it('shows at the very top', () => expect(run({ anchor: 200, hidden: true }, [0]).hidden).toBe(false));
+  it('a slow scroll up still shows the bar', () => expect(run({ anchor: 800, hidden: true }, [797, 794, 791, 788]).hidden).toBe(false));
+  it('the first report after coming back to a tab only records the position', () => {
+    expect(run({ anchor: null, hidden: false }, [800])).toEqual({ anchor: 800, hidden: false });
+    expect(run({ anchor: null, hidden: false }, [800, 790]).hidden).toBe(false);
+  });
 });
 
 describe('QuietTabBar', () => {

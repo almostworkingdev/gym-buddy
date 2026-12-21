@@ -162,6 +162,8 @@ export function ActiveWorkout() {
     if (!log || !ex) return null;
     const lastText = lastTextFor(log.exerciseId, ex);
     const nextSetId = log.sets.find((x) => !x.done)?.id;
+    // "Do something else first" moves this exercise past the next one that still has sets to do.
+    const laterIndex = active.exercises.findIndex((l, j) => j > index && l.sets.some((x) => !x.done));
     const close = (f: () => void) => () => { setMenuFor(null); f(); };
     const menu = [
       { label: howTo === log.id ? 'Hide how-to' : 'How to', accessibilityLabel: `How to do ${ex.name}`, onPress: close(() => setHowTo(howTo === log.id ? null : log.id)) },
@@ -199,7 +201,7 @@ export function ActiveWorkout() {
           <MachineTakenSheet
             exercise={ex}
             options={swapOptions(ex)}
-            canMoveLater={index < active.exercises.length - 1}
+            canMoveLater={laterIndex > 0}
             onSwap={(id) => {
               const working = getExercise(id, custom)?.kind === 'strength' ? targets[id]?.weightKg ?? null : null;
               const n = log.sets.length;
@@ -208,7 +210,7 @@ export function ActiveWorkout() {
               dispatch({ type: 'replaceExercise', logId: log.id, exerciseId: id, weightKg: working, weights });
               setTaken(null);
             }}
-            onLater={() => { dispatch({ type: 'moveExercise', logId: log.id, toIndex: index + 1 }); setChosen(null); setTaken(null); }}
+            onLater={() => { dispatch({ type: 'moveExercise', logId: log.id, toIndex: laterIndex }); setChosen(null); setTaken(null); }}
             onWait={() => { if (!paused) dispatch({ type: 'pause', now: Date.now() }); setTaken(null); }}
             onClose={() => setTaken(null)}
           />
@@ -224,6 +226,8 @@ export function ActiveWorkout() {
               dispatch({ type: 'toggleSetDone', logId: log.id, setId: s.id, now: Date.now() });
               if (willBeDone) {
                 buzz('setDone');
+                // Last set of an exercise picked from Up next: go back to following the plan's order.
+                if (chosen === log.id && log.sets.every((x) => x.done || x.id === s.id)) setChosen(null);
                 if (!restFacts[log.id]) {
                   const f = takeFact(ex.muscles.length ? ex.muscles : ['general']);
                   if (f) setRestFacts((m) => ({ ...m, [log.id]: f.text }));
