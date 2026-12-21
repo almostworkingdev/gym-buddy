@@ -38,7 +38,7 @@ export function SummaryScreen() {
     >
       <Text muted>{minutes(sum.trainingMs)} training · {minutes(sum.setupAndPauseMs)} setup & pauses</Text>
       <View style={{ flexDirection: 'row', gap: t.space(3) }}>
-        <StatTile label="Lifted" value={u.volume(sum.volumeKg)} tone="primary" />
+        <StatTile label="Lifted" value={u.volume(sum.volumeKg)} />
         <StatTile label="Sets" value={String(sum.setsDone)} />
       </View>
       {s.plan?.reached ? (

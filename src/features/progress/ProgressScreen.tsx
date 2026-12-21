@@ -64,7 +64,7 @@ export function ProgressScreen() {
   return (
     <Screen title="Progress" subtitle={`${s.sessions.length} workouts`}>
       <View style={{ flexDirection: 'row', gap: t.space(3) }}>
-        <StatTile label="Week streak" value={String(weekStreak(s.sessions, s.schedule?.gymDays.length || 3, now))} delta="weeks on target" tone="primary" />
+        <StatTile label="Week streak" value={String(weekStreak(s.sessions, s.schedule?.gymDays.length || 3, now))} delta="weeks on target" />
         <StatTile label="Lifted" value={u.volume(totalKg)} delta="all time" />
       </View>
       <ListRow title="History" detail="Every workout you’ve logged" onPress={() => router.push('/history')} />

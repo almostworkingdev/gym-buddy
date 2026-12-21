@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 import { Button } from '@/ui/components/Button';
 import { NumberField } from '@/ui/components/NumberField';
+import { StatTile } from '@/ui/components/StatTile';
 import { ThemeProvider } from '@/ui/ThemeProvider';
 
 const wrap = (ui: React.ReactElement) => render(<ThemeProvider mode="dark">{ui}</ThemeProvider>);
@@ -50,6 +51,10 @@ describe('redesign: graphite components', () => {
   it('primary Button is a white pill', async () => {
     await wrap(<Button label="Go" onPress={jest.fn()} />);
     expect(bgOf(screen.getByRole('button', { name: 'Go' }))).toBe(darkTheme.color.text);
+  });
+  it('StatTile numbers are text-coloured, not orange', async () => {
+    await wrap(<StatTile label="Week streak" value="5" />);
+    expect(StyleSheet.flatten(screen.getByText('5').props.style)).toMatchObject({ color: darkTheme.color.text });
   });
   it('bare NumberField has no steppers', async () => {
     await wrap(<NumberField bare value={60} onChange={jest.fn()} step={2.5} unit="kg" accessibilityLabel="Weight" />);
