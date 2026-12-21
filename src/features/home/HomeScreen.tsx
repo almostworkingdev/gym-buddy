@@ -10,6 +10,7 @@ import { factOfDay } from '@/domain/facts/engine';
 import { useToday } from '@/ui/useToday';
 import { FoodRings } from './FoodRings';
 import { UpdateBanner } from './UpdateBanner';
+import { WhatsNewCard } from './WhatsNewCard';
 import { GoalCard } from '@/features/goals/GoalCard';
 import { Celebration } from '@/features/goals/Celebration';
 import { useGoalRefresh } from '@/features/goals/useGoalRefresh';
@@ -115,6 +116,7 @@ export function HomeScreen() {
       )}
 
       <UpdateBanner />
+      <WhatsNewCard />
       <Celebration />
       <FoodRings today={today} />
       <GoalCard now={today.getTime()} />

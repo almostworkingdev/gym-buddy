@@ -62,7 +62,7 @@ export function Onboarding({ initialStep = 'welcome', initialDraft }: { initialS
     const count = daysPerWeek(build, d.experience);
     setSchedule(week.gymDays.length ? week : { ...week, gymDays: suggestGymDays(week.days, count) });
     generateRoutineFor('home');
-    router.replace('/');
+    router.replace('/intro');
   };
 
   const footer = (label: string, onPress: () => void, disabled = false) => (

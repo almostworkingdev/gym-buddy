@@ -63,6 +63,7 @@ export interface AppActions {
   setHealthConnect(on: boolean): void;
   setLastUpdateCheck(at: number): void;
   setRestAlert(m: RestAlert): void;
+  setSeenWhatsNew(version: string): void;
   /** Remember (or with null, forget) the rest length for an exercise. */
   setExerciseRest(exerciseId: string, sec: number | null): void;
   /** Re-checks the goal and this week's challenges. Returns new milestones and newly completed challenges to celebrate. */
@@ -290,6 +291,7 @@ export function createAppStore(storage: StateStorage, effects: StoreEffects = {}
         setHealthConnect: (healthConnect) => set({ settings: { ...get().settings, healthConnect } }),
         setLastUpdateCheck: (lastUpdateCheck) => set({ settings: { ...get().settings, lastUpdateCheck } }),
         setRestAlert: (restAlert) => set({ settings: { ...get().settings, restAlert } }),
+        setSeenWhatsNew: (seenWhatsNew) => set({ settings: { ...get().settings, seenWhatsNew } }),
         setExerciseRest: (id, sec) => {
           const { [id]: _old, ...rest } = get().settings.restSec ?? {};
           set({ settings: { ...get().settings, restSec: sec === null ? rest : { ...rest, [id]: sec } } });

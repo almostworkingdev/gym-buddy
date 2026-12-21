@@ -33,7 +33,9 @@ export interface Settings { units: Units; theme: 'dark' | 'light' | 'system'; ch
   /** How the rest timer tells you rest is over. Default: both. */
   restAlert?: RestAlert;
   /** Rest length (seconds) you chose for an exercise, by exercise id. */
-  restSec?: Record<string, number> }
+  restSec?: Record<string, number>;
+  /** Last version whose "What's new" was shown (or the version someone started on). */
+  seenWhatsNew?: string }
 export interface Gym {
   id: string;
   name: string;
