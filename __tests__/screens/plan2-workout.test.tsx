@@ -27,6 +27,13 @@ import { WorkoutSetup } from '@/features/workout/WorkoutSetup';
 import { ActiveWorkout } from '@/features/workout/ActiveWorkout';
 import { SummaryScreen } from '@/features/workout/SummaryScreen';
 
+/** Exercise actions live behind the ⋯ menu of the open exercise; open the exercise first if it is under Up next. */
+async function openMenu(name: string) {
+  const open = screen.queryByRole('button', { name: `Open ${name}` });
+  if (open) await fireEvent.press(open);
+  await fireEvent.press(screen.getByRole('button', { name: `More for ${name}` }));
+}
+
 const profile = { name: 'Jordan', dob: '1999-01-01', sex: 'male' as const, heightCm: 178, weightKg: 84, experience: 'intermediate' as const, injuries: [], build: 'muscle' as const, measuringEnabled: false };
 
 beforeEach(() => {
@@ -66,6 +73,7 @@ describe('during a planned workout', () => {
   it('Machine taken → Swap replaces the exercise with an available alternative', async () => {
     await renderScreen(<ActiveWorkout />);
     const before = useAppStore.getState().active!.exercises.map((l) => l.exerciseId);
+    await openMenu('Bench Press');
     await fireEvent.press(screen.getByRole('button', { name: 'Machine taken for Bench Press' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Swap: Dumbbell Bench Press' }));
     const after = useAppStore.getState().active!.exercises.map((l) => l.exerciseId);
@@ -76,6 +84,7 @@ describe('during a planned workout', () => {
   it('Machine taken → Do something else first moves it one place later', async () => {
     await renderScreen(<ActiveWorkout />);
     const before = useAppStore.getState().active!.exercises.map((l) => l.exerciseId);
+    await openMenu('Bench Press');
     await fireEvent.press(screen.getByRole('button', { name: `Machine taken for Bench Press` }));
     await fireEvent.press(screen.getByRole('button', { name: 'Do something else first' }));
     const after = useAppStore.getState().active!.exercises.map((l) => l.exerciseId);
@@ -118,6 +127,7 @@ it('shows the exercise guide during a workout', async () => {
   s.startPlannedSession('g', 'medium', Date.now());
   s.dispatchSession({ type: 'startFirstSet', now: Date.now() });
   await renderScreen(<ActiveWorkout />);
+  await openMenu('Bench Press');
   await fireEvent.press(screen.getByRole('button', { name: 'How to do Bench Press' }));
   expect(screen.getByText('Lower to mid-chest, elbows about 45° from your body')).toBeTruthy();
   expect(screen.getByText('Bouncing the bar off your chest')).toBeTruthy();
