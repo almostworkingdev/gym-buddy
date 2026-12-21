@@ -22,7 +22,7 @@ export async function connectHealth(): Promise<boolean> {
 }
 
 /** Today's active calories and steps, plus the days this past week with 7,000+ steps (YYYY-MM-DD). */
-export async function todayHealth(): Promise<{ activeKcal: number; steps: number; stepDays: string[] } | null> {
+export async function todayHealth(): Promise<{ activeKcal: number; steps: number; stepDays: string[]; canSteps: boolean } | null> {
   try {
     if (!(await initialize())) return null;
     const granted = await getGrantedPermissions();
@@ -40,6 +40,6 @@ export async function todayHealth(): Promise<{ activeKcal: number; steps: number
       const days = await aggregateGroupByPeriod({ recordType: 'Steps', timeRangeFilter: { operator: 'between', startTime: weekAgo.toISOString(), endTime: new Date().toISOString() }, timeRangeSlicer: { period: 'DAYS', length: 1 } });
       stepDays = days.filter((d) => d.result.COUNT_TOTAL >= 7000).map((d) => localDay(new Date(d.startTime)));
     }
-    return { activeKcal: kcal?.ACTIVE_CALORIES_TOTAL.inKilocalories ?? 0, steps: steps?.COUNT_TOTAL ?? 0, stepDays };
+    return { activeKcal: kcal?.ACTIVE_CALORIES_TOTAL.inKilocalories ?? 0, steps: steps?.COUNT_TOTAL ?? 0, stepDays, canSteps };
   } catch { return null; }
 }

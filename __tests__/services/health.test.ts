@@ -15,7 +15,7 @@ import { todayHealth } from '@/services/health';
 
 it('only Steps allowed: steps still come through, calories are 0', async () => {
   mockGranted = [{ recordType: 'Steps', accessType: 'read' }];
-  expect(await todayHealth()).toEqual({ activeKcal: 0, steps: 8200, stepDays: ['2026-12-20'] });
+  expect(await todayHealth()).toEqual({ activeKcal: 0, steps: 8200, stepDays: ['2026-12-20'], canSteps: true });
 });
 
 it('nothing allowed: null', async () => {

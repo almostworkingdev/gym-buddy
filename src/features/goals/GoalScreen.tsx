@@ -24,7 +24,7 @@ export function GoalScreen() {
   if (!goal || !profile) return <Screen title="Your goal"><Text muted>Setting up your goal…</Text></Screen>;
 
   const cur = currentValues(profile, logs, sessions, now);
-  const p = goalProgress(goal, cur);
+  const p = goalProgress(goal, cur, profile.measuringEnabled);
   const stay = goal.mode === 'stay';
   return (
     <Screen title="Your goal" subtitle={goalName(goal)}>
@@ -43,6 +43,7 @@ export function GoalScreen() {
             <ProgressBar pct={p.pct} />
           </>
         )}
+        {p.pct === 99 && p.parts.some((x) => x.pct === null) ? <Text muted>Add a waist and neck measurement (Body check) to finish this goal.</Text> : null}
         {p.guardBroken ? <Text>Body fat is above {goal.guard!.max}%. A short lean-out first will make building easier.</Text> : null}
       </Card>
 

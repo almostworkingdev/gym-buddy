@@ -19,6 +19,7 @@ const TodayWidget = (props: WidgetProps) => {
       <Column modifiers={card} verticalArrangement={{ spacedBy: 4 }}>
         <Text color="#FF6B35" style={{ fontSize: 13, fontWeight: '600' }}>Gym Buddy</Text>
         <Text color="#F2F1EC" style={{ fontSize: 16 }}>Open the app to update today</Text>
+        {props.dayLabel ? <Text color="#A3A197" style={{ fontSize: 12 }}>{`Last updated ${props.dayLabel}`}</Text> : null}
       </Column>
     );
   }
@@ -30,7 +31,7 @@ const TodayWidget = (props: WidgetProps) => {
         <Text color="#A3A197" style={{ fontSize: 12 }}>{`of ${props.proteinGoal} g · ${props.kcalLeft} kcal left`}</Text>
       </Column>
       <Column modifiers={[weight(1)]} verticalArrangement={{ spacedBy: 2 }}>
-        <Text color="#A3A197" style={{ fontSize: 12 }}>Today</Text>
+        <Text color="#A3A197" style={{ fontSize: 12 }}>{props.dayLabel}</Text>
         <Text color="#F2F1EC" style={{ fontSize: 18, fontWeight: '600' }} maxLines={1}>{props.today}</Text>
         <Text color="#A3A197" style={{ fontSize: 12 }}>{`${props.weekDone} of ${props.weekGoal} this week`}</Text>
       </Column>
@@ -38,4 +39,6 @@ const TodayWidget = (props: WidgetProps) => {
   );
 };
 
-export const todayWidget = createWidget<WidgetProps>('Today', TodayWidget);
+// Placeholder until the app sends real numbers: shows "Open the app to update today".
+const EMPTY: WidgetProps = { day: '', dayLabel: '', proteinLeft: 0, proteinGoal: 0, kcalLeft: 0, today: '', weekDone: 0, weekGoal: 0 };
+export const todayWidget = createWidget<WidgetProps>('Today', TodayWidget, EMPTY);

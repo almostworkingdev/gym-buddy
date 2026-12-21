@@ -12,7 +12,7 @@ export function useBurnedToday(today: Date) {
   const weightKg = useAppStore((s) => s.profile?.weightKg ?? 0);
   const enabled = useAppStore((s) => !!s.settings.healthConnect);
   // Tagged with the day it was read, so yesterday's numbers never show after midnight.
-  const [hc, setHc] = useState<{ day: string; data: { activeKcal: number; steps: number; stepDays: string[] } | null } | null>(null);
+  const [hc, setHc] = useState<{ day: string; data: { activeKcal: number; steps: number; stepDays: string[]; canSteps: boolean } | null } | null>(null);
   const dayKey = today.toDateString();
   useEffect(() => {
     if (!enabled) return;

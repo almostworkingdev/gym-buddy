@@ -156,12 +156,12 @@ export function ActiveWorkout() {
       footer={rest ? (
         <RestSheet
           endsAt={rest.endsAt} totalMs={rest.totalMs}
-          onAdd={(s) => { setRestLen(restLen + s); void beginRest(Math.ceil((rest.endsAt - Date.now()) / 1000) + s); }}
+          onAdd={(s) => { setRestLen((n) => n + s); void beginRest(Math.ceil((rest.endsAt - Date.now()) / 1000) + s); }}
           onSkip={() => void endRest(true)}
           onDone={() => void endRest(false)}
           fact={restFor ? restFacts[restFor] : undefined}
           vibrate={restAlert !== 'sound'}
-          save={restEx ? { name: restEx.name, sec: restLen, savedSec: savedRest[restEx.id], onSave: (sec) => setExerciseRest(restEx.id, sec) } : undefined}
+          save={restEx ? { name: restEx.name, sec: restLen, savedSec: savedRest[restEx.id] ?? restSec, onSave: (sec) => setExerciseRest(restEx.id, sec) } : undefined}
         />
       ) : undefined}
     >

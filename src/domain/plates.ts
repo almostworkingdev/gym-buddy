@@ -6,8 +6,11 @@ const SETS = {
   imperial: { bar: 45, plates: [45, 35, 25, 10, 5, 2.5], unit: 'lb' },
 } as const;
 
-export function platesPerSide(total: number, units: Units): { bar: number; perSide: number[]; leftover: number } | null {
+const r2 = (n: number) => Math.round(n * 100) / 100;
+
+export function platesPerSide(rawTotal: number, units: Units): { bar: number; perSide: number[]; leftover: number } | null {
   const { bar, plates } = SETS[units];
+  const total = r2(rawTotal); // kg converted to lb arrives with long decimals
   if (total < bar) return null;
   let side = (total - bar) / 2;
   const perSide: number[] = [];
@@ -15,11 +18,13 @@ export function platesPerSide(total: number, units: Units): { bar: number; perSi
   return { bar, perSide, leftover: Math.round(side * 2 * 100) / 100 };
 }
 
-export function platesText(total: number, units: Units): string {
+export function platesText(rawTotal: number, units: Units): string {
   const { bar, unit } = SETS[units];
+  const total = r2(rawTotal);
   const r = platesPerSide(total, units);
   if (!r) return `Lighter than the bar (${bar} ${unit})`;
-  if (!r.perSide.length && !r.leftover) return `Just the bar (${bar} ${unit})`;
-  const over = r.leftover ? ` (${r.leftover} ${unit} over: round to ${total - r.leftover})` : '';
+  const round = r2(total - r.leftover);
+  if (!r.perSide.length) return `Just the bar (${bar} ${unit})${r.leftover ? ` · ${r.leftover} ${unit} over: round to ${round}` : ''}`;
+  const over = r.leftover ? ` (${r.leftover} ${unit} over: round to ${round})` : '';
   return `Each side: ${r.perSide.join(' + ')} · bar ${bar} ${unit}${over}`;
 }

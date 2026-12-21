@@ -67,7 +67,7 @@ export interface AppActions {
   /** Remember (or with null, forget) the rest length for an exercise. */
   setExerciseRest(exerciseId: string, sec: number | null): void;
   /** Re-checks the goal and this week's challenges. Returns new milestones and newly completed challenges to celebrate. */
-  refreshGoals(now: number, health?: { activeKcal: number; stepDays: string[] }): { milestones: number[]; completed: ChallengeId[] };
+  refreshGoals(now: number, health?: { activeKcal: number; stepDays: string[]; canSteps?: boolean }): { milestones: number[]; completed: ChallengeId[] };
   /** "Set a new goal": start over from today's numbers. */
   resetGoal(now: number): void;
   /** Last refresh's wins, waiting to be celebrated (not saved). */
@@ -302,7 +302,7 @@ export function createAppStore(storage: StateStorage, effects: StoreEffects = {}
           if (!p) return { milestones: [], completed: [] };
           const cur = currentValues(p, st.bodyLogs, st.sessions, now);
           const base = st.goal && st.goal.build === p.build ? st.goal : createGoal(p, st.bodyLogs, st.sessions, now);
-          let { goal, newMilestones } = advanceGoal(base, cur, now);
+          let { goal, newMilestones } = advanceGoal(base, cur, now, p.measuringEnabled);
           const week = weekKey(new Date(now));
           if (base.mode === 'goal' && goal.mode === 'stay') {
             goal = { ...goal, stayWeek: week, stayWeeks: 0 }; // reached today: counting starts next week
@@ -329,7 +329,7 @@ export function createAppStore(storage: StateStorage, effects: StoreEffects = {}
           if (ch.week !== week) {
             // Credit anything finished late last week before starting the new one.
             if (ch.week) ch = check(ch, ch.week);
-            ch = { ...ch, week, done: {}, ids: pickWeek(st.facts.seed, week, { build: p.build, measuring: p.measuringEnabled, health: !!health }) };
+            ch = { ...ch, week, done: {}, ids: pickWeek(st.facts.seed, week, { build: p.build, measuring: p.measuringEnabled, health: !!health?.canSteps }) };
           }
           ch = check(ch, week);
           const wins = newMilestones.length || completed.length ? { milestones: newMilestones, completed } : st.celebrate;

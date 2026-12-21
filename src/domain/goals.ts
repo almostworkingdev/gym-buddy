@@ -68,24 +68,30 @@ function partPct(part: GoalPart, value: number | undefined): number | null {
   return Math.round(Math.max(0, Math.min(100, pct)));
 }
 
-export function goalProgress(g: Goal, cur: Values) {
+/**
+ * `measuring`: whether body measurements are on. A missing body measurement only blocks 100 % when
+ * measuring is on; a lift never logged (e.g. skipped for an injury) never blocks.
+ */
+export function goalProgress(g: Goal, cur: Values, measuring = true) {
   const parts = g.parts.map((p) => ({ key: p.key, pct: partPct(p, cur[p.key]), value: cur[p.key] ?? null }));
   const known = parts.map((p) => p.pct).filter((x): x is number => x !== null);
   const avg = known.length ? Math.round(known.reduce((a, b) => a + b, 0) / known.length) : null;
   // A goal is only reached when every part is known (e.g. General fitness also needs a waist measurement).
-  const pct = avg !== null && known.length < parts.length ? Math.min(avg, 99) : avg;
+  const BODY: GoalPartKey[] = ['bodyFat', 'ffmi', 'waistToHeight'];
+  const blocked = measuring && parts.some((p) => p.pct === null && BODY.includes(p.key));
+  const pct = avg !== null && blocked ? Math.min(avg, 99) : avg;
   const guardBroken = !!g.guard && cur.bodyFat !== undefined && cur.bodyFat > g.guard.max;
   return { pct, parts, guardBroken };
 }
 
 /** Fills missing starts, records new milestones, moves to the next cut stage or Stay fit at 100 %. */
-export function advanceGoal(g: Goal, cur: Values, now: number): { goal: Goal; newMilestones: number[] } {
+export function advanceGoal(g: Goal, cur: Values, now: number, measuring = true): { goal: Goal; newMilestones: number[] } {
   let goal: Goal = {
     ...g,
     parts: g.parts.map((p) => (p.start === null && cur[p.key] !== undefined ? { ...p, start: cur[p.key]!, target: targetFor(g, p.key, cur[p.key]!) } : p)),
   };
   if (goal.mode === 'stay') return { goal, newMilestones: [] };
-  const { pct } = goalProgress(goal, cur);
+  const { pct } = goalProgress(goal, cur, measuring);
   if (pct === null) return { goal, newMilestones: [] };
   const newMilestones = MILESTONES.filter((m) => pct >= m && !goal.milestones.includes(m));
   goal = { ...goal, milestones: [...goal.milestones, ...newMilestones] };

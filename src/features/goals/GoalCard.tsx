@@ -23,7 +23,7 @@ export function GoalCard({ now }: { now: number }) {
   const sessions = useAppStore((s) => s.sessions);
   const ch = useAppStore((s) => s.challenges);
   if (!goal || !profile) return null;
-  const p = goalProgress(goal, currentValues(profile, logs, sessions, now));
+  const p = goalProgress(goal, currentValues(profile, logs, sessions, now), profile.measuringEnabled);
   const done = ch.ids.filter((id) => ch.done[id]).length;
   return (
     <Card onPress={() => router.push('/goal')} accessibilityLabel="Open your goal">
