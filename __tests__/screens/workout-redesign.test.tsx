@@ -106,3 +106,21 @@ describe('workout screen', () => {
     expect(screen.getByRole('button', { name: 'Finish' })).toBeTruthy();
   });
 });
+
+describe('warm-up sets in the workout', () => {
+  beforeEach(() => {
+    const s = useAppStore.getState();
+    s.replaceAll({ ...emptyAppData });
+    s.startSession('g');
+    for (const id of ['bench_press', 'overhead_press', 'lat_pulldown']) s.dispatchSession({ type: 'addExercise', exerciseId: id, now: 1 });
+  });
+
+  it('show on each lift whose main muscle is still cold, even without a known weight', async () => {
+    await renderScreen(<ActiveWorkout />);
+    expect(screen.getByLabelText('Warm-up set 1: light × 12')).toBeTruthy(); // Bench Press, first lift
+    await fireEvent.press(screen.getByRole('button', { name: 'Open Overhead Press' }));
+    expect(screen.queryByLabelText(/^Warm-up set/)).toBeNull(); // shoulders already worked by bench
+    await fireEvent.press(screen.getByRole('button', { name: 'Open Lat Pulldown' }));
+    expect(screen.getByLabelText('Warm-up set 1: light × 12')).toBeTruthy(); // back is new
+  });
+});

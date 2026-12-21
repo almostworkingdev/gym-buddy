@@ -15,6 +15,7 @@ import type { Exercise } from '@/domain/types';
 import { GuideCard } from './GuideCard';
 import { WarmupSets } from './WarmupSets';
 import { platesText } from '@/domain/plates';
+import { needsWarmup } from '@/domain/warmup';
 import { MachineTakenSheet } from './MachineTakenSheet';
 import { clock, unitsFor } from '@/ui/format';
 import { Button, EmptyState, ListGroup, ListRow, Screen, Text, useTheme } from '@/ui';
@@ -86,7 +87,7 @@ export function ActiveWorkout() {
   const gym = gyms.find((g) => g.id === active.gymId) ?? HOME_GYM;
   const injuries = profile?.injuries ?? [];
   const inSession = new Set(active.exercises.map((l) => l.exerciseId));
-  const firstLiftId = active.exercises.find((l) => getExercise(l.exerciseId, custom)?.kind === 'strength' && (l.sets[0]?.weightKg ?? 0) > 0)?.id;
+  const todays = active.exercises.map((l) => getExercise(l.exerciseId, custom) ?? { kind: 'cardio' as const, muscles: [] });
 
   const swapOptions = (ex: Exercise): Exercise[] => {
     const here = new Set(availableExercises(gym, injuries, custom).map((e) => e.id));
@@ -191,7 +192,7 @@ export function ActiveWorkout() {
           </Pressable>
         </View>
         {menuFor === log.id ? <ExerciseMenu items={menu} /> : null}
-        {log.id === firstLiftId && !log.sets.some((x) => x.done) ? <WarmupSets workingKg={log.sets[0]?.target?.weightKg ?? log.sets[0]?.weightKg ?? null} units={units} /> : null}
+        {needsWarmup(todays, index) && !log.sets.some((x) => x.done) ? <WarmupSets workingKg={log.sets[0]?.target?.weightKg ?? log.sets[0]?.weightKg ?? null} units={units} /> : null}
         {platesFor === log.id ? (() => {
           const kg = (log.sets.find((x) => !x.done) ?? log.sets[0])?.weightKg ?? null;
           return <Text accessibilityLiveRegion="polite">{kg === null ? 'Set a weight first.' : platesText(u.toWeight(kg)!, units)}</Text>;

@@ -1,12 +1,11 @@
-import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
 import { getExercise } from '@/domain/catalog';
-import type { Muscle } from '@/domain/types';
 import { comebackWeek, warmupRoutine } from '@/domain/warmup';
 import { useAppStore } from '@/state/useAppStore';
 import { Button, Card, ProgressRing, Screen, Text, useTheme } from '@/ui';
+import { startLifting } from './startLifting';
 
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
@@ -17,8 +16,7 @@ export function WarmupScreen() {
   const custom = useAppStore((s) => s.customExercises);
   const comeback = useAppStore((s) => s.training.comeback);
   const [now] = useState(() => Date.now());
-  const muscles = [...new Set((active?.exercises ?? []).flatMap((l) => getExercise(l.exerciseId, custom)?.muscles ?? []))] as Muscle[];
-  const [steps] = useState(() => warmupRoutine(muscles, comebackWeek(comeback, now) !== null));
+  const [steps] = useState(() => warmupRoutine((active?.exercises ?? []).map((l) => getExercise(l.exerciseId, custom)).filter((e) => !!e), comebackWeek(comeback, now) !== null));
   const [i, setI] = useState(0);
   const [left, setLeft] = useState(steps[0].seconds);
   const [running, setRunning] = useState(false);
@@ -32,7 +30,7 @@ export function WarmupScreen() {
   const step = steps[i];
   const last = i === steps.length - 1;
   const next = () => {
-    if (last) { router.back(); return; }
+    if (last) { startLifting(); return; }
     setI(i + 1); setLeft(steps[i + 1].seconds);
   };
   const total = Math.round(steps.reduce((a, s) => a + s.seconds, 0) / 60);
@@ -54,7 +52,7 @@ export function WarmupScreen() {
           <Text key={s.name} muted={k !== i}>{k < i ? '✓ ' : k === i ? '▶ ' : '· '}{s.name} · {mmss(s.seconds)}</Text>
         ))}
       </Card>
-      <Button label="Skip warm-up" variant="ghost" onPress={() => router.back()} />
+      <Button label="Skip warm-up" variant="ghost" onPress={startLifting} />
     </Screen>
   );
 }

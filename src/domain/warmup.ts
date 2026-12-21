@@ -1,5 +1,5 @@
 import { roundLoad } from './prescription';
-import type { Muscle, Session } from './types';
+import type { Exercise, Muscle, Session } from './types';
 
 /** Warm-ups and "easing back in" after a break. */
 export type WarmupStep = { name: string; seconds: number; howTo: string };
@@ -13,39 +13,52 @@ export function warmupSets(workingKg: number | null): { weightKg: number; reps: 
   return [[0.5, 8], [0.7, 5], [0.85, 2]].map(([f, reps]) => ({ weightKg: roundLoad(workingKg * f), reps }));
 }
 
-const MOVES: Record<'upper' | 'pull' | 'legs' | 'core', WarmupStep[]> = {
-  upper: [
-    { name: 'Arm circles', seconds: 30, howTo: 'Small circles growing bigger, forwards then backwards.' },
-    { name: 'Band pull-aparts or wall slides', seconds: 45, howTo: 'Squeeze your shoulder blades together, slow and controlled.' },
-    { name: 'Wall or incline push-ups', seconds: 45, howTo: 'Easy reps, full range — just getting blood into the chest and arms.' },
-  ],
-  pull: [
-    { name: 'Arm swings across the body', seconds: 30, howTo: 'Hug yourself, then open wide. Relaxed and loose.' },
-    { name: 'Cat–cow', seconds: 45, howTo: 'On hands and knees, round then arch your back slowly.' },
-  ],
-  legs: [
-    { name: 'Leg swings', seconds: 45, howTo: 'Hold something, swing each leg forwards/back, then side to side.' },
-    { name: 'Bodyweight squats', seconds: 45, howTo: 'Slow squats to a comfortable depth, chest up.' },
-    { name: 'Hip circles and walking lunges', seconds: 45, howTo: 'Big slow hip circles, then a few easy lunges each side.' },
-  ],
-  core: [
-    { name: 'Dead bugs', seconds: 30, howTo: 'On your back, lower opposite arm and leg slowly, keep your lower back down.' },
-  ],
+/** Used when today's exercises have no prep move (a core-only day). */
+const CORE_PREP: WarmupStep[] = [
+  { name: 'Dead bugs', seconds: 30, howTo: 'On your back, lower opposite arm and leg slowly, keep your lower back down.' },
+];
+
+type Lift = { name: string; kind: Exercise['kind']; muscles: Muscle[] };
+
+/** No earlier exercise today has worked this one's main muscle. */
+function coldMain(list: Pick<Lift, 'muscles'>[], i: number): boolean {
+  const main = list[i]?.muscles[0];
+  return !!main && !list.slice(0, i).some((e) => e.muscles.includes(main));
+}
+
+/** A weighted lift whose main muscle is still cold: it gets warm-up sets. */
+export function needsWarmup(list: Pick<Lift, 'kind' | 'muscles'>[], i: number): boolean {
+  return list[i]?.kind === 'strength' && coldMain(list, i);
+}
+
+/** The light move that rehearses each main muscle. Core and cardio need none. */
+const PREP: Partial<Record<Muscle, Omit<WarmupStep, 'name'> & { move: string }>> = {
+  quads: { move: 'Bodyweight squats', seconds: 45, howTo: 'Slow squats to a comfortable depth, chest up.' },
+  glutes: { move: 'Bodyweight squats', seconds: 45, howTo: 'Slow squats to a comfortable depth, chest up.' },
+  hamstrings: { move: 'Hip hinges', seconds: 45, howTo: 'Hands on hips, push your hips back with a flat back, then stand tall.' },
+  chest: { move: 'Wall or incline push-ups', seconds: 45, howTo: 'Easy reps, full range: blood into the chest and arms.' },
+  shoulders: { move: 'Arm circles and wall slides', seconds: 45, howTo: 'Circles growing bigger, then slide your arms up a wall, slow.' },
+  back: { move: 'Band pull-aparts or arm swings', seconds: 45, howTo: 'Squeeze your shoulder blades together, slow and controlled.' },
+  biceps: { move: 'Arm circles', seconds: 30, howTo: 'Small circles growing bigger, forwards then backwards.' },
+  triceps: { move: 'Arm circles', seconds: 30, howTo: 'Small circles growing bigger, forwards then backwards.' },
+  calves: { move: 'Calf raises', seconds: 30, howTo: 'Slow raises onto your toes and back down.' },
 };
 
-/** 5–8 minute routine: easy cardio, then dynamic moves for today's muscles. Longer cardio when easing back in. */
-export function warmupRoutine(muscles: Muscle[], comeback: boolean): WarmupStep[] {
-  const has = (...m: Muscle[]) => m.some((x) => muscles.includes(x));
+/** About 5 minutes: easy cardio, then a light rehearsal for each of today's lifts. Longer when easing back in. */
+export function warmupRoutine(exercises: Lift[], comeback: boolean): WarmupStep[] {
   const steps: WarmupStep[] = [{
-    name: 'Easy cardio', seconds: comeback ? 300 : 180,
-    howTo: 'Bike, treadmill walk or brisk marching. You should be able to talk easily — warm, not tired.',
+    name: 'Easy cardio', seconds: comeback ? 300 : 150,
+    howTo: 'Bike, treadmill walk or brisk marching. You should be able to talk easily: warm, not tired.',
   }];
-  if (has('chest', 'shoulders', 'triceps')) steps.push(...MOVES.upper);
-  if (has('back', 'biceps')) steps.push(...MOVES.pull);
-  if (has('quads', 'hamstrings', 'glutes', 'calves')) steps.push(...MOVES.legs);
-  if (has('core') || steps.length < 3) steps.push(...MOVES.core);
-  // Keep it to about 8 minutes: drop the last moves if a full-body day runs long.
-  while (steps.reduce((a, s) => a + s.seconds, 0) > (comeback ? 600 : 480) && steps.length > 2) steps.splice(steps.length - 1, 1);
+  const cap = comeback ? 540 : 360;
+  const used = new Set<string>();
+  exercises.forEach((ex, i) => {
+    const prep = coldMain(exercises, i) ? PREP[ex.muscles[0]] : undefined;
+    if (!prep || used.has(prep.move) || steps.reduce((a, s) => a + s.seconds, 0) + prep.seconds > cap) return;
+    used.add(prep.move);
+    steps.push({ name: `${prep.move} · for ${ex.name}`, seconds: prep.seconds, howTo: prep.howTo });
+  });
+  if (steps.length === 1) steps.push(...CORE_PREP);
   return steps;
 }
 
