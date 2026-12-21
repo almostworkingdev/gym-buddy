@@ -1,11 +1,11 @@
 {
-  "version": "1.7.2",
-  "versionCode": 16,
-  "notes": "Fixes from a full check: more reliable updates, smoother saving during workouts, body fat instead of BMI on Profile.",
+  "version": "1.8.0",
+  "versionCode": 17,
+  "notes": "Home screen widget, plate calculator, your own rest times, nearly 500 facts, and fixes.",
   "apk": {
-    "url": "https://raw.githubusercontent.com/almostworkingdev/gym-buddy/019ff844ffd9b1c5fada1e9d56ad57a48146e345/gym-buddy.apk",
-    "sha256": "b838c4a630846e899560c3b3b74ff4fa6aca1c770521351da342edab80abe7ac",
-    "bytes": 65315459,
+    "url": "https://raw.githubusercontent.com/almostworkingdev/gym-buddy/b42fde0028f90c23ac32e0913ee6c6758972ce58/gym-buddy.apk",
+    "sha256": "07c1b1afc6d713a966213c16950cc1ab2734ecf59e82d01ca70ef80019625fe7",
+    "bytes": 66581020,
     "abi": "arm64-v8a"
   }
 }
