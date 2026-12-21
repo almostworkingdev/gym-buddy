@@ -3,7 +3,8 @@ import { useCallback, useState } from 'react';
 import Constants from 'expo-constants';
 import { Alert, Linking, Platform, View } from 'react-native';
 
-import { SUPPORT_URL } from '@/config';
+import { REPORT_EMAIL, SUPPORT_URL } from '@/config';
+import { reportProblem } from '@/services/errorLog';
 
 import { backupFileName, BACKUP_MESSAGES, parseBackup, serializeBackup } from '@/domain/backup';
 import { BUILDS, EXPERIENCE, bmi } from '@/domain/body';
@@ -174,6 +175,7 @@ export function ProfileScreen() {
         <Button label="Support Gym Buddy" variant="secondary" onPress={() => void Linking.openURL(SUPPORT_URL)}
           accessibilityHint="Opens the developer's donation page. Gym Buddy stays free either way." />
       ) : null}
+      {REPORT_EMAIL ? <Button label="Report a problem" variant="secondary" onPress={() => void reportProblem().catch(() => notify('No email app', `Email ${REPORT_EMAIL} and say what happened.`))} accessibilityHint="Opens your email app with the app and phone details filled in. Nothing is sent unless you tap send." /> : null}
       <Button label="Privacy policy" variant="ghost" onPress={() => router.push('/privacy')} />
       <Text variant="caption" muted style={{ textAlign: 'center', marginTop: t.space(2) }}>
         Version {Constants.expoConfig?.version ?? ''} · free forever · general fitness guidance, not medical advice.

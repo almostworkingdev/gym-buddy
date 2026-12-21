@@ -8,11 +8,13 @@ import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { installNotificationHandler } from '@/services/restTimer';
+import { installErrorLog } from '@/services/errorLog';
 import { useAppStore } from '@/state/useAppStore';
 import { ThemeProvider, useTheme } from '@/ui/ThemeProvider';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 installNotificationHandler();
+installErrorLog();
 
 function Navigator() {
   const t = useTheme();
