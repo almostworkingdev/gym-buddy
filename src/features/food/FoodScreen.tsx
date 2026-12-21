@@ -26,6 +26,7 @@ export function FoodScreen() {
   const [picked, setPicked] = useState<Food | null>(null);
   const [grams, setGrams] = useState<number | null>(null);
   const [quick, setQuick] = useState({ protein: '', kcal: '' });
+  const [adding, setAdding] = useState(false);   // search/scan/recipes/quick add open behind one white button
   const [quickOpen, setQuickOpen] = useState(false);
   const [custom, setCustom] = useState<{ name: string; protein: string; kcal: string; serving: string } | null>(null);
   const [editing, setEditing] = useState<{ id: string; grams: number | null } | null>(null);
@@ -71,13 +72,12 @@ export function FoodScreen() {
   const preview = picked && grams ? entryFor(picked, grams, 0) : null;
 
   return (
-    <Screen title="Food" subtitle="Today">
+    <Screen title="Food" big>
       <FoodRings today={now} link={false} />
       <Text variant="caption" muted>{today.protein >= target.protein ? 'Protein target reached.' : `${num(target.protein - today.protein)} g protein to go.`} Calories burned come from {burned.source === 'health' ? 'Health Connect' : 'your logged workouts'}.</Text>
 
-      <SectionHeader title="Add food" />
       {picked ? (
-        <Card highlight>
+        <Card filled>
           <Text variant="h2">{picked.name}</Text>
           <Text variant="caption" muted>Per 100 g: {num(picked.per100.protein)} g protein · {picked.per100.kcal} kcal</Text>
           {picked.servingG ? (
@@ -95,7 +95,7 @@ export function FoodScreen() {
           </View>
         </Card>
       ) : custom ? (
-        <Card highlight>
+        <Card filled>
           <TextField label="Food name" value={custom.name} onChangeText={(name) => setCustom({ ...custom, name })} />
           <TextField label="Protein per 100 g" value={custom.protein} onChangeText={(protein) => setCustom({ ...custom, protein })} keyboardType="decimal-pad" hint="From the label’s nutrition table" />
           <TextField label="Calories per 100 g" value={custom.kcal} onChangeText={(kcal) => setCustom({ ...custom, kcal })} keyboardType="decimal-pad" hint="kcal, not kJ (kJ ÷ 4.2)" />
@@ -105,12 +105,15 @@ export function FoodScreen() {
             <View style={{ flex: 2 }}><Button label="Save food" onPress={saveCustom} /></View>
           </View>
         </Card>
+      ) : !adding ? (
+        <Button label="Log food" size="lg" onPress={() => setAdding(true)} />
       ) : (
         <>
           <FoodSearch label="Search foods" query={query} onQuery={setQuery} own={food.foods} onPick={pick} />
           {query.trim() ? (
             <Button variant="ghost" label={`Save “${query.trim()}” as your own food`} onPress={() => setCustom({ name: query.trim(), protein: '', kcal: '', serving: '' })} />
           ) : null}
+          <Button label="Close" variant="ghost" onPress={() => { setAdding(false); setQuery(''); setQuickOpen(false); }} />
           <ListGroup>
             {Platform.OS !== 'web' ? <ListRow title="Scan a barcode" onPress={() => router.push('/scan')} /> : null}
             <ListRow title="Recipes" detail="Log a portion of something you cook" onPress={() => router.push('/recipes')} />
