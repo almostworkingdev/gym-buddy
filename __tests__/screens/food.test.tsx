@@ -54,8 +54,8 @@ it('no search match offers to save your own food', async () => {
 });
 
 it('profile can override the protein target and go back to automatic', async () => {
-  const { ProfileScreen } = jest.requireActual('@/features/profile/ProfileScreen');
-  await renderScreen(<ProfileScreen />);
+  const { SettingsScreen } = jest.requireActual('@/features/profile/SettingsScreen');
+  await renderScreen(<SettingsScreen />);
   await fireEvent.changeText(screen.getByLabelText('Daily protein target'), '180');
   expect(useAppStore.getState().food.targets).toEqual({ protein: 180 });
   await fireEvent.press(screen.getByRole('button', { name: 'Use automatic targets' }));

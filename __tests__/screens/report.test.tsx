@@ -15,19 +15,19 @@ jest.mock('@/services/errorLog', () => ({ reportProblem: jest.fn(async () => {})
 import { reportProblem } from '@/services/errorLog';
 import { useAppStore } from '@/state/useAppStore';
 import { emptyAppData } from '@/domain/types';
-import { ProfileScreen } from '@/features/profile/ProfileScreen';
+import { SettingsScreen } from '@/features/profile/SettingsScreen';
 
 const profile = { name: 'J', dob: '1999-01-01', sex: 'male' as const, heightCm: 180, weightKg: 80, experience: 'beginner' as const, injuries: [], build: 'general' as const, measuringEnabled: false };
 beforeEach(() => { useAppStore.getState().replaceAll({ ...emptyAppData }); useAppStore.getState().completeOnboarding(profile); });
 
 it('Report a problem opens the email report when an address is set', async () => {
-  await renderScreen(<ProfileScreen />);
+  await renderScreen(<SettingsScreen />);
   await fireEvent.press(screen.getByRole('button', { name: 'Report a problem' }));
   expect(reportProblem).toHaveBeenCalled();
 });
 
 it('hidden while there is no address', async () => {
   mockEmail = '';
-  await renderScreen(<ProfileScreen />);
+  await renderScreen(<SettingsScreen />);
   expect(screen.queryByRole('button', { name: 'Report a problem' })).toBeNull();
 });

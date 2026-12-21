@@ -18,6 +18,7 @@ import { emptyAppData } from '@/domain/types';
 import { PRIVACY_POLICY } from '@/content/privacy';
 import { PrivacyScreen } from '@/features/profile/PrivacyScreen';
 import { ProfileScreen } from '@/features/profile/ProfileScreen';
+import { SettingsScreen } from '@/features/profile/SettingsScreen';
 import { router } from 'expo-router';
 
 const profile = { name: 'Jordan', dob: '1999-01-01', sex: 'male' as const, heightCm: 178, weightKg: 84, experience: 'beginner' as const, injuries: [], build: 'cut' as const, measuringEnabled: false };
@@ -32,8 +33,8 @@ it('privacy screen says nothing leaves the phone', async () => {
   expect(screen.getByText(/stays on your phone/)).toBeTruthy();
 });
 
-it('profile links to the privacy policy and shows the version', async () => {
-  await renderScreen(<ProfileScreen />);
+it('settings links to the privacy policy and shows the version', async () => {
+  await renderScreen(<SettingsScreen />);
   await fireEvent.press(screen.getByRole('button', { name: 'Privacy policy' }));
   expect(router.push).toHaveBeenCalledWith('/privacy');
   expect(screen.getByText(/^Version /)).toBeTruthy();
@@ -41,7 +42,7 @@ it('profile links to the privacy policy and shows the version', async () => {
 
 it('support button opens the donation page', async () => {
   const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
-  await renderScreen(<ProfileScreen />);
+  await renderScreen(<SettingsScreen />);
   await fireEvent.press(screen.getByRole('button', { name: /Support Gym Buddy/ }));
   expect(open).toHaveBeenCalledWith('https://example.org/support');
 });
