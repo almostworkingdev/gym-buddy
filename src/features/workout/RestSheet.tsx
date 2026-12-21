@@ -5,9 +5,15 @@ import { buzz } from '@/services/haptics';
 import { clock } from '@/ui/format';
 import { Button, Text, useTheme } from '@/ui';
 
-type Props = { endsAt: number; totalMs: number; onAdd: (sec: number) => void; onSkip: () => void; onDone: () => void; fact?: string };
+type Props = {
+  endsAt: number; totalMs: number; onAdd: (sec: number) => void; onSkip: () => void; onDone: () => void; fact?: string;
+  /** Vibrate when rest is over (off for the "sound only" alert). */
+  vibrate?: boolean;
+  /** Offer to remember this rest length for the exercise. */
+  save?: { name: string; sec: number; savedSec?: number; onSave: (sec: number) => void };
+};
 
-export function RestSheet({ endsAt, totalMs, onAdd, onSkip, onDone, fact }: Props) {
+export function RestSheet({ endsAt, totalMs, onAdd, onSkip, onDone, fact, vibrate = true, save }: Props) {
   const t = useTheme();
   const [now, setNow] = useState(() => Date.now());
   const fired = useRef(false);
@@ -24,11 +30,11 @@ export function RestSheet({ endsAt, totalMs, onAdd, onSkip, onDone, fact }: Prop
   useEffect(() => {
     if (left === 0 && !fired.current) {
       fired.current = true;
-      buzz('restOver');
+      if (vibrate) buzz('restOver');
       AccessibilityInfo.announceForAccessibility('Rest over. Next set.');
       onDone();
     }
-  }, [left, onDone]);
+  }, [left, onDone, vibrate]);
   const pct = totalMs > 0 ? 1 - left / totalMs : 1;
   return (
     <View
@@ -45,6 +51,9 @@ export function RestSheet({ endsAt, totalMs, onAdd, onSkip, onDone, fact }: Prop
         </View>
       </View>
       {fact ? <Text variant="caption" muted>{fact}</Text> : null}
+      {save && save.savedSec !== save.sec ? (
+        <Button label={`Always rest ${clock(save.sec * 1000)} for ${save.name}`} variant="ghost" onPress={() => save.onSave(save.sec)} />
+      ) : null}
       <View style={{ height: 6, borderRadius: 3, backgroundColor: t.color.surface, overflow: 'hidden' }}>
         <View style={{ width: `${Math.round(pct * 100)}%`, height: 6, backgroundColor: t.color.accent }} />
       </View>

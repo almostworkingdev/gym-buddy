@@ -132,6 +132,14 @@ export function ProfileScreen() {
           <Chip label="Ease me back in" selected={!!comebackWeek(state.training.comeback, today.getTime())} onPress={() => state.setComeback(!comebackWeek(state.training.comeback, today.getTime()), Date.now())} />
         </ChipRow>
       </Field>
+      <Field label="Rest timer alert" hint={Object.keys(settings.restSec ?? {}).length ? `${Object.keys(settings.restSec ?? {}).length} exercise(s) have their own rest time. Set one from the rest timer.` : 'Tip: on the rest timer you can keep a rest length for each exercise.'}>
+        <ChipRow>
+          <Chip label="Sound + vibrate" selected={(settings.restAlert ?? 'both') === 'both'} onPress={() => state.setRestAlert('both')} />
+          <Chip label="Vibrate only" selected={settings.restAlert === 'vibrate'} onPress={() => state.setRestAlert('vibrate')} />
+          <Chip label="Sound only" selected={settings.restAlert === 'sound'} onPress={() => state.setRestAlert('sound')} />
+        </ChipRow>
+        {Object.keys(settings.restSec ?? {}).length ? <Button label="Forget my rest times" variant="ghost" onPress={() => Object.keys(settings.restSec ?? {}).forEach((id) => state.setExerciseRest(id, null))} /> : null}
+      </Field>
       <Field label="Check-in">
         <ChipRow>
           <Chip label="Every week" selected={(settings.checkInDays ?? 7) === 7} onPress={() => state.setCheckInDays(7)} />

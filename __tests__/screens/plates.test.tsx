@@ -8,7 +8,7 @@ jest.mock('@/state/useAppStore', () => {
   return { useAppStore: createAppStore({ getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v), removeItem: (k: string) => void mem.delete(k) }) };
 });
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), replace: jest.fn(), back: jest.fn() }, useLocalSearchParams: () => ({}) }));
-jest.mock('@/services/restTimer', () => ({ startRest: jest.fn(), cancelRest: jest.fn(), installNotificationHandler: jest.fn(), ensureNotificationPermission: jest.fn() }));
+jest.mock('@/services/restTimer', () => ({ setRestAlert: jest.fn(), startRest: jest.fn(), cancelRest: jest.fn(), installNotificationHandler: jest.fn(), ensureNotificationPermission: jest.fn() }));
 
 import { useAppStore } from '@/state/useAppStore';
 import { emptyAppData } from '@/domain/types';

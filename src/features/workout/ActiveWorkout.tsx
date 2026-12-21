@@ -10,7 +10,7 @@ import { isPaused, lastPerformance, trainingMs } from '@/domain/session';
 import { useAppStore } from '@/state/useAppStore';
 import { buzz } from '@/services/haptics';
 import { restController, useRest } from '@/services/restController';
-import { DEFAULT_REST_SEC } from '@/services/restTimer';
+import { DEFAULT_REST_SEC, setRestAlert } from '@/services/restTimer';
 import type { Exercise } from '@/domain/types';
 import { GuideCard } from './GuideCard';
 import { WarmupSets } from './WarmupSets';
@@ -45,6 +45,11 @@ export function ActiveWorkout() {
   const [taken, setTaken] = useState<string | null>(null);
   const [howTo, setHowTo] = useState<string | null>(null); // log id with the guide open
   const [platesFor, setPlatesFor] = useState<string | null>(null); // log id with the plate breakdown open
+  const [restLen, setRestLen] = useState(0); // full length of the current rest, including +15s taps
+  const savedRest = useAppStore((s) => s.settings.restSec) ?? {};
+  const restAlert = useAppStore((s) => s.settings.restAlert ?? 'both');
+  const setExerciseRest = useAppStore((s) => s.setExerciseRest);
+  useEffect(() => { setRestAlert(restAlert); }, [restAlert]);
   const takeFact = useAppStore((s) => s.takeFact);
   const [restFacts, setRestFacts] = useState<Record<string, string>>({}); // one fact per exercise
   const [restFor, setRestFor] = useState<string | null>(null); // exercise whose rest fact is showing // log id with the machine-taken sheet open
@@ -72,6 +77,8 @@ export function ActiveWorkout() {
 
   const intensity = active.plan?.intensity ?? 'medium';
   const restSec = profile ? BUILD_PARAMS[profile.build].restSec : DEFAULT_REST_SEC;
+  const restLog = restFor ? active?.exercises.find((l) => l.id === restFor) : undefined;
+  const restEx = restLog ? getExercise(restLog.exerciseId, custom) : undefined;
   const gym = gyms.find((g) => g.id === active.gymId) ?? HOME_GYM;
   const injuries = profile?.injuries ?? [];
   const inSession = new Set(active.exercises.map((l) => l.exerciseId));
@@ -149,10 +156,12 @@ export function ActiveWorkout() {
       footer={rest ? (
         <RestSheet
           endsAt={rest.endsAt} totalMs={rest.totalMs}
-          onAdd={(s) => void beginRest(Math.ceil((rest.endsAt - Date.now()) / 1000) + s)}
+          onAdd={(s) => { setRestLen(restLen + s); void beginRest(Math.ceil((rest.endsAt - Date.now()) / 1000) + s); }}
           onSkip={() => void endRest(true)}
           onDone={() => void endRest(false)}
           fact={restFor ? restFacts[restFor] : undefined}
+          vibrate={restAlert !== 'sound'}
+          save={restEx ? { name: restEx.name, sec: restLen, savedSec: savedRest[restEx.id], onSave: (sec) => setExerciseRest(restEx.id, sec) } : undefined}
         />
       ) : undefined}
     >
@@ -224,7 +233,9 @@ export function ActiveWorkout() {
                       if (f) setRestFacts((m) => ({ ...m, [log.id]: f.text }));
                     }
                     setRestFor(log.id);
-                    await beginRest(restSec);
+                    const sec = savedRest[ex.id] ?? restSec; // your saved rest for this exercise, else the plan's
+                    setRestLen(sec);
+                    await beginRest(sec);
                   }
                 }}
               />

@@ -18,7 +18,7 @@ jest.mock('expo-router', () => ({
   useLocalSearchParams: () => ({}),
   Link: ({ children }: { children: React.ReactNode }) => children,
 }));
-jest.mock('@/services/restTimer', () => ({
+jest.mock('@/services/restTimer', () => ({ setRestAlert: jest.fn(),
   DEFAULT_REST_SEC: 90,
   ensureNotificationPermission: jest.fn(async () => true),
   startRest: jest.fn(async (s: number, now: number) => ({ endsAt: now + s * 1000, notificationId: null })),

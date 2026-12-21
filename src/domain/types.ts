@@ -22,13 +22,18 @@ export interface Profile {
   build: BuildId;
   measuringEnabled: boolean;
 }
+export type RestAlert = 'both' | 'vibrate' | 'sound';
 export interface Settings { units: Units; theme: 'dark' | 'light' | 'system'; checkInDays?: 7 | 14; lastBackupAt?: number;
   /** Listen to shared recipe videos with the optional speech model: undefined = ask, 'off' = don't ask. */
   listenVideos?: 'on' | 'off';
   /** Read today's steps/active calories from Health Connect (Android). */
   healthConnect?: boolean;
   /** Last time the app checked GitHub for a newer build. */
-  lastUpdateCheck?: number }
+  lastUpdateCheck?: number;
+  /** How the rest timer tells you rest is over. Default: both. */
+  restAlert?: RestAlert;
+  /** Rest length (seconds) you chose for an exercise, by exercise id. */
+  restSec?: Record<string, number> }
 export interface Gym {
   id: string;
   name: string;

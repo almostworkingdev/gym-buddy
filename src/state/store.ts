@@ -20,7 +20,7 @@ import { nextRoutineDay, suggestGymDays } from '@/domain/schedule';
 import {
   emptyAppData, type AppData, type Exercise, type Gym, type Intensity, type Profile, type RoutineDay, type Schedule,
   type SessionSummary, type Settings, type Units, type BodyLog, type CheckIn,
-  type Food, type FoodData, type FoodEntry, type Recipe, type ChallengeId,
+  type Food, type FoodData, type FoodEntry, type Recipe, type ChallengeId, type RestAlert,
 } from '@/domain/types';
 
 export interface AppActions {
@@ -62,6 +62,9 @@ export interface AppActions {
   setListenVideos(v: Settings['listenVideos']): void;
   setHealthConnect(on: boolean): void;
   setLastUpdateCheck(at: number): void;
+  setRestAlert(m: RestAlert): void;
+  /** Remember (or with null, forget) the rest length for an exercise. */
+  setExerciseRest(exerciseId: string, sec: number | null): void;
   /** Re-checks the goal and this week's challenges. Returns new milestones and newly completed challenges to celebrate. */
   refreshGoals(now: number, health?: { activeKcal: number; stepDays: string[] }): { milestones: number[]; completed: ChallengeId[] };
   /** "Set a new goal": start over from today's numbers. */
@@ -286,6 +289,11 @@ export function createAppStore(storage: StateStorage, effects: StoreEffects = {}
         setListenVideos: (listenVideos) => set({ settings: { ...get().settings, listenVideos } }),
         setHealthConnect: (healthConnect) => set({ settings: { ...get().settings, healthConnect } }),
         setLastUpdateCheck: (lastUpdateCheck) => set({ settings: { ...get().settings, lastUpdateCheck } }),
+        setRestAlert: (restAlert) => set({ settings: { ...get().settings, restAlert } }),
+        setExerciseRest: (id, sec) => {
+          const { [id]: _old, ...rest } = get().settings.restSec ?? {};
+          set({ settings: { ...get().settings, restSec: sec === null ? rest : { ...rest, [id]: sec } } });
+        },
         refreshGoals: (now, health) => {
           const st = get();
           const p = st.profile;
