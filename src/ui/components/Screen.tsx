@@ -1,5 +1,6 @@
 import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useReportScroll } from '../tabBarScroll';
 import { useTheme } from '../ThemeProvider';
 import { Text } from './Text';
 
@@ -7,6 +8,7 @@ type Props = { title?: string; subtitle?: string; right?: React.ReactNode; child
 
 export function Screen({ title, subtitle, right, children, scroll = true, footer, big }: Props) {
   const t = useTheme();
+  const report = useReportScroll();
   const header = title ? (
     <View style={[styles.header, { marginBottom: t.space(5) }]}>
       <View style={{ flex: 1 }}>
@@ -22,7 +24,8 @@ export function Screen({ title, subtitle, right, children, scroll = true, footer
       {/* Shrinks the screen when the keyboard opens so focused fields and the footer stay visible. */}
       <KeyboardAvoidingView testID="keyboard-avoider" behavior="padding" style={styles.fill}>
       {scroll ? (
-        <ScrollView contentContainerStyle={[pad, { gap: t.space(3) }]} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
+        <ScrollView contentContainerStyle={[pad, { gap: t.space(3) }, report ? { paddingBottom: 112 } : null]}
+          onScroll={report ? (e) => report(e.nativeEvent.contentOffset.y) : undefined} scrollEventThrottle={32} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
           {header}
           {children}
         </ScrollView>

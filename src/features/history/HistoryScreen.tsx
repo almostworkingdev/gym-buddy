@@ -21,7 +21,7 @@ export function HistoryScreen() {
 
   if (sessions.length === 0) {
     return (
-      <Screen title="History">
+      <Screen title="History" right={<Button label="Close" variant="ghost" onPress={() => router.back()} />}>
         <EmptyState icon="stats-chart-outline" title="No workouts yet" body="Every workout you finish lands here, with your sets, volume and PRs." action={<Button label="Start a workout" onPress={() => router.push('/workout/setup')} />} />
       </Screen>
     );
@@ -34,7 +34,7 @@ export function HistoryScreen() {
   };
 
   return (
-    <Screen title="History" subtitle={`${sessions.length} workout${sessions.length === 1 ? '' : 's'}`}>
+    <Screen title="History" right={<Button label="Close" variant="ghost" onPress={() => router.back()} />} subtitle={`${sessions.length} workout${sessions.length === 1 ? '' : 's'}`}>
       {sessions.map((s, i) => {
         const sum = summarizeSession(s, sessions.slice(i + 1), s.finishedAt ?? s.openedAt);
         const isOpen = open === s.id;
