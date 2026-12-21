@@ -21,7 +21,7 @@ export function FoodRings({ today, link = true }: { today: Date; link?: boolean 
     <Card onPress={link ? () => router.push('/food') : undefined} accessibilityLabel={`Protein today: ${got.protein} of ${target.protein} grams. Open food`}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-around' }}>
         <View style={{ alignItems: 'center', gap: t.space(1) }}>
-          <ProgressRing progress={got.protein / target.protein} size={96} label={String(got.protein)} sub={`/ ${target.protein} g`} accessibilityLabel={`${got.protein} of ${target.protein} g protein today`} />
+          <ProgressRing color={t.color.primary} progress={got.protein / target.protein} size={96} label={String(got.protein)} sub={`/ ${target.protein} g`} accessibilityLabel={`${got.protein} of ${target.protein} g protein today`} />
           <Text variant="label" muted>Protein</Text>
         </View>
         <View style={{ alignItems: 'center', gap: t.space(1) }}>

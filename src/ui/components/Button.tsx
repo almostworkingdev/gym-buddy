@@ -17,9 +17,11 @@ type Props = {
 
 export function Button({ label, onPress, variant = 'primary', size = 'md', icon, disabled, loading, accessibilityHint, accessibilityLabel }: Props) {
   const t = useTheme();
-  const bg = { primary: t.color.primary, secondary: t.color.surfaceRaised, ghost: 'transparent', danger: t.color.surfaceRaised }[variant];
-  const fg = { primary: t.color.onPrimary, secondary: t.color.text, ghost: t.color.primary, danger: t.color.danger }[variant];
-  const minHeight = size === 'lg' ? 60 : 48;
+  // Primary is a white pill; nothing here is orange (orange is kept for done/progress only).
+  const bg = { primary: t.color.text, secondary: 'transparent', ghost: 'transparent', danger: 'transparent' }[variant];
+  const fg = { primary: t.color.bg, secondary: t.color.text, ghost: t.color.textMuted, danger: t.color.danger }[variant];
+  const outlined = variant === 'secondary' || variant === 'danger';
+  const minHeight = size === 'lg' ? 56 : 48;
   return (
     <PressableScale
       accessibilityRole="button"
@@ -30,13 +32,13 @@ export function Button({ label, onPress, variant = 'primary', size = 'md', icon,
       onPress={onPress}
       style={StyleSheet.flatten([
         styles.base,
-        { minHeight, backgroundColor: bg, borderRadius: t.radius.md, paddingHorizontal: t.space(size === 'lg' ? 6 : 4), opacity: disabled ? 0.45 : 1 },
+        { minHeight, backgroundColor: bg, borderRadius: t.radius.pill, borderWidth: outlined ? 1 : 0, borderColor: t.color.border, paddingHorizontal: t.space(size === 'lg' ? 6 : 4), opacity: disabled ? 0.45 : 1 },
       ])}
     >
       {loading ? <ActivityIndicator color={fg} /> : (
         <View style={styles.row}>
           {icon}
-          <Text variant="h2" color={fg} style={size === 'md' ? { fontSize: 16 } : undefined}>{label}</Text>
+          <Text variant="label" color={fg} style={{ fontSize: size === 'lg' ? 17 : 15 }}>{label}</Text>
         </View>
       )}
     </PressableScale>

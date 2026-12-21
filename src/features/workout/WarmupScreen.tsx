@@ -41,7 +41,7 @@ export function WarmupScreen() {
     <Screen title="Warm-up" subtitle={`About ${total} min · ${i + 1} of ${steps.length}`}>
       <Card raised>
         <View style={{ alignItems: 'center', gap: t.space(2) }}>
-          <ProgressRing progress={1 - left / step.seconds} size={140} label={mmss(left)} accessibilityLabel={`${left} seconds left`} />
+          <ProgressRing color={t.color.primary} progress={1 - left / step.seconds} size={140} label={mmss(left)} accessibilityLabel={`${left} seconds left`} />
           <Text variant="h1" style={{ textAlign: 'center' }}>{step.name}</Text>
           <Text muted style={{ textAlign: 'center' }}>{step.howTo}</Text>
         </View>
