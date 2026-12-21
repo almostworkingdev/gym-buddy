@@ -16,7 +16,7 @@ export function MachineTakenSheet({ exercise, options, canMoveLater, onSwap, onL
   const t = useTheme();
   return (
     <Card raised>
-      <Text variant="label" color={t.color.accent}>Machine taken</Text>
+      <Text variant="label" muted>Machine taken</Text>
       <Text variant="h2">Someone’s on the {exercise.name.toLowerCase()} kit?</Text>
       {options.length > 0 ? (
         <View style={{ gap: t.space(2) }}>

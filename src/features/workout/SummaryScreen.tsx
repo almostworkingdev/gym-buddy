@@ -43,7 +43,7 @@ export function SummaryScreen() {
       </View>
       {s.plan?.reached ? (
         <Card highlight>
-          <Text variant="label" color={t.color.primary}>Build-up</Text>
+          <Text variant="label" muted>Build-up</Text>
           <Text variant="h2">
             You started on easy ({Math.round(s.plan.reached.startFactor * 100)}%) and finished at {effort(s.plan.reached.endFactor)} effort ({Math.round(s.plan.reached.endFactor * 100)}%) 🔥
           </Text>
@@ -52,7 +52,7 @@ export function SummaryScreen() {
       ) : null}
       {hasPr ? (
         <Card highlight>
-          <Text variant="label" color={t.color.primary}>New personal bests</Text>
+          <Text variant="label" muted>New personal bests</Text>
           {sum.prs.map((p, i) => <Text key={i}>{prText(p)}</Text>)}
         </Card>
       ) : (

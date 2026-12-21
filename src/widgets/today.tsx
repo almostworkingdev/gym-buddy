@@ -13,27 +13,27 @@ const TodayWidget = (props: WidgetProps) => {
   const now = new Date();
   const pad = (n: number) => (n < 10 ? `0${n}` : `${n}`);
   const fresh = props.day === `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-  const card = [fillMaxSize(), background('#1A1A18'), cornerRadius(16), paddingAll(14), openURL('gymbuddy://')];
+  const card = [fillMaxSize(), background('#0C0C0D'), cornerRadius(16), paddingAll(14), openURL('gymbuddy://')];
   if (!fresh) {
     return (
       <Column modifiers={card} verticalArrangement={{ spacedBy: 4 }}>
-        <Text color="#FF6B35" style={{ fontSize: 13, fontWeight: '600' }}>Gym Buddy</Text>
-        <Text color="#F2F1EC" style={{ fontSize: 16 }}>Open the app to update today</Text>
-        {props.dayLabel ? <Text color="#A3A197" style={{ fontSize: 12 }}>{`Last updated ${props.dayLabel}`}</Text> : null}
+        <Text color="#8D8D96" style={{ fontSize: 13, fontWeight: '600' }}>Gym Buddy</Text>
+        <Text color="#F4F4F5" style={{ fontSize: 16 }}>Open the app to update today</Text>
+        {props.dayLabel ? <Text color="#8D8D96" style={{ fontSize: 12 }}>{`Last updated ${props.dayLabel}`}</Text> : null}
       </Column>
     );
   }
   return (
     <Row modifiers={card} horizontalArrangement={{ spacedBy: 14 }}>
       <Column modifiers={[weight(1)]} verticalArrangement={{ spacedBy: 2 }}>
-        <Text color="#A3A197" style={{ fontSize: 12 }}>Protein left</Text>
+        <Text color="#8D8D96" style={{ fontSize: 12 }}>Protein left</Text>
         <Text color="#FF6B35" style={{ fontSize: 26, fontWeight: '700' }}>{`${props.proteinLeft} g`}</Text>
-        <Text color="#A3A197" style={{ fontSize: 12 }}>{`of ${props.proteinGoal} g · ${props.kcalLeft} kcal left`}</Text>
+        <Text color="#8D8D96" style={{ fontSize: 12 }}>{`of ${props.proteinGoal} g · ${props.kcalLeft} kcal left`}</Text>
       </Column>
       <Column modifiers={[weight(1)]} verticalArrangement={{ spacedBy: 2 }}>
-        <Text color="#A3A197" style={{ fontSize: 12 }}>{props.dayLabel}</Text>
-        <Text color="#F2F1EC" style={{ fontSize: 18, fontWeight: '600' }} maxLines={1}>{props.today}</Text>
-        <Text color="#A3A197" style={{ fontSize: 12 }}>{`${props.weekDone} of ${props.weekGoal} this week`}</Text>
+        <Text color="#8D8D96" style={{ fontSize: 12 }}>{props.dayLabel}</Text>
+        <Text color="#F4F4F5" style={{ fontSize: 18, fontWeight: '600' }} maxLines={1}>{props.today}</Text>
+        <Text color="#8D8D96" style={{ fontSize: 12 }}>{`${props.weekDone} of ${props.weekGoal} this week`}</Text>
       </Column>
     </Row>
   );

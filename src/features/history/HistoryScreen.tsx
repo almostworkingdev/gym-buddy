@@ -46,7 +46,7 @@ export function HistoryScreen() {
                 <Text variant="h2">{date}</Text>
                 <Text variant="caption" muted>{gyms.find((g) => g.id === s.gymId)?.name ?? 'Gym'}</Text>
               </View>
-              {sum.prs.length > 0 ? <Text variant="label" color={t.color.primary}>{sum.prs.length} new best{sum.prs.length === 1 ? '' : 's'}</Text> : null}
+              {sum.prs.length > 0 ? <Text variant="label">{sum.prs.length} new best{sum.prs.length === 1 ? '' : 's'}</Text> : null}
             </View>
             <View style={{ flexDirection: 'row', gap: t.space(5) }}>
               <Stat label="Time" value={minutes(sum.trainingMs)} />

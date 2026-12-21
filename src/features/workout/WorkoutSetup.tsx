@@ -10,12 +10,11 @@ import { IntensityPicker } from './IntensityPicker';
 
 import { EQUIPMENT, getExercise } from '@/domain/catalog';
 import { useAppStore } from '@/state/useAppStore';
-import { Button, Card, Screen, SectionHeader, Text, useTheme } from '@/ui';
+import { Button, Card, Screen, SectionHeader, Text } from '@/ui';
 import { ExercisePicker } from './ExercisePicker';
 import { useAllGyms, useAvailableExercises } from './useGymContext';
 
 export function WorkoutSetup() {
-  const t = useTheme();
   const gyms = useAllGyms();
   const active = useAppStore((s) => s.active);
   const lastGymId = useAppStore((s) => s.sessions[0]?.gymId);
@@ -57,7 +56,7 @@ export function WorkoutSetup() {
       <Screen title="Where are you training?" subtitle="New workout">
         {nearby ? (
           <Card highlight onPress={() => setGymId(nearby.id)} accessibilityLabel={`Looks like you're at ${nearby.name}`}>
-            <Text variant="label" color={t.color.primary}>Looks like you’re at</Text>
+            <Text variant="label" muted>Looks like you’re at</Text>
             <Text variant="h2">{nearby.name}</Text>
           </Card>
         ) : null}
@@ -122,7 +121,7 @@ export function WorkoutSetup() {
       ) : null}
       {active.plan ? <Text variant="caption" muted>{active.exercises.length} exercises · {active.plan.plannedSets} sets planned</Text> : null}
       <Card raised>
-        <Text variant="label" color={t.color.primary}>First up</Text>
+        <Text variant="label" muted>First up</Text>
         <Text variant="h1">{ex.name}</Text>
         <GuideCard exercise={ex} />
       </Card>

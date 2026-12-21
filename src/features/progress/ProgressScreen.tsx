@@ -87,7 +87,7 @@ export function ProgressScreen() {
           <SectionHeader title="Body" action={<Button label="Log measurements" variant="ghost" onPress={() => router.push('/check-in')} />} />
           <Card>
             <Text variant="caption" muted>Estimated body fat (US Navy method)</Text>
-            <Text variant="number" color={t.color.accent}>{bodyFat === null ? '—' : `${bodyFat}%`}</Text>
+            <Text variant="number">{bodyFat === null ? '—' : `${bodyFat}%`}</Text>
             {bodyFat === null ? <Text variant="caption" muted>Needs waist and neck{s.profile.sex === 'female' ? ' and hips' : ''}.</Text> : null}
             <ChipRow>{MEASURES.map((m) => <Chip key={m.key} label={m.label} selected={measure === m.key} onPress={() => setMeasure(m.key)} />)}</ChipRow>
             <LineChart points={measureSeries(s.bodyLogs, measure).map((p) => u.toLength(p.v)!)} label={`${measure} over time in ${u.length}`} color={t.color.primary} />
