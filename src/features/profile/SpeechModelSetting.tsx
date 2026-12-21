@@ -5,7 +5,7 @@ import { downloadModel, measureSpeed, MODEL, modelInstalled, phoneSupport, remov
 import { useAppStore } from '@/state/useAppStore';
 import { Button, Field, Text } from '@/ui';
 
-/** Profile → Food: the optional speech model for reading recipe videos. Android only. */
+/** Settings → Food: the optional speech model for reading recipe videos. Android only. */
 export function SpeechModelSetting() {
   const [installed, setInstalled] = useState(modelInstalled);
   const [support] = useState(phoneSupport);

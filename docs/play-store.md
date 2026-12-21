@@ -50,7 +50,7 @@ Personal developer accounts created after 13 Nov 2023 must run a **closed test w
 Google generally doesn't allow linking to outside payment pages from apps on Play. For the Play build set `SUPPORT_URL = ''` in `src/config.ts` (the button disappears), or later replace it with Google Play Billing. Check the current Play Payments policy before publishing.
 
 ## 6. GitHub APK users moving to Play
-Play-installed and GitHub-installed copies are signed differently and can't update each other. Tell users: Profile → Export backup → uninstall → install from Play → Restore from backup.
+Play-installed and GitHub-installed copies are signed differently and can't update each other. Tell users: You → Settings → Export backup → uninstall → install from Play → Restore from backup.
 
 
 ## Health Connect (from 1.6.0)

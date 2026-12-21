@@ -12,7 +12,7 @@ Free Android gym app (v1.8.0). No ads, no paywalls, no account, no server — al
 - **Widget & gym-floor tools:** Android home screen widget (protein/calories left, today's workout), plate calculator, per-exercise rest times and alert style.
 - **Progression:** hit all reps → weight goes up next time; miss twice → drops 10%; "Too heavy" button.
 - **How-to guides:** every exercise has setup, form tips, common mistakes, "stop if" warning.
-- **Progress tab:** weight chart, measurements, US Navy body-fat estimate, progress photos (Android), strength (est. 1RM) charts, weekly streak.
+- **Progress tab:** history of every workout (moved here from its own tab), weight chart, measurements, US Navy body-fat estimate, progress photos (Android), strength (est. 1RM) charts, weekly streak.
 - **Weekly check-in:** weight, how training felt (too easy / right / too hard adjusts targets), energy & sleep.
 - **Facts:** 494 training/nutrition/gym facts — fact of the day on Home, one per exercise during rests, no repeats.
 - **Food:** protein-first daily target (from weight × goal) and calorie estimate, both editable. Log by search (366 built-in foods incl. SA staples), quick add, barcode scan (Open Food Facts; not found → add it once, saved to that barcode) and your own foods. Home shows protein today.
@@ -21,7 +21,9 @@ Free Android gym app (v1.8.0). No ads, no paywalls, no account, no server — al
 - **Goals:** a measurable target per build (body fat for Cut/Lean, FFMI for muscle, lifts × bodyweight for strength, consistent weeks + waist for general), progress %, staged cuts, 25/50/75/100 % milestones, then **Stay fit** mode. Three weekly challenges picked by the app, ticked off automatically. Share cards for wins (weight/body fat hidden unless switched on).
 - **Calories burned:** estimated from workouts, or real steps/active calories via Health Connect (optional). Calorie target = base + burned. Protein and calorie rings on Home.
 - **Backup:** export/restore a file; Android auto-backup.
-- **Profile:** units (kg/lb), theme, privacy policy, Ko-fi support link (ko-fi.com/awlabs).
+- **You:** body stats, links to body check, goal, week, routine, gyms and Settings; name, build, experience, injuries.
+- **Settings:** rest alerts, check-in, food targets, units (kg/lb), theme, Health Connect, speech model, backup, privacy policy, Ko-fi support link (ko-fi.com/awlabs), updates.
+- **Look (1.9.0):** graphite with one orange accent; a quiet four-tab bar (Home, Food, Progress, You) that hides on scroll.
 
 ## Tech
 React Native + Expo SDK 58, TypeScript, Expo Router, Zustand (persisted on-device). ~310 Jest tests. Signed APK via Gradle; `npm run aab` for Play Store, `npm run web:build` for the iPhone web app.

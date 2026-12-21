@@ -70,7 +70,7 @@ export function HomeScreen() {
       ? <ListRow key="c" title="Weekly check-in" detail="Weight, how training felt, energy and sleep. About 2 minutes." onPress={() => router.push('/check-in')} accessibilityLabel="Open weekly check-in" />
       : null,
     Platform.OS === 'web' && backupDue(lastBackupAt, sessions.length, nowMs)
-      ? <ListRow key="b" title="Back up your data" detail="On iPhone your data lives in the browser, which can be cleared. Export a file in Profile." onPress={() => router.push('/profile')} accessibilityLabel="Back up your data" />
+      ? <ListRow key="b" title="Back up your data" detail="On iPhone your data lives in the browser, which can be cleared. Export a file in Settings." onPress={() => router.push('/settings')} accessibilityLabel="Back up your data" />
       : null,
     !schedule
       ? <ListRow key="w" title="Plan your week" detail="Add your work days and Gym Buddy picks your gym days and routine." onPress={() => router.push('/schedule')} accessibilityLabel="Plan your week" />

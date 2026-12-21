@@ -88,7 +88,7 @@ export function Onboarding({ initialStep = 'welcome', initialDraft }: { initialS
           <Text muted>A few quick questions so your workouts fit your body, your goal and your gym. Takes about a minute.</Text>
           {loadFailed ? (
             <Card highlight>
-              <Text>We couldn’t read the training data saved on this phone, so we kept a copy aside instead of deleting it. If you have a backup file, restore it after setup in Profile → Backup.</Text>
+              <Text>We couldn’t read the training data saved on this phone, so we kept a copy aside instead of deleting it. If you have a backup file, restore it after setup in You → Settings → Backup.</Text>
             </Card>
           ) : null}
           <Card raised>

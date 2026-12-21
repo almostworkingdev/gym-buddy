@@ -28,7 +28,7 @@ If you add the Gym Buddy widget, it shows today's protein and calories left and 
 ## Permissions
 - **Location** — only when you start a workout or tap "I'm here now", to recognise which of your gyms you're at. Read in the foreground only and never in the background. Only the saved gym location is kept, on your phone; the app never sends it anywhere.
 - **Camera and photos** — only when you take or choose a progress photo, or scan a food barcode. Photos are copied into the app's own storage on your phone. Barcode scanning reads the code on your phone; no image is saved or sent.
-- **Health Connect (optional, Android)** — only if you turn it on in Profile. Gym Buddy reads today's steps and active calories burned, read-only, to show calories burned and step challenges. It never writes to Health Connect. The numbers are used on your phone and aren't saved or put in backups — the app only remembers which days you passed 7,000 steps. Turn it off in Profile, and remove access any time in the Health Connect app.
+- **Health Connect (optional, Android)** — only if you turn it on in Settings. Gym Buddy reads today's steps and active calories burned, read-only, to show calories burned and step challenges. It never writes to Health Connect. The numbers are used on your phone and aren't saved or put in backups — the app only remembers which days you passed 7,000 steps. Turn it off in Settings, and remove access any time in the Health Connect app.
 - **No microphone.** Gym Buddy never records audio.
 - **Notifications** — for the rest timer and optional gym-day reminders, scheduled on your phone.
 

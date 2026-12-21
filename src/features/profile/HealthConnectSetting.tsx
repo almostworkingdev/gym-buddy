@@ -5,7 +5,7 @@ import { connectHealth, healthAvailable } from '@/services/health';
 import { useAppStore } from '@/state/useAppStore';
 import { Button, Field, Text } from '@/ui';
 
-/** Profile → Food: optional Health Connect for real steps and active calories (read-only). Android only. */
+/** Settings → Food: optional Health Connect for real steps and active calories (read-only). Android only. */
 export function HealthConnectSetting() {
   const on = useAppStore((s) => !!s.settings.healthConnect);
   const [available, setAvailable] = useState<boolean | null>(null);

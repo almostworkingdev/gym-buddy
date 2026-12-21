@@ -2,6 +2,15 @@
 
 Each version's code is on a `release/vX.Y.Z` branch.
 
+## 1.9.0
+- New look: graphite colours with one orange accent (next set's done button, protein ring, progress lines). Space Grotesk headings, Inter body text.
+- Quiet bottom bar with four tabs (Home, Food, Progress, You) that hides while you scroll down.
+- History moved under Progress. Profile is now You, with a separate Settings screen.
+- Home: today's workout up top with one Start button; one to-do at a time.
+- Food: rings first, search behind a Log food button.
+- Workout: one exercise open at a time, the rest under Up next; tap a number to type it; extra options under ⋯; slimmer rest timer.
+- Widget uses the new colours.
+
 ## 1.8.0
 - Android home screen widget: protein and calories left, today's workout, this week's count.
 - Plate calculator on barbell lifts.
