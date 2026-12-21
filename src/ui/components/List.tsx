@@ -9,10 +9,10 @@ export function ListGroup({ children }: { children: React.ReactNode }) {
   const t = useTheme();
   const rows = Children.toArray(children).filter(Boolean);
   return (
-    <View style={{ backgroundColor: t.color.surface, borderRadius: t.radius.lg, overflow: 'hidden' }}>
+    <View>
       {rows.map((r, i) => (
         <Fragment key={i}>
-          {i > 0 ? <View style={{ height: 1, backgroundColor: t.color.border, marginLeft: t.space(4) }} /> : null}
+          {i > 0 ? <View style={{ height: 1, backgroundColor: t.color.border }} /> : null}
           {r}
         </Fragment>
       ))}
@@ -26,9 +26,9 @@ type RowProps = { title: string; detail?: string; value?: string; onPress?: () =
 export function ListRow({ title, detail, value, onPress, accessibilityLabel, tone = 'default' }: RowProps) {
   const t = useTheme();
   const body = (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: t.space(3), paddingHorizontal: t.space(4), paddingVertical: t.space(3), minHeight: 52 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: t.space(3), paddingVertical: t.space(3), minHeight: 56 }}>
       <View style={{ flex: 1, gap: 2 }}>
-        <Text variant="label" color={tone === 'primary' ? t.color.primary : t.color.text}>{title}</Text>
+        <Text variant="label" color={t.color.text}>{title}</Text>
         {detail ? <Text variant="caption" muted>{detail}</Text> : null}
       </View>
       {value ? <Text variant="label" muted>{value}</Text> : null}

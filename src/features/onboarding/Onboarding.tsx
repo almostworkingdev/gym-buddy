@@ -74,7 +74,7 @@ export function Onboarding({ initialStep = 'welcome', initialDraft }: { initialS
   const progress = (
     <View style={{ flexDirection: 'row', gap: 6 }} accessibilityLabel={`Step ${idx + 1} of ${ORDER.length}`}>
       {ORDER.map((s, i) => (
-        <View key={s} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: i <= idx ? t.color.primary : t.color.surfaceRaised }} />
+        <View key={s} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: i <= idx ? t.color.text : t.color.surfaceRaised }} />
       ))}
     </View>
   );
@@ -83,12 +83,12 @@ export function Onboarding({ initialStep = 'welcome', initialDraft }: { initialS
     return (
       <Screen footer={footer("Let's go", next)}>
         <View style={{ gap: t.space(4), paddingTop: t.space(12) }}>
-          <Text variant="label" color={t.color.primary}>Gym Buddy</Text>
+          <Text variant="label" muted>Gym Buddy</Text>
           <Text variant="display">Your training partner that actually knows you.</Text>
           <Text muted>A few quick questions so your workouts fit your body, your goal and your gym. Takes about a minute.</Text>
           {loadFailed ? (
             <Card highlight>
-              <Text>We couldn’t read the training data saved on this phone, so we kept a copy aside instead of deleting it. If you have a backup file, restore it after setup in Profile → Backup.</Text>
+              <Text>We couldn’t read the training data saved on this phone, so we kept a copy aside instead of deleting it. If you have a backup file, restore it after setup in You → Settings → Backup.</Text>
             </Card>
           ) : null}
           <Card raised>
@@ -203,8 +203,8 @@ export function Onboarding({ initialStep = 'welcome', initialDraft }: { initialS
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
             <Text variant="h2" style={{ flexShrink: 1 }}>{BUILDS[b].name}</Text>
             {b === suggested ? (
-              <View style={{ backgroundColor: t.color.primary, borderRadius: t.radius.pill, paddingHorizontal: 10, paddingVertical: 4 }}>
-                <Text variant="caption" color={t.color.onPrimary} style={{ fontFamily: t.font.bodyBold }}>Suggested for you</Text>
+              <View style={{ backgroundColor: t.color.text, borderRadius: t.radius.pill, paddingHorizontal: 10, paddingVertical: 4 }}>
+                <Text variant="caption" color={t.color.bg} style={{ fontFamily: t.font.bodyBold }}>Suggested for you</Text>
               </View>
             ) : null}
           </View>

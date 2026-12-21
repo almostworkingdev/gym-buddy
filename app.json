@@ -2,7 +2,7 @@
   "expo": {
     "name": "Gym Buddy",
     "slug": "gym-buddy",
-    "version": "1.8.0",
+    "version": "1.9.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "gymbuddy",
@@ -20,7 +20,7 @@
       "predictiveBackGestureEnabled": false,
       "package": "com.gymbuddy.app",
       "allowBackup": true,
-      "versionCode": 17,
+      "versionCode": 18,
       "permissions": ["android.permission.health.READ_STEPS", "android.permission.health.READ_ACTIVE_CALORIES_BURNED", "android.permission.REQUEST_INSTALL_PACKAGES"]
     },
     "web": {
@@ -82,7 +82,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#0E0F12",
+          "backgroundColor": "#0C0C0D",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }

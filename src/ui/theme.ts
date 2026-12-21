@@ -3,7 +3,7 @@ import type { TextStyle } from 'react-native';
 export type ThemeMode = 'dark' | 'light' | 'system';
 
 type ColorKey =
-  | 'bg' | 'surface' | 'surfaceRaised' | 'border' | 'text' | 'textMuted'
+  | 'bg' | 'surface' | 'surfaceRaised' | 'border' | 'text' | 'textMuted' | 'textFaint'
   | 'primary' | 'onPrimary' | 'primarySoft' | 'accent' | 'success' | 'warning' | 'danger';
 
 export interface Theme {
@@ -15,12 +15,12 @@ export interface Theme {
   type: Record<'display' | 'h1' | 'h2' | 'body' | 'label' | 'number' | 'caption', TextStyle>;
 }
 
-/** Barlow Condensed for titles and numbers (gym-signage feel), Barlow for reading. */
+/** Space Grotesk for titles and numbers, Inter for reading. */
 export const fonts = {
-  display: 'BarlowCondensed_700Bold',
-  heading: 'BarlowCondensed_600SemiBold',
-  body: 'Barlow_400Regular',
-  bodyBold: 'Barlow_600SemiBold',
+  display: 'SpaceGrotesk_700Bold',
+  heading: 'SpaceGrotesk_700Bold',
+  body: 'Inter_400Regular',
+  bodyBold: 'Inter_600SemiBold',
 };
 
 const space = (n: number) => n * 4;
@@ -28,12 +28,12 @@ const radius = { sm: 6, md: 8, lg: 10, pill: 999 } as const;
 
 function typeScale(): Theme['type'] {
   return {
-    display: { fontFamily: fonts.display, fontSize: 44, lineHeight: 46 },
-    h1: { fontFamily: fonts.display, fontSize: 32, lineHeight: 36 },
-    h2: { fontFamily: fonts.heading, fontSize: 21, lineHeight: 25 },
+    display: { fontFamily: fonts.display, fontSize: 52, lineHeight: 54 },
+    h1: { fontFamily: fonts.display, fontSize: 34, lineHeight: 38 },
+    h2: { fontFamily: fonts.heading, fontSize: 20, lineHeight: 24 },
     body: { fontFamily: fonts.body, fontSize: 16, lineHeight: 22 },
     label: { fontFamily: fonts.bodyBold, fontSize: 14, lineHeight: 18 },
-    number: { fontFamily: fonts.display, fontSize: 36, lineHeight: 38, fontVariant: ['tabular-nums'] },
+    number: { fontFamily: fonts.display, fontSize: 30, lineHeight: 34, fontVariant: ['tabular-nums'] },
     caption: { fontFamily: fonts.body, fontSize: 13, lineHeight: 17 },
   };
 }
@@ -41,11 +41,11 @@ function typeScale(): Theme['type'] {
 export const darkTheme: Theme = {
   dark: true,
   color: {
-    bg: '#0F0F0E', surface: '#1A1A18', surfaceRaised: '#262623', border: '#2F2F2B',
-    text: '#F2F1EC', textMuted: '#A3A197',
-    primary: '#FF6B35', onPrimary: '#16100C', primarySoft: '#33221A',
-    // One accent: the brand orange. "accent" is kept as a token but maps to it.
-    accent: '#FF8A5C', success: '#5FCB8A', warning: '#E8B04A', danger: '#F07A6E',
+    bg: '#0C0C0D', surface: '#17171A', surfaceRaised: '#222226', border: '#26262B',
+    text: '#F4F4F5', textMuted: '#8D8D96', textFaint: '#6B6B74',
+    // Orange only marks the next thing to do and progress; never decoration.
+    primary: '#FF6B35', onPrimary: '#111111', primarySoft: '#222226',
+    accent: '#FF6B35', success: '#5FCB8A', warning: '#E8B04A', danger: '#F07A6E',
   },
   space, radius, font: fonts, type: typeScale(),
 };
@@ -53,9 +53,9 @@ export const darkTheme: Theme = {
 export const lightTheme: Theme = {
   dark: false,
   color: {
-    bg: '#F4F2ED', surface: '#FFFFFF', surfaceRaised: '#ECE9E2', border: '#DDD9D0',
-    text: '#181816', textMuted: '#5C5A53',
-    primary: '#F26A30', onPrimary: '#16100C', primarySoft: '#FBE3D6',
+    bg: '#F5F4F1', surface: '#FFFFFF', surfaceRaised: '#ECEBE7', border: '#E2E0DA',
+    text: '#141414', textMuted: '#5F5E59', textFaint: '#8E8C86',
+    primary: '#E8602A', onPrimary: '#111111', primarySoft: '#ECEBE7',
     accent: '#B8481B', success: '#1B7F4B', warning: '#9A6A12', danger: '#B4302A',
   },
   space, radius, font: fonts, type: typeScale(),

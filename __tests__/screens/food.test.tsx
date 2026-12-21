@@ -19,6 +19,7 @@ beforeEach(() => { mockParams = {}; useAppStore.getState().replaceAll({ ...empty
 
 it('shows the protein target and logs a food from search', async () => {
   await renderScreen(<FoodScreen />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Log food' }));
   expect(screen.getByLabelText(/0 of 150 g protein/)).toBeTruthy();
   await fireEvent.changeText(screen.getByLabelText('Search foods'), 'egg boil');
   await fireEvent.press(screen.getByRole('button', { name: /Egg, boiled/ }));
@@ -30,6 +31,7 @@ it('shows the protein target and logs a food from search', async () => {
 
 it('quick add and delete', async () => {
   await renderScreen(<FoodScreen />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Log food' }));
   await fireEvent.press(screen.getByRole('button', { name: 'Open quick add' }));
   await fireEvent.changeText(screen.getByLabelText('Quick add protein (g)'), '40');
   await fireEvent.changeText(screen.getByLabelText('Quick add calories'), '200');
@@ -41,6 +43,7 @@ it('quick add and delete', async () => {
 
 it('no search match offers to save your own food', async () => {
   await renderScreen(<FoodScreen />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Log food' }));
   await fireEvent.changeText(screen.getByLabelText('Search foods'), 'Gran bars');
   await fireEvent.press(screen.getByRole('button', { name: /Save “Gran bars” as your own food/ }));
   await fireEvent.changeText(screen.getByLabelText('Protein per 100 g'), '20');
@@ -51,8 +54,8 @@ it('no search match offers to save your own food', async () => {
 });
 
 it('profile can override the protein target and go back to automatic', async () => {
-  const { ProfileScreen } = jest.requireActual('@/features/profile/ProfileScreen');
-  await renderScreen(<ProfileScreen />);
+  const { SettingsScreen } = jest.requireActual('@/features/profile/SettingsScreen');
+  await renderScreen(<SettingsScreen />);
   await fireEvent.changeText(screen.getByLabelText('Daily protein target'), '180');
   expect(useAppStore.getState().food.targets).toEqual({ protein: 180 });
   await fireEvent.press(screen.getByRole('button', { name: 'Use automatic targets' }));
@@ -82,4 +85,15 @@ it('re-scanning the same food opens it again', async () => {
   mockParams = { pick: f.id, at: '2' };
   await r.rerender(<FoodScreen />);
   expect(screen.getByRole('button', { name: 'Add to today' })).toBeTruthy();
+});
+
+it('Food has one white Log food button that opens the search', async () => {
+  const { StyleSheet } = jest.requireActual('react-native');
+  const { darkTheme } = jest.requireActual('@/ui/theme');
+  await renderScreen(<FoodScreen />);
+  const white = screen.getAllByRole('button').filter((b) => StyleSheet.flatten(b.props.style)?.backgroundColor === darkTheme.color.text);
+  expect(white.map((b) => b.props.accessibilityLabel)).toEqual(['Log food']);
+  expect(screen.queryByLabelText('Search foods')).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: 'Log food' }));
+  expect(screen.getByLabelText('Search foods')).toBeTruthy();
 });

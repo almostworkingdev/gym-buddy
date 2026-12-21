@@ -28,6 +28,7 @@ jest.mock('@/services/restTimer', () => ({ setRestAlert: jest.fn(),
 jest.mock('@/services/haptics', () => ({ buzz: jest.fn() }));
 jest.mock('expo-keep-awake', () => ({ useKeepAwake: jest.fn() }));
 
+import { router } from 'expo-router';
 import { useAppStore } from '@/state/useAppStore';
 import { emptyAppData } from '@/domain/types';
 import { Onboarding } from '@/features/onboarding/Onboarding';
@@ -56,14 +57,16 @@ describe('Onboarding', () => {
 });
 
 describe('Workout setup', () => {
-  it('only starts the clock on "Start first set"', async () => {
+  it('leads with the warm-up; skipping it starts the clock', async () => {
     useAppStore.getState().completeOnboarding(profile);
     await renderScreen(<WorkoutSetup />);
     await fireEvent.press(screen.getByRole('button', { name: 'Home / no equipment' }));
     await fireEvent.press(screen.getByRole('button', { name: /^Blank workout/ }));
     await fireEvent.press(screen.getByRole('button', { name: 'Push-up' }));
+    await fireEvent.press(screen.getByRole('button', { name: /^Warm up · about \d+ min$/ }));
+    expect(router.push).toHaveBeenCalledWith('/workout/warmup');
     expect(useAppStore.getState().active?.firstSetAt).toBeUndefined();
-    await fireEvent.press(screen.getByRole('button', { name: 'Start first set' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Skip warm-up, start lifting' }));
     expect(useAppStore.getState().active?.firstSetAt).toEqual(expect.any(Number));
   });
 });

@@ -27,7 +27,11 @@ beforeEach(() => {
 
 it('barbell lifts show the plates for the next set; bodyweight moves have no Plates button', async () => {
   await renderScreen(<ActiveWorkout />);
-  expect(screen.queryByRole('button', { name: 'Plates for Push-up' })).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: 'More for Bench Press' }));
   await fireEvent.press(screen.getByRole('button', { name: 'Plates for Bench Press' }));
   expect(screen.getByText('Each side: 25 + 15 · bar 20 kg')).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: 'Open Push-up' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'More for Push-up' }));
+  expect(screen.getByRole('button', { name: 'How to do Push-up' })).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Plates for Push-up' })).toBeNull();
 });

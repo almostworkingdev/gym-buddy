@@ -18,15 +18,32 @@ import { Onboarding } from '@/features/onboarding/Onboarding';
 
 beforeEach(() => { jest.clearAllMocks(); useAppStore.getState().replaceAll({ ...emptyAppData }); });
 
-it('warm-up screen walks through the moves for today’s muscles', async () => {
+it('warm-up screen preps today’s exercises, then skipping starts the workout', async () => {
   useAppStore.getState().startSession('home');
   useAppStore.getState().dispatchSession({ type: 'addExercise', exerciseId: 'push_up', now: 1 });
   await renderScreen(<WarmupScreen />);
   expect(screen.getByText('Easy cardio')).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: 'Next' }));
-  expect(screen.getByText('Arm circles', { exact: true })).toBeTruthy();
+  expect(screen.getByText('Wall or incline push-ups · for Push-up', { exact: true })).toBeTruthy();
+  expect(useAppStore.getState().active!.firstSetAt).toBeUndefined();
   await fireEvent.press(screen.getByRole('button', { name: 'Skip warm-up' }));
-  expect(router.back).toHaveBeenCalled();
+  expect(useAppStore.getState().active!.firstSetAt).toEqual(expect.any(Number));
+  expect(router.replace).toHaveBeenCalledWith('/workout/active');
+});
+
+it('finishing the warm-up starts the workout', async () => {
+  useAppStore.getState().startSession('home');
+  useAppStore.getState().dispatchSession({ type: 'addExercise', exerciseId: 'push_up', now: 1 });
+  await renderScreen(<WarmupScreen />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Next' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Finish warm-up' }));
+  expect(router.replace).toHaveBeenCalledWith('/workout/active');
+});
+
+it('warm-up sets without a known weight: light, then a bit heavier', async () => {
+  await renderScreen(<WarmupSets workingKg={null} units="metric" />);
+  expect(screen.getByLabelText('Warm-up set 1: light × 12')).toBeTruthy();
+  expect(screen.getByLabelText('Warm-up set 2: a bit heavier × 6')).toBeTruthy();
 });
 
 it('warm-up sets ramp to the working weight and tick off', async () => {

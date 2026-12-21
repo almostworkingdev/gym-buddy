@@ -30,7 +30,7 @@ it('new users: intro cards, then Home; they are not shown "What\'s new" afterwar
 it('people who updated see "What\'s new" once', async () => {
   const r = await renderScreen(<WhatsNewCard />);
   expect(screen.getByText(`New in ${WHATS_NEW.version}`)).toBeTruthy();
-  expect(screen.getByText('Home screen widget')).toBeTruthy();
+  expect(screen.getByText('A new look')).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: 'Got it' }));
   await r.rerender(<WhatsNewCard />);
   expect(screen.queryByText(`New in ${WHATS_NEW.version}`)).toBeNull();

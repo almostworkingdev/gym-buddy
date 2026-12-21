@@ -70,14 +70,14 @@ export function GymEditScreen() {
                       onPress={() => toggle(q)}
                       style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: t.space(3), minHeight: 56, paddingHorizontal: t.space(4) }}
                     >
-                      <View style={{ width: 26, height: 26, borderRadius: 7, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? t.color.primary : 'transparent', borderWidth: 2, borderColor: on ? t.color.primary : t.color.border }}>
-                        {on ? <Text variant="caption" color={t.color.onPrimary} style={{ fontFamily: t.font.bodyBold }}>✓</Text> : null}
+                      <View style={{ width: 26, height: 26, borderRadius: 7, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? t.color.text : 'transparent', borderWidth: 2, borderColor: on ? t.color.text : t.color.border }}>
+                        {on ? <Text variant="caption" color={t.color.bg} style={{ fontFamily: t.font.bodyBold }}>✓</Text> : null}
                       </View>
                       <Text style={{ flex: 1 }}>{EQUIPMENT[q].name}</Text>
                     </Pressable>
                     <Pressable accessibilityRole="button" accessibilityLabel={`What is ${EQUIPMENT[q].name}?`} onPress={() => setInfo(info === q ? null : q)}
                       style={{ width: 52, height: 56, alignItems: 'center', justifyContent: 'center' }}>
-                      <Text variant="h2" color={t.color.accent}>ⓘ</Text>
+                      <Text variant="h2" muted>ⓘ</Text>
                     </Pressable>
                   </View>
                   {info === q ? <Text variant="caption" muted style={{ paddingHorizontal: t.space(4), paddingBottom: t.space(3) }}>{EQUIPMENT[q].howTo.join(' ')}</Text> : null}

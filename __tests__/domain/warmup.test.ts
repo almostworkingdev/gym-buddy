@@ -1,4 +1,5 @@
-import { comebackWeek, COMEBACK, needsComeback, warmupRoutine, warmupSets } from '@/domain/warmup';
+import { getExercise } from '@/domain/catalog';
+import { comebackWeek, COMEBACK, needsComeback, needsWarmup, warmupRoutine, warmupSets } from '@/domain/warmup';
 import { sessionWith } from '../../test-utils/session';
 
 const DAY = 86_400_000;
@@ -14,17 +15,27 @@ it('light working weights get one easy set; no weight → none', () => {
   expect(warmupSets(0)).toEqual([]);
 });
 
-it('routine: easy cardio first, then moves for the day’s muscles; longer when coming back', () => {
-  const push = warmupRoutine(['chest', 'shoulders', 'triceps'], false);
-  expect(push[0].name).toMatch(/cardio/i);
-  expect(push.some((s) => /arm circles/i.test(s.name))).toBe(true);
-  expect(push.some((s) => /leg swings/i.test(s.name))).toBe(false);
-  const legs = warmupRoutine(['quads', 'glutes'], false);
-  expect(legs.some((s) => /bodyweight squats|leg swings/i.test(s.name))).toBe(true);
-  const total = (r: { seconds: number }[]) => r.reduce((a, s) => a + s.seconds, 0);
-  expect(total(push)).toBeGreaterThanOrEqual(300);
-  expect(total(push)).toBeLessThanOrEqual(480);
-  expect(total(warmupRoutine(['chest'], true))).toBeGreaterThan(total(push));
+const day = (...ids: string[]) => ids.map((id) => getExercise(id, [])!);
+const fullBodyA = day('leg_press', 'bench_press', 'lat_pulldown', 'lateral_raise', 'db_curl', 'plank', 'tricep_pushdown');
+const total = (r: { seconds: number }[]) => r.reduce((a, s) => a + s.seconds, 0);
+
+it('warm-up sets for each lift whose main muscle is still cold', () => {
+  expect(fullBodyA.map((_, i) => needsWarmup(fullBodyA, i))).toEqual([true, true, true, false, false, false, false]);
+});
+
+it('routine: easy cardio, then a prep move for each of today’s lifts', () => {
+  const r = warmupRoutine(fullBodyA, false);
+  expect(r[0].name).toMatch(/cardio/i);
+  expect(r.map((s) => s.name)).toEqual(['Easy cardio', 'Bodyweight squats · for Leg Press', 'Wall or incline push-ups · for Bench Press', 'Band pull-aparts or arm swings · for Lat Pulldown']);
+  expect(total(r)).toBeLessThanOrEqual(360);
+});
+
+it('routine: longer when coming back, capped, and never just cardio', () => {
+  const big = day('back_squat', 'deadlift', 'bench_press', 'barbell_row', 'overhead_press');
+  expect(total(warmupRoutine(big, false))).toBeLessThanOrEqual(360);
+  expect(total(warmupRoutine(big, true))).toBeGreaterThan(total(warmupRoutine(big, false)));
+  expect(total(warmupRoutine(big, true))).toBeLessThanOrEqual(540);
+  expect(warmupRoutine(day('plank'), false).length).toBeGreaterThanOrEqual(2);
 });
 
 it('comeback: needed after 14+ days off; week 1 then 2 then over', () => {

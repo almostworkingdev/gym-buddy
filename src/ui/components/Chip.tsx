@@ -13,11 +13,11 @@ export function Chip({ label, selected, onPress, accessibilityLabel }: { label: 
       hitSlop={4}
       style={{
         minHeight: 40, paddingHorizontal: t.space(4), justifyContent: 'center', borderRadius: t.radius.pill,
-        backgroundColor: selected ? t.color.primary : t.color.surfaceRaised,
-        borderWidth: 1, borderColor: selected ? t.color.primary : t.color.border,
+        backgroundColor: selected ? t.color.text : 'transparent',
+        borderWidth: 1, borderColor: selected ? t.color.text : t.color.border,
       }}
     >
-      <Text variant="caption" style={{ fontFamily: t.font.bodyBold }} color={selected ? t.color.onPrimary : t.color.text}>
+      <Text variant="caption" style={{ fontFamily: t.font.bodyBold }} color={selected ? t.color.bg : t.color.text}>
         {selected ? '✓ ' : ''}{label}
       </Text>
     </Pressable>

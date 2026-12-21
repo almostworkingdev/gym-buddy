@@ -1,0 +1,26 @@
+/* eslint-disable import/first -- jest.mock must precede the imports it mocks */
+import { fireEvent, screen } from '@testing-library/react-native';
+import { renderScreen } from '../../test-utils/render';
+
+jest.mock('@/state/useAppStore', () => {
+  const { createAppStore } = jest.requireActual('@/state/store');
+  const mem = new Map<string, string>();
+  return { useAppStore: createAppStore({ getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v), removeItem: (k: string) => void mem.delete(k) }) };
+});
+jest.mock('expo-router', () => ({ router: { push: jest.fn(), replace: jest.fn(), back: jest.fn() }, useLocalSearchParams: () => ({}), Link: ({ children }: { children: React.ReactNode }) => children }));
+
+import { router } from 'expo-router';
+import { ProgressScreen } from '@/features/progress/ProgressScreen';
+import { useAppStore } from '@/state/useAppStore';
+import { emptyAppData } from '@/domain/types';
+
+beforeEach(() => {
+  useAppStore.getState().replaceAll({ ...emptyAppData });
+  useAppStore.getState().completeOnboarding({ name: 'Jordan', dob: '1999-01-01', sex: 'male', heightCm: 178, weightKg: 84, experience: 'beginner', injuries: [], build: 'muscle', measuringEnabled: true });
+});
+
+it('History lives in Progress now', async () => {
+  await renderScreen(<ProgressScreen />);
+  await fireEvent.press(screen.getByRole('button', { name: 'History' }));
+  expect(router.push).toHaveBeenCalledWith('/history');
+});

@@ -47,7 +47,7 @@ export function RoutineScreen() {
         <Card key={day.id} highlight={di === routine.nextIndex % routine.days.length}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
             <Text variant="h2">{day.name}</Text>
-            {di === routine.nextIndex % routine.days.length ? <Text variant="label" color={t.color.primary}>Up next</Text> : null}
+            {di === routine.nextIndex % routine.days.length ? <Text variant="label">Up next</Text> : null}
           </View>
           {day.slots.map((s, i) => {
             const ex = getExercise(s.exerciseId, custom);

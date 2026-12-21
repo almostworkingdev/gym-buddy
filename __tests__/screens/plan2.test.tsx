@@ -44,7 +44,7 @@ it('home shows today’s routine day on a gym day', async () => {
   useAppStore.getState().generateRoutineFor('home');
   useAppStore.getState().setSchedule({ ...defaultSchedule(), gymDays: [weekdayIndex(new Date())] });
   await renderScreen(<HomeScreen />);
-  expect(screen.getByText(/^Today: Full body A/)).toBeTruthy();
+  expect(screen.getByText('Full body A')).toBeTruthy();
 });
 
 it('home offers train anyway on a rest day', async () => {

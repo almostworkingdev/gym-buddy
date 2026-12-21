@@ -7,7 +7,7 @@ import { useAppStore } from '@/state/useAppStore';
 import { Button, Screen, Text, useTheme } from '@/ui';
 
 const CARDS = [
-  { title: 'Your plan is ready', body: 'Your routine, gym days and daily protein target are set from what you told us. Change any of it in Profile.' },
+  { title: 'Your plan is ready', body: 'Your routine, gym days and daily protein target are set from what you told us. Change any of it under You.' },
   ...(Platform.OS === 'android' ? [{ title: 'Add the widget', body: 'See protein left and today’s workout without opening the app: long-press your home screen, tap Widgets, then Gym Buddy.' }] : []),
   { title: 'It keeps getting better', body: Platform.OS === 'android' ? 'When there’s a new version, Home shows “Update”. Tap it and Android installs it. Your data stays.' : 'New features appear when you reopen the app. Your data stays on this device.' },
 ];

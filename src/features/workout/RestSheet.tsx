@@ -37,12 +37,10 @@ export function RestSheet({ endsAt, totalMs, onAdd, onSkip, onDone, fact, vibrat
   }, [left, onDone, vibrate]);
   const pct = totalMs > 0 ? 1 - left / totalMs : 1;
   return (
-    <View
-      style={{ backgroundColor: t.color.surfaceRaised, borderRadius: t.radius.lg, padding: t.space(4), gap: t.space(3), borderWidth: 1, borderColor: t.color.border }}
-    >
+    <View style={{ gap: t.space(3), paddingTop: t.space(2) }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <View>
-          <Text variant="label" color={t.color.accent}>Rest</Text>
+          <Text variant="caption" muted>Rest</Text>
           <Text variant="display" style={{ fontVariant: ['tabular-nums'] }} accessibilityLabel={`${Math.ceil(left / 1000)} seconds of rest left`}>{clock(left)}</Text>
         </View>
         <View style={{ flexDirection: 'row', gap: t.space(2) }}>
@@ -54,8 +52,8 @@ export function RestSheet({ endsAt, totalMs, onAdd, onSkip, onDone, fact, vibrat
       {save && save.savedSec !== save.sec ? (
         <Button label={`Always rest ${clock(save.sec * 1000)} for ${save.name}`} variant="ghost" onPress={() => save.onSave(save.sec)} />
       ) : null}
-      <View style={{ height: 6, borderRadius: 3, backgroundColor: t.color.surface, overflow: 'hidden' }}>
-        <View style={{ width: `${Math.round(pct * 100)}%`, height: 6, backgroundColor: t.color.accent }} />
+      <View style={{ height: 3, borderRadius: 2, backgroundColor: t.color.surfaceRaised, overflow: 'hidden' }}>
+        <View style={{ width: `${Math.round(pct * 100)}%`, height: 3, backgroundColor: t.color.primary }} />
       </View>
     </View>
   );

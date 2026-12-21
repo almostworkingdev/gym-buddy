@@ -1,7 +1,7 @@
 import { useKeepAwake } from 'expo-keep-awake';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, Platform, View } from 'react-native';
+import { Alert, Platform, Pressable, View } from 'react-native';
 
 import { HOME_GYM, availableExercises, getExercise } from '@/domain/catalog';
 import { intensityFactor, nextExtraExercise, roundLoad } from '@/domain/prescription';
@@ -15,9 +15,12 @@ import type { Exercise } from '@/domain/types';
 import { GuideCard } from './GuideCard';
 import { WarmupSets } from './WarmupSets';
 import { platesText } from '@/domain/plates';
+import { needsWarmup } from '@/domain/warmup';
 import { MachineTakenSheet } from './MachineTakenSheet';
 import { clock, unitsFor } from '@/ui/format';
-import { Button, Card, EmptyState, Screen, Text, useTheme } from '@/ui';
+import { Button, EmptyState, ListGroup, ListRow, Screen, Text, useTheme } from '@/ui';
+import { currentLogId } from './current';
+import { ExerciseMenu } from './ExerciseMenu';
 import { RestSheet } from './RestSheet';
 import { SetHeader, SetRow } from './SetRow';
 
@@ -54,6 +57,8 @@ export function ActiveWorkout() {
   const [restFacts, setRestFacts] = useState<Record<string, string>>({}); // one fact per exercise
   const [restFor, setRestFor] = useState<string | null>(null); // exercise whose rest fact is showing // log id with the machine-taken sheet open
   const [now, setNow] = useState(() => Date.now());
+  const [chosen, setChosen] = useState<string | null>(null); // exercise the person opened from Up next
+  const [menuFor, setMenuFor] = useState<string | null>(null); // log id with the ⋯ menu open
   const rest = useRest();
   const u = unitsFor(units);
 
@@ -82,7 +87,7 @@ export function ActiveWorkout() {
   const gym = gyms.find((g) => g.id === active.gymId) ?? HOME_GYM;
   const injuries = profile?.injuries ?? [];
   const inSession = new Set(active.exercises.map((l) => l.exerciseId));
-  const firstLiftId = active.exercises.find((l) => getExercise(l.exerciseId, custom)?.kind === 'strength' && (l.sets[0]?.weightKg ?? 0) > 0)?.id;
+  const todays = active.exercises.map((l) => getExercise(l.exerciseId, custom) ?? { kind: 'cardio' as const, muscles: [] });
 
   const swapOptions = (ex: Exercise): Exercise[] => {
     const here = new Set(availableExercises(gym, injuries, custom).map((e) => e.id));
@@ -132,27 +137,126 @@ export function ActiveWorkout() {
       router.replace('/workout/summary');
     });
 
+  const currentId = currentLogId(active.exercises, chosen);
+  const dayName = routine?.days.find((d) => d.id === active.plan?.routineDayId)?.name ?? 'Workout';
   const header = (
-    <Card raised>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <View>
-          <Text variant="label" muted>{paused ? 'Paused' : 'Training time'}</Text>
-          <Text variant="display" color={paused ? t.color.warning : t.color.text} style={{ fontVariant: ['tabular-nums'] }}>
-            {clock(trainingMs(active, now))}
-          </Text>
-        </View>
-        <Button
-          label={paused ? 'Resume' : 'Pause'} variant="secondary"
-          onPress={() => dispatch({ type: paused ? 'resume' : 'pause', now: Date.now() })}
-        />
-      </View>
-    </Card>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: t.space(2) }}>
+      <Text muted style={{ flex: 1, fontVariant: ['tabular-nums'] }} numberOfLines={1}
+        color={paused ? t.color.warning : undefined}>
+        {dayName} · {paused ? 'Paused ' : ''}{clock(trainingMs(active, now))}
+      </Text>
+      <Button label={paused ? 'Resume' : 'Pause'} variant="secondary" onPress={() => dispatch({ type: paused ? 'resume' : 'pause', now: Date.now() })} />
+      <Button label="Finish" variant="secondary" onPress={finish} />
+    </View>
   );
+
+  const lastTextFor = (exerciseId: string, ex: Exercise) => lastPerformance(history, exerciseId)?.map((s) =>
+    ex.kind === 'cardio'
+      ? `${Math.round((s.durationSec ?? 0) / 60)} min${s.distanceKm ? ` · ${u.toDistance(s.distanceKm)?.toFixed(1)} ${u.distance}` : ''}`
+      : `${s.weightKg !== null && ex.kind === 'strength' ? `${u.weightText(s.weightKg)} × ` : ''}${s.reps ?? '–'}`,
+  ).join(', ');
+
+  const openExercise = (() => {
+    const index = active.exercises.findIndex((l) => l.id === currentId);
+    const log = active.exercises[index];
+    const ex = log ? getExercise(log.exerciseId, custom) : undefined;
+    if (!log || !ex) return null;
+    const lastText = lastTextFor(log.exerciseId, ex);
+    const nextSetId = log.sets.find((x) => !x.done)?.id;
+    // "Do something else first" moves this exercise past the next one that still has sets to do.
+    const laterIndex = active.exercises.findIndex((l, j) => j > index && l.sets.some((x) => !x.done));
+    const close = (f: () => void) => () => { setMenuFor(null); f(); };
+    const menu = [
+      { label: howTo === log.id ? 'Hide how-to' : 'How to', accessibilityLabel: `How to do ${ex.name}`, onPress: close(() => setHowTo(howTo === log.id ? null : log.id)) },
+      ...(ex.kind === 'strength' && ex.equipment.includes('barbell') ? [{ label: 'Plates', accessibilityLabel: `Plates for ${ex.name}`, onPress: close(() => setPlatesFor(platesFor === log.id ? null : log.id)) }] : []),
+      ...(ex.kind !== 'cardio' ? [{ label: 'Machine taken', accessibilityLabel: `Machine taken for ${ex.name}`, onPress: close(() => setTaken(taken === log.id ? null : log.id)) }] : []),
+      ...(targets[ex.id] && ex.kind !== 'cardio' ? [{ label: 'Too heavy', accessibilityLabel: `Too heavy: lower ${ex.name}`, onPress: close(() => lowerTarget(ex.id)) }] : []),
+      { label: 'Remove', accessibilityLabel: `Remove ${ex.name}`, onPress: close(() => confirm(`Remove ${ex.name}?`, 'Its sets will be dropped from this workout.', 'Remove', () => dispatch({ type: 'removeExercise', logId: log.id }))) },
+    ];
+    return (
+      <View style={{ gap: t.space(3) }}>
+        <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: t.space(2) }}>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text variant="h1" accessibilityRole="header">{ex.name}</Text>
+            <Text variant="caption" muted>Exercise {index + 1} of {active.exercises.length}{lastText ? ` · last time ${lastText}` : ''}</Text>
+            {!lastText ? <Text variant="caption" muted>{ex.kind === 'cardio' ? 'First time: go at a pace you could still chat at' : ex.kind === 'bodyweight' ? 'First time: stop 2 reps before your form breaks' : 'First time: pick a weight you can do with good form'}</Text> : null}
+            {log.sets[0]?.target && ex.kind !== 'cardio' ? (
+              <Text variant="caption" muted>
+                Target: {log.sets[0].target.weightKg !== null ? `${u.weightText(log.sets[0].target.weightKg)} × ` : ''}{log.sets[0].target.reps} reps
+              </Text>
+            ) : null}
+          </View>
+          <Pressable accessibilityRole="button" accessibilityLabel={`More for ${ex.name}`} onPress={() => setMenuFor(menuFor === log.id ? null : log.id)}
+            style={{ width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: t.color.border, alignItems: 'center', justifyContent: 'center' }}>
+            <Text variant="h2" muted>⋯</Text>
+          </Pressable>
+        </View>
+        {menuFor === log.id ? <ExerciseMenu items={menu} /> : null}
+        {needsWarmup(todays, index) && !log.sets.some((x) => x.done) ? <WarmupSets workingKg={log.sets[0]?.target?.weightKg ?? log.sets[0]?.weightKg ?? null} units={units} /> : null}
+        {platesFor === log.id ? (() => {
+          const kg = (log.sets.find((x) => !x.done) ?? log.sets[0])?.weightKg ?? null;
+          return <Text accessibilityLiveRegion="polite">{kg === null ? 'Set a weight first.' : platesText(u.toWeight(kg)!, units)}</Text>;
+        })() : null}
+        {howTo === log.id ? <GuideCard exercise={ex} /> : null}
+        {taken === log.id ? (
+          <MachineTakenSheet
+            exercise={ex}
+            options={swapOptions(ex)}
+            canMoveLater={laterIndex > 0}
+            onSwap={(id) => {
+              const working = getExercise(id, custom)?.kind === 'strength' ? targets[id]?.weightKg ?? null : null;
+              const n = log.sets.length;
+              const weights = log.sets.map((x, j) => ({ x, j })).filter(({ x }) => !x.done)
+                .map(({ j }) => (working === null ? null : roundLoad(working * intensityFactor(intensity, j, n))));
+              dispatch({ type: 'replaceExercise', logId: log.id, exerciseId: id, weightKg: working, weights });
+              setTaken(null);
+            }}
+            onLater={() => { dispatch({ type: 'moveExercise', logId: log.id, toIndex: laterIndex }); setChosen(null); setTaken(null); }}
+            onWait={() => { if (!paused) dispatch({ type: 'pause', now: Date.now() }); setTaken(null); }}
+            onClose={() => setTaken(null)}
+          />
+        ) : null}
+        <SetHeader kind={ex.kind} units={units} />
+        {log.sets.map((s, i) => (
+          <SetRow
+            key={s.id} index={i} set={s} kind={ex.kind} units={units} isNext={s.id === nextSetId}
+            onChange={(patch) => dispatch({ type: 'updateSet', logId: log.id, setId: s.id, patch })}
+            onRemove={() => dispatch({ type: 'removeSet', logId: log.id, setId: s.id })}
+            onToggle={async () => {
+              const willBeDone = !s.done;
+              dispatch({ type: 'toggleSetDone', logId: log.id, setId: s.id, now: Date.now() });
+              if (willBeDone) {
+                buzz('setDone');
+                // Last set of an exercise picked from Up next: go back to following the plan's order.
+                if (chosen === log.id && log.sets.every((x) => x.done || x.id === s.id)) setChosen(null);
+                if (!restFacts[log.id]) {
+                  const f = takeFact(ex.muscles.length ? ex.muscles : ['general']);
+                  if (f) setRestFacts((m) => ({ ...m, [log.id]: f.text }));
+                }
+                setRestFor(log.id);
+                const sec = savedRest[ex.id] ?? restSec; // your saved rest for this exercise, else the plan's
+                setRestLen(sec);
+                await beginRest(sec);
+              }
+            }}
+          />
+        ))}
+        <Button label="+ Add a set" variant="ghost" onPress={() => dispatch({ type: 'addSet', logId: log.id })} />
+      </View>
+    );
+  })();
+
+  const others = active.exercises.filter((l) => l.id !== currentId);
+  const row = (log: (typeof others)[number]) => {
+    const ex = getExercise(log.exerciseId, custom);
+    if (!ex) return null;
+    return <ListRow key={log.id} title={ex.name} value={`${log.sets.filter((x) => x.done).length} / ${log.sets.length}`} accessibilityLabel={`Open ${ex.name}`} onPress={() => { setChosen(log.id); setMenuFor(null); }} />;
+  };
+  const upNext = others.filter((l) => l.sets.some((x) => !x.done));
+  const finished = others.filter((l) => !l.sets.some((x) => !x.done));
 
   return (
     <Screen
-      title="Workout"
-      right={<Button label="Finish" onPress={finish} />}
       footer={rest ? (
         <RestSheet
           endsAt={rest.endsAt} totalMs={rest.totalMs}
@@ -166,84 +270,9 @@ export function ActiveWorkout() {
       ) : undefined}
     >
       {header}
-      {active.exercises.map((log) => {
-        const ex = getExercise(log.exerciseId, custom);
-        if (!ex) return null;
-        const last = lastPerformance(history, log.exerciseId);
-        const lastText = last?.map((s) =>
-          ex.kind === 'cardio'
-            ? `${Math.round((s.durationSec ?? 0) / 60)} min${s.distanceKm ? ` · ${u.toDistance(s.distanceKm)?.toFixed(1)} ${u.distance}` : ''}`
-            : `${s.weightKg !== null && ex.kind === 'strength' ? `${u.weightText(s.weightKg)} × ` : ''}${s.reps ?? '–'}`,
-        ).join(', ');
-        return (
-          <Card key={log.id}>
-            <View style={{ gap: 2 }}>
-              <Text variant="h2">{ex.name}</Text>
-              <Text variant="caption" muted>{lastText ? `Last time: ${lastText}` : ex.kind === 'cardio' ? 'First time: go at a pace you could still chat at' : ex.kind === 'bodyweight' ? 'First time: stop 2 reps before your form breaks' : 'First time: pick a weight you can do with good form'}</Text>
-              {log.sets[0]?.target && ex.kind !== 'cardio' ? (
-                <Text variant="caption" color={t.color.accent}>
-                  Target: {log.sets[0].target.weightKg !== null ? `${u.weightText(log.sets[0].target.weightKg)} × ` : ''}{log.sets[0].target.reps} reps
-                </Text>
-              ) : null}
-            </View>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -8 }}>
-              <Button label={howTo === log.id ? 'Hide how-to' : 'How to'} variant="ghost" accessibilityLabel={`How to do ${ex.name}`} onPress={() => setHowTo(howTo === log.id ? null : log.id)} />
-              {ex.kind === 'strength' && ex.equipment.includes('barbell') ? <Button label="Plates" variant="ghost" accessibilityLabel={`Plates for ${ex.name}`} onPress={() => setPlatesFor(platesFor === log.id ? null : log.id)} /> : null}
-              {ex.kind !== 'cardio' ? <Button label="Machine taken" variant="ghost" accessibilityLabel={`Machine taken for ${ex.name}`} onPress={() => setTaken(taken === log.id ? null : log.id)} /> : null}
-              {targets[ex.id] && ex.kind !== 'cardio' ? <Button label="Too heavy" variant="ghost" accessibilityLabel={`Too heavy: lower ${ex.name}`} onPress={() => lowerTarget(ex.id)} /> : null}
-              <Button label="Remove" variant="ghost" accessibilityLabel={`Remove ${ex.name}`} onPress={() => confirm(`Remove ${ex.name}?`, 'Its sets will be dropped from this workout.', 'Remove', () => dispatch({ type: 'removeExercise', logId: log.id }))} />
-            </View>
-            {log.id === firstLiftId && !log.sets.some((x) => x.done) ? <WarmupSets workingKg={log.sets[0]?.target?.weightKg ?? log.sets[0]?.weightKg ?? null} units={units} /> : null}
-            {platesFor === log.id ? (() => {
-              const kg = (log.sets.find((x) => !x.done) ?? log.sets[0])?.weightKg ?? null;
-              return <Text accessibilityLiveRegion="polite">{kg === null ? 'Set a weight first.' : platesText(u.toWeight(kg)!, units)}</Text>;
-            })() : null}
-            {howTo === log.id ? <GuideCard exercise={ex} /> : null}
-            {taken === log.id ? (
-              <MachineTakenSheet
-                exercise={ex}
-                options={swapOptions(ex)}
-                canMoveLater={active.exercises.findIndex((l) => l.id === log.id) < active.exercises.length - 1}
-                onSwap={(id) => {
-                  const working = getExercise(id, custom)?.kind === 'strength' ? targets[id]?.weightKg ?? null : null;
-                  const n = log.sets.length;
-                  const weights = log.sets.map((x, j) => ({ x, j })).filter(({ x }) => !x.done)
-                    .map(({ j }) => (working === null ? null : roundLoad(working * intensityFactor(intensity, j, n))));
-                  dispatch({ type: 'replaceExercise', logId: log.id, exerciseId: id, weightKg: working, weights });
-                  setTaken(null);
-                }}
-                onLater={() => { dispatch({ type: 'moveExercise', logId: log.id, toIndex: active.exercises.findIndex((l) => l.id === log.id) + 1 }); setTaken(null); }}
-                onWait={() => { if (!paused) dispatch({ type: 'pause', now: Date.now() }); setTaken(null); }}
-                onClose={() => setTaken(null)}
-              />
-            ) : null}
-            <SetHeader kind={ex.kind} units={units} />
-            {log.sets.map((s, i) => (
-              <SetRow
-                key={s.id} index={i} set={s} kind={ex.kind} units={units}
-                onChange={(patch) => dispatch({ type: 'updateSet', logId: log.id, setId: s.id, patch })}
-                onRemove={() => dispatch({ type: 'removeSet', logId: log.id, setId: s.id })}
-                onToggle={async () => {
-                  const willBeDone = !s.done;
-                  dispatch({ type: 'toggleSetDone', logId: log.id, setId: s.id, now: Date.now() });
-                  if (willBeDone) {
-                    buzz('setDone');
-                    if (!restFacts[log.id]) {
-                      const f = takeFact(ex.muscles.length ? ex.muscles : ['general']);
-                      if (f) setRestFacts((m) => ({ ...m, [log.id]: f.text }));
-                    }
-                    setRestFor(log.id);
-                    const sec = savedRest[ex.id] ?? restSec; // your saved rest for this exercise, else the plan's
-                    setRestLen(sec);
-                    await beginRest(sec);
-                  }
-                }}
-              />
-            ))}
-            <Button label="+ Add set" variant="secondary" onPress={() => dispatch({ type: 'addSet', logId: log.id })} />
-          </Card>
-        );
-      })}
+      {openExercise}
+      {upNext.length ? <><Text variant="caption" muted>Up next</Text><ListGroup>{upNext.map(row)}</ListGroup></> : null}
+      {finished.length ? <><Text variant="caption" muted>Done</Text><ListGroup>{finished.map(row)}</ListGroup></> : null}
       <View style={{ flexDirection: 'row', gap: t.space(3) }}>
         <View style={{ flex: 1 }}><Button label="I’ve still got more" variant="secondary" onPress={stillGotMore} /></View>
         <View style={{ flex: 1 }}><Button label="I’m done" variant="secondary" onPress={imDone} /></View>

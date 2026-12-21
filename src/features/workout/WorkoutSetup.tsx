@@ -4,18 +4,19 @@ import { useEffect, useState } from 'react';
 import { nextRoutineDay } from '@/domain/schedule';
 import type { Gym } from '@/domain/types';
 import { suggestGym } from '@/services/location';
-import { ensureNotificationPermission } from '@/services/restTimer';
 import { GuideCard } from './GuideCard';
 import { IntensityPicker } from './IntensityPicker';
 
 import { EQUIPMENT, getExercise } from '@/domain/catalog';
+import { comebackWeek, warmupRoutine } from '@/domain/warmup';
+import { View } from 'react-native';
+import { startLifting } from './startLifting';
 import { useAppStore } from '@/state/useAppStore';
-import { Button, Card, Screen, SectionHeader, Text, useTheme } from '@/ui';
+import { Button, Card, Screen, SectionHeader, Text } from '@/ui';
 import { ExercisePicker } from './ExercisePicker';
 import { useAllGyms, useAvailableExercises } from './useGymContext';
 
 export function WorkoutSetup() {
-  const t = useTheme();
   const gyms = useAllGyms();
   const active = useAppStore((s) => s.active);
   const lastGymId = useAppStore((s) => s.sessions[0]?.gymId);
@@ -31,6 +32,8 @@ export function WorkoutSetup() {
   const [swaps, setSwaps] = useState<{ from: string; to: string }[]>([]);
   const [skipped, setSkipped] = useState<string[]>([]);
   const savedGyms = useAppStore((s) => s.gyms);
+  const comeback = useAppStore((s) => s.training.comeback);
+  const [now] = useState(() => Date.now());
   useEffect(() => {
     let live = true;
     if (savedGyms.some((g) => g.location)) void suggestGym(savedGyms).then((g) => { if (live) setNearby(g); });
@@ -57,7 +60,7 @@ export function WorkoutSetup() {
       <Screen title="Where are you training?" subtitle="New workout">
         {nearby ? (
           <Card highlight onPress={() => setGymId(nearby.id)} accessibilityLabel={`Looks like you're at ${nearby.name}`}>
-            <Text variant="label" color={t.color.primary}>Looks like you’re at</Text>
+            <Text variant="label" muted>Looks like you’re at</Text>
             <Text variant="h2">{nearby.name}</Text>
           </Card>
         ) : null}
@@ -87,29 +90,27 @@ export function WorkoutSetup() {
     );
   }
 
-  const start = () => {
-    void ensureNotificationPermission();
-    dispatch({ type: 'startFirstSet', now: Date.now() });
-    router.replace('/workout/active');
-  };
+  const warmupMin = Math.round(warmupRoutine(active.exercises.map((l) => getExercise(l.exerciseId, custom)).filter((e) => !!e), comebackWeek(comeback, now) !== null)
+    .reduce((a, s) => a + s.seconds, 0) / 60);
   return (
     <Screen
       title="Getting set up"
       subtitle={gymName}
       right={<Button label="Change" variant="ghost" onPress={() => dispatch({ type: 'removeExercise', logId: first.id })} />}
-      footer={<Button label="Start first set" size="lg" onPress={start} accessibilityHint="Starts the workout clock" />}
+      footer={(
+        <View style={{ gap: 8 }}>
+          <Button label={`Warm up · about ${warmupMin} min`} size="lg" onPress={() => router.push('/workout/warmup')} accessibilityHint="Light moves for today’s exercises, then your first set" />
+          <Button label="Skip warm-up, start lifting" variant="secondary" onPress={startLifting} accessibilityHint="Starts the workout clock" />
+        </View>
+      )}
     >
-      <Text muted>Get your gear ready. The clock starts when you tap the button.</Text>
+      <Text muted>Get your gear ready. The clock starts at your first working set.</Text>
       {active.plan?.comeback ? (
         <Card highlight>
           <Text variant="h2">Easing back in · week {active.plan.comeback} of 2</Text>
           <Text muted>{active.plan.comeback === 1 ? 'Lighter weights (about 60%) and one set fewer' : 'Weights at about 80%'} while your body gets used to training again. Normal from week 3.</Text>
         </Card>
       ) : null}
-      <Card onPress={() => router.push('/workout/warmup')} accessibilityLabel="Warm up first">
-        <Text variant="h2">Warm up first</Text>
-        <Text muted>5–8 minutes: easy cardio and moves for today’s muscles. Your first lift also gets warm-up sets.</Text>
-      </Card>
       {swaps.map((s) => (
         <Card key={s.from}>
           <Text variant="caption" muted>
@@ -122,7 +123,7 @@ export function WorkoutSetup() {
       ) : null}
       {active.plan ? <Text variant="caption" muted>{active.exercises.length} exercises · {active.plan.plannedSets} sets planned</Text> : null}
       <Card raised>
-        <Text variant="label" color={t.color.primary}>First up</Text>
+        <Text variant="label" muted>First up</Text>
         <Text variant="h1">{ex.name}</Text>
         <GuideCard exercise={ex} />
       </Card>
