@@ -1,11 +1,11 @@
 {
-  "version": "1.8.0",
-  "versionCode": 17,
-  "notes": "Home screen widget, plate calculator, your own rest times, nearly 500 facts, and fixes.",
+  "version": "1.9.0",
+  "versionCode": 18,
+  "notes": "New look, four tabs, and a warm-up built from today's workout.",
   "apk": {
-    "url": "https://raw.githubusercontent.com/almostworkingdev/gym-buddy/b42fde0028f90c23ac32e0913ee6c6758972ce58/gym-buddy.apk",
-    "sha256": "07c1b1afc6d713a966213c16950cc1ab2734ecf59e82d01ca70ef80019625fe7",
-    "bytes": 66581020,
+    "url": "https://raw.githubusercontent.com/almostworkingdev/gym-buddy/ee3add7ce4e36296dc4b7820f3f7e74c77871b83/gym-buddy.apk",
+    "sha256": "2f7eab4f3e036c69963ba7b7b9bc27e1827c50fd7b1ea41247d48654446a6d24",
+    "bytes": 68014343,
     "abi": "arm64-v8a"
   }
 }
