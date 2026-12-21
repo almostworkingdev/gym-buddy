@@ -11,7 +11,7 @@ jest.mock('@/state/useAppStore', () => {
 });
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), replace: jest.fn(), back: jest.fn() }, useLocalSearchParams: () => ({}) }));
 jest.mock('@/services/backupIO', () => ({ exportBackupFile: jest.fn(), pickBackupText: jest.fn() }));
-jest.mock('@/config', () => ({ SUPPORT_URL: 'https://example.org/support', PRIVACY_URL: '' }));
+jest.mock('@/config', () => ({ SUPPORT_URL: 'https://example.org/support' }));
 
 import { useAppStore } from '@/state/useAppStore';
 import { emptyAppData } from '@/domain/types';

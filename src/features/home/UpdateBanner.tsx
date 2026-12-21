@@ -15,20 +15,26 @@ export function UpdateBanner({ force = false, onNone }: { force?: boolean; onNon
     const st = useAppStore.getState();
     if (!force && Date.now() - (st.settings.lastUpdateCheck ?? 0) < DAY) return;
     let live = true;
-    void checkForUpdate().then((m) => {
+    void checkForUpdate().then(({ checked, update: m }) => {
       if (!live) return;
-      useAppStore.getState().setLastUpdateCheck(Date.now());
+      // Only a check that reached GitHub counts; offline → try again next time the app opens.
+      if (checked) useAppStore.getState().setLastUpdateCheck(Date.now());
       setUpdate(m);
-      if (!m) onNone?.();
+      if (!m && checked) onNone?.();
+      if (!checked && force) setState({ error: 'Couldn’t reach GitHub. Check your connection and try again.' });
     });
     return () => { live = false; };
   }, [force, onNone]);
-  if (!update) return null;
+  if (!update) return state.error ? <Text muted style={{ textAlign: 'center' }}>{state.error}</Text> : null;
   const mb = Math.round(update.apk.bytes / 1e6);
   const go = async () => {
     setState({ pct: 0 });
     try { await downloadAndInstall(update, (f) => setState({ pct: Math.round(f * 100) })); setState({}); }
-    catch { setState({ error: 'Download failed. Check your connection and try again.' }); }
+    catch (e) {
+      setState({ error: (e as Error).message === 'bad-download'
+        ? 'The download didn’t match the release. It may still be uploading; try again in a few minutes.'
+        : 'Download failed. Check your connection and try again.' });
+    }
   };
   return (
     <Card highlight>
@@ -36,7 +42,7 @@ export function UpdateBanner({ force = false, onNone }: { force?: boolean; onNon
       {update.notes ? <Text muted>{update.notes}</Text> : null}
       {state.error ? <Text>{state.error}</Text> : null}
       <Button label={state.pct !== undefined ? `Downloading… ${state.pct}%` : `Update (${mb} MB)`} disabled={state.pct !== undefined} onPress={go} />
-      <Text variant="caption" muted>Android will ask you to confirm the install. Your data stays.</Text>
+      <Text variant="caption" muted>Wi-Fi recommended. Android will ask you to confirm the install; the first time it may ask you to allow installs from Gym Buddy. Your data stays.</Text>
     </Card>
   );
 }

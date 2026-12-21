@@ -31,7 +31,7 @@ Personal developer accounts created after 13 Nov 2023 must run a **closed test w
   • Everything stays on your phone. Back up to a file whenever you like.
 - **Category:** Health & Fitness
 - **Contact email:** scotthodente@gmail.com
-- **Privacy policy URL:** required — host `docs/privacy-policy.md` on your website, then put that URL in `src/config.ts` → `PRIVACY_URL`.
+- **Privacy policy URL:** required. The repo is public, so this works: https://github.com/almostworkingdev/gym-buddy/blob/main/docs/privacy-policy.md
 
 ## 3. Data safety form
 - Does the app collect or share user data? **No.** All data is processed and stored only on the device; nothing is sent off it. (Google's definition of "collected" means transmitted off the device.)

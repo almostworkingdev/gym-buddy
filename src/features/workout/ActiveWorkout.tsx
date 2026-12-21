@@ -117,7 +117,7 @@ export function ActiveWorkout() {
 
   const finish = () => nothingTicked
     ? confirm('Nothing ticked yet', 'You haven’t ticked any sets, so there’s nothing to save. Discard this workout?', 'Discard', () => { void endRest(true); discard(); router.replace('/'); })
-    : confirm('Finish workout?', 'Nice work! We’ll save everything you’ve ticked.', 'Finish', () => {
+    : confirm('Finish workout?', 'Everything you’ve ticked is saved.', 'Finish', () => {
       void endRest(true);
       finishSession(Date.now());
       router.replace('/workout/summary');

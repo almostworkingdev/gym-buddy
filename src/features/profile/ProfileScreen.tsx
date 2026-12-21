@@ -75,7 +75,13 @@ export function ProfileScreen() {
       <Card raised>
         <View style={{ flexDirection: 'row', gap: t.space(6) }}>
           <View><Text variant="caption" muted>Weight</Text><Text variant="h2">{u.weightText(profile.weightKg)}</Text></View>
-          <View><Text variant="caption" muted>BMI</Text><Text variant="h2">{bmi(profile.weightKg, profile.heightCm)}</Text></View>
+          {(() => {
+            // BMI can't tell muscle from fat; show body fat once there's a tape measurement.
+            const bf = bodyCheck(profile, state.bodyLogs).bodyFat;
+            return bf === null
+              ? <View><Text variant="caption" muted>BMI (rough)</Text><Text variant="h2">{bmi(profile.weightKg, profile.heightCm)}</Text></View>
+              : <View><Text variant="caption" muted>Body fat</Text><Text variant="h2">~{bf}%</Text></View>;
+          })()}
           <View style={{ flex: 1 }}><Text variant="caption" muted>Build</Text><Text variant="h2" numberOfLines={1}>{BUILDS[profile.build].name}</Text></View>
         </View>
       </Card>

@@ -20,6 +20,8 @@ import java.io.File
 import java.io.FileOutputStream
 import java.io.RandomAccessFile
 import java.nio.ByteOrder
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * Reads recipe text from the user's own screenshots and saved videos, entirely on the phone:
@@ -36,12 +38,26 @@ class RecipeReaderModule : Module() {
 
     Function("cancel") { cancelled = true }
 
-    AsyncFunction("readImageText") { uri: String ->
-      val image = InputImage.fromFilePath(context, Uri.parse(uri))
-      lines(Tasks.await(recognizer.process(image)))
+    // All three run on Dispatchers.IO, not Expo's single shared AsyncFunction thread: reading a video takes
+    // up to a minute, and blocking that thread would stall every other native call (saving data included).
+    AsyncFunction("readImageText") Coroutine { uri: String ->
+      withContext(Dispatchers.IO) {
+        val image = InputImage.fromFilePath(context, Uri.parse(uri))
+        lines(Tasks.await(recognizer.process(image)))
+      }
     }
 
-    AsyncFunction("readVideoFrames") { uri: String, stepMs: Int, maxFrames: Int ->
+    AsyncFunction("readVideoFrames") Coroutine { uri: String, stepMs: Int, maxFrames: Int ->
+      withContext(Dispatchers.IO) { readFrames(uri, stepMs, maxFrames) }
+    }
+
+    AsyncFunction("extractAudio16k") Coroutine { uri: String, maxSeconds: Int ->
+      cancelled = false
+      withContext(Dispatchers.IO) { extractAudio(Uri.parse(uri), maxSeconds) }
+    }
+  }
+
+  private fun readFrames(uri: String, stepMs: Int, maxFrames: Int): List<String> {
       cancelled = false
       val r = MediaMetadataRetriever()
       try {
@@ -63,16 +79,10 @@ class RecipeReaderModule : Module() {
           }
           sendEvent("onProgress", mapOf("step" to "frames", "done" to i + 1, "total" to count))
         }
-        out
+        return out
       } finally {
         r.release()
       }
-    }
-
-    AsyncFunction("extractAudio16k") { uri: String, maxSeconds: Int ->
-      cancelled = false
-      extractAudio(Uri.parse(uri), maxSeconds)
-    }
   }
 
   private fun lines(text: com.google.mlkit.vision.text.Text): List<String> =

@@ -2,6 +2,12 @@
 
 Each version's code is on a `release/vX.Y.Z` branch.
 
+## 1.7.2
+- Updates: download links are pinned to the exact release (no more checksum failures right after a release), a failed check no longer waits a day, an already-downloaded update is reused, leftover update files are cleaned up, clearer messages.
+- Reading recipe videos no longer holds up saving and other phone features while it works.
+- Saving is batched during workouts and done straight away when you leave the app.
+- Profile shows body fat instead of BMI once you've measured; "1 week in range" wording.
+
 ## 1.7.1
 - Updates from GitHub: the app checks once a day, shows "Update to x.y.z", downloads and opens Android's installer. Profile → Check for updates.
 
