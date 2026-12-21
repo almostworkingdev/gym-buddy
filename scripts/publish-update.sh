@@ -18,6 +18,14 @@ SHA=$(sha256sum "$APK" | cut -d' ' -f1)
 REPO_URL=$(git remote get-url origin)
 SLUG=almostworkingdev/gym-buddy
 [ "$(git branch --show-current)" = main ] || { echo "Publish from main: phones read updates/latest.json on main."; exit 1; }
+# The APK itself must carry this versionCode, or phones would install it and keep being offered the same update.
+AAPT=$(ls "${ANDROID_HOME:-/opt/android-sdk}"/build-tools/*/aapt2 2>/dev/null | tail -1)
+if [ -n "$AAPT" ]; then
+  APK_CODE=$("$AAPT" dump badging "$APK" 2>/dev/null | sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p" | head -1)
+  [ "$APK_CODE" = "$CODE" ] || { echo "The APK is versionCode $APK_CODE but app.json says $CODE: rebuild after prebuild."; exit 1; }
+else
+  echo "warning: aapt2 not found, can't check the APK's versionCode"
+fi
 PUBLISHED=$(node -p "try { require('./updates/latest.json').versionCode } catch { 0 }")
 [ "$CODE" -gt "$PUBLISHED" ] || { echo "versionCode $CODE is not newer than the published $PUBLISHED: bump app.json first."; exit 1; }
 
