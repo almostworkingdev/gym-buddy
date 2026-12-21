@@ -104,7 +104,7 @@ export function WorkoutSetup() {
         </View>
       )}
     >
-      <Text muted>Get your gear ready. The clock starts when you tap the button.</Text>
+      <Text muted>Get your gear ready. The clock starts at your first working set.</Text>
       {active.plan?.comeback ? (
         <Card highlight>
           <Text variant="h2">Easing back in · week {active.plan.comeback} of 2</Text>
